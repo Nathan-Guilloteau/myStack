@@ -1,25 +1,35 @@
 // ============================================================
 // frontend/src/api.ts — Appels à l'API backend
 //
-// Toutes les requêtes partent vers "/items" (chemin relatif).
-// Grâce au proxy Vite (vite.config.ts), elles sont forwardées
-// vers http://localhost:3000/items automatiquement.
-//
-// fetch() est l'API native du navigateur pour faire des requêtes HTTP.
+// En DEV (local) : VITE_API_URL est vide → on appelle "/items"
+//   → le proxy Vite forward vers http://localhost:3000
+// En PROD (Vercel) : VITE_API_URL = URL de l'API déployée
+//   → on appelle directement cette URL (ex: https://mystack-api.railway.app)
 // ============================================================
 
 import type { Item } from "./types";
 
+// URL de l'API : variable d'env VITE_API_URL (définie sur Vercel),
+// ou chemin relatif en local (proxy Vite)
+const API_URL = import.meta.env.VITE_API_URL || "";
+
+// Construit l'URL complète d'un endpoint /items
+// En local : API_URL="" → "/items" (proxy Vite)
+// En prod : API_URL="https://..." → "https://.../items"
+function apiUrl(path: string): string {
+  return `${API_URL}${path}`;
+}
+
 // GET /items — récupère la liste complète des items
 export async function fetchItems(): Promise<Item[]> {
-  const res = await fetch("/items");
+  const res = await fetch(apiUrl("/items"));
   if (!res.ok) throw new Error(`Erreur ${res.status} sur GET /items`);
   return res.json();
 }
 
 // POST /items — crée un item
 export async function createItem(data: { name: string; description?: string }): Promise<Item> {
-  const res = await fetch("/items", {
+  const res = await fetch(apiUrl("/items"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -30,7 +40,7 @@ export async function createItem(data: { name: string; description?: string }): 
 
 // PUT /items/:id — modifie un item existant
 export async function updateItem(id: number, data: { name?: string; description?: string }): Promise<Item> {
-  const res = await fetch(`/items/${id}`, {
+  const res = await fetch(apiUrl(`/items/${id}`), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -41,6 +51,6 @@ export async function updateItem(id: number, data: { name?: string; description?
 
 // DELETE /items/:id — supprime un item
 export async function deleteItem(id: number): Promise<void> {
-  const res = await fetch(`/items/${id}`, { method: "DELETE" });
+  const res = await fetch(apiUrl(`/items/${id}`), { method: "DELETE" });
   if (!res.ok && res.status !== 204) throw new Error(`Erreur ${res.status} sur DELETE /items/${id}`);
 }

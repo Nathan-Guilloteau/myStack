@@ -9,14 +9,21 @@
 // ============================================================
 
 import express from "express";
+import cors from "cors";
 import itemsRouter from "./routes/items";
 
 // Création de l'application Express
-// C'est l'objet central qui gère toutes les requêtes entrantes
 const app = express();
 
-// Middleware : permet de lire le corps des requêtes en JSON
-// Sans ça, req.body serait undefined quand on fait un POST avec du JSON
+// CORS : autorise le frontend à appeler l'API depuis un autre domaine.
+// En local, le proxy Vite rend ça inutile, mais en prod le frontend
+// (vercel.app) et l'API (railway.app) sont sur des domaines différents :
+// sans CORS, le navigateur bloque les requêtes.
+// FRONTEND_URL = variable d'env (ex: https://mystack.vercel.app)
+const FRONTEND_URL = process.env.FRONTEND_URL || "*";
+app.use(cors({ origin: FRONTEND_URL }));
+
+// Middleware JSON
 app.use(express.json());
 
 // On branche les routes /items (définies dans routes/items.ts)
