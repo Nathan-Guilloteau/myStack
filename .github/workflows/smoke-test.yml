@@ -1,0 +1,99 @@
+# ============================================================
+# .github/workflows/smoke-test.yml — Tests d'intégration (MYS-13)
+#
+# Objectif : vérifier à chaque push sur main que TOUTES les briques
+# de myStack répondent en production :
+#   1. API Railway   : GET /           → 200 + status ok
+#   2. BDD Supabase  : GET /items      → 200 + JSON valide (teste API+BDD)
+#   3. CRUD complet  : POST → GET → DELETE un item de test
+#   4. Frontend Vercel : GET /         → 200 + contient le HTML de l'IHM
+#
+# Le workflow échoue (rouge) si une brique est down → on est alerté
+# directement dans l'onglet Actions de GitHub.
+# ============================================================
+
+name: 🧪 Smoke tests — toutes les briques
+
+# Se déclenche à chaque push sur main + manuellement
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      # URLs de production (visibles publiquement, pas de secret ici)
+      API_URL: https://mystack-production-1fb2f452.up.railway.app
+      FRONT_URL: https://my-stack-nine.vercel.app
+
+    steps:
+      # --------------------------------------------------------
+      # 1. API Railway est up ?
+      # --------------------------------------------------------
+      - name: 1. API Railway répond (GET /)
+        run: |
+          response=$(curl -s -w "\n%{http_code}" "$API_URL/")
+          http_code=$(echo "$response" | tail -1)
+          body=$(echo "$response" | head -n -1)
+          echo "HTTP $http_code — $body"
+          [ "$http_code" = "200" ] || { echo "❌ API down (HTTP $http_code)"; exit 1; }
+          echo "$body" | grep -q '"status":"ok"' || { echo "❌ status != ok"; exit 1; }
+          echo "✅ API Railway OK"
+
+      # --------------------------------------------------------
+      # 2. BDD Supabase répond (via l'API : GET /items)
+      # --------------------------------------------------------
+      - name: 2. BDD répond (GET /items)
+        run: |
+          response=$(curl -s -w "\n%{http_code}" "$API_URL/items")
+          http_code=$(echo "$response" | tail -1)
+          body=$(echo "$response" | head -n -1)
+          echo "HTTP $http_code — $body"
+          [ "$http_code" = "200" ] || { echo "❌ BDD/API down (HTTP $http_code)"; exit 1; }
+          echo "$body" | grep -q '^\[' || { echo "❌ réponse pas un JSON array"; exit 1; }
+          echo "✅ BDD Supabase OK (via API)"
+
+      # --------------------------------------------------------
+      # 3. CRUD complet : POST → GET → DELETE un item de test
+      # --------------------------------------------------------
+      - name: 3. CRUD complet (POST → GET → DELETE)
+        run: |
+          # POST : crée un item de test
+          post=$(curl -s -X POST "$API_URL/items" -H "Content-Type: application/json" \
+            -d '{"name":"smoke-test","description":"item auto de test CI"}')
+          echo "POST → $post"
+          id=$(echo "$post" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+          [ -n "$id" ] || { echo "❌ POST a échoué"; exit 1; }
+
+          # GET : vérifie qu'il est bien là
+          get=$(curl -s "$API_URL/items/$id")
+          echo "GET → $get"
+          echo "$get" | grep -q '"smoke-test"' || { echo "❌ item non retrouvé"; exit 1; }
+
+          # DELETE : nettoie
+          del_code=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE "$API_URL/items/$id")
+          echo "DELETE → HTTP $del_code"
+          [ "$del_code" = "204" ] || { echo "❌ DELETE a échoué (HTTP $del_code)"; exit 1; }
+          echo "✅ CRUD complet OK (item $id créé, lu, supprimé)"
+
+      # --------------------------------------------------------
+      # 4. Frontend Vercel est up ?
+      # --------------------------------------------------------
+      - name: 4. Frontend Vercel répond (GET /)
+        run: |
+          response=$(curl -s -w "\n%{http_code}" "$FRONT_URL/")
+          http_code=$(echo "$response" | tail -1)
+          body=$(echo "$response" | head -n -1)
+          echo "HTTP $http_code"
+          [ "$http_code" = "200" ] || { echo "❌ Frontend down (HTTP $http_code)"; exit 1; }
+          echo "$body" | grep -q 'id="root"' || { echo "❌ HTML de l'IHM absent"; exit 1; }
+          echo "✅ Frontend Vercel OK"
+
+      # --------------------------------------------------------
+      # Résumé
+      # --------------------------------------------------------
+      - name: ✅ Résumé
+        if: always()
+        run: echo "Smoke tests terminés — voir les étapes ci-dessus pour le détail"
