@@ -1,10 +1,9 @@
 # Fichiers à NE JAMAIS commiter dans Git
-# (convention universelle : le .gitignore dit à Git quoi ignorer)
 
-# Dépendances installées par npm
+# Dépendances npm (tous niveaux : racine, frontend/, etc.)
 node_modules/
 
-# Build TypeScript (fichiers compilés)
+# Build (fichiers compilés)
 dist/
 
 # Variables d'environnement (peuvent contenir des secrets !)
