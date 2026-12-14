@@ -1,28 +1,29 @@
-# 🤖 Vibe Agents — Configurations personnalisées de Nathan
+﻿# ðŸ¤– Vibe Agents â€” Configurations personnalisÃ©es de Nathan
 
-Ce dossier contient les définitions des agents Vibe personnalisés de Nathan,
-versionnées sur GitHub pour être **réutilisables dans n'importe quel projet**.
+Ce dossier contient les dÃ©finitions des agents Vibe personnalisÃ©s de Nathan,
+versionnÃ©es sur GitHub pour Ãªtre **rÃ©utilisables dans n'importe quel projet**.
 
-> 🔗 **Repo GitHub** : https://github.com/Nathan-Guilloteau/myStack/tree/main/vibe-agents
+> ðŸ”— **Repo GitHub** : https://github.com/Nathan-Guilloteau/myStack/tree/main/vibe-agents
 
 ---
 
-## 📦 Contenu
+## ðŸ“¦ Contenu
 
 | Fichier | Description |
 |---------|-------------|
-| `agents/davy.toml` | Profil du sous-agent **Davy** — lead développeur pédagogue |
-| `agents/archi.toml` | Profil de l'agent **Archi** — architecte de l'écosystème |
-| `prompts/archi.md` | Prompt système complet d'Archi |
+| `agents/davy.toml` | Profil du sous-agent **Davy** â€” lead dÃ©veloppeur pÃ©dagogue |
+| `agents/Archy.toml` | Profil de l'agent **Archy** â€” Archytecte de l'Ã©cosystÃ¨me |
+| `agents/popy.toml` | Profil de l'agent **Popy** â€” Product Owner (Miro myStack, Jira) |
+| `prompts/Archy.md` | Prompt systÃ¨me complet d'Archy |
 | `import-agents.ps1` | Script PowerShell pour importer les agents dans tout projet |
 | `config-vibe-global.toml` | Sauvegarde de la config globale Vibe (`~/.vibe/config.toml`) |
 | `README.md` | Ce fichier |
 
 ---
 
-## 🚀 Utilisation dans un nouveau projet
+## ðŸš€ Utilisation dans un nouveau projet
 
-### Méthode rapide (recommandée)
+### MÃ©thode rapide (recommandÃ©e)
 
 ```powershell
 # 1. Cloner le repo myStack (ou juste ce dossier)
@@ -33,48 +34,54 @@ cd myStack\vibe-agents
 .\import-agents.ps1
 ```
 
-### Méthode manuelle
+### MÃ©thode manuelle
 
 Copier les fichiers dans la config Vibe globale :
 
 ```powershell
 # Agents
 Copy-Item agents\davy.toml  "$env:USERPROFILE\.vibe\agents\davy.toml"
-Copy-Item agents\archi.toml "$env:USERPROFILE\.vibe\agents\archi.toml"
+Copy-Item agents\Archy.toml "$env:USERPROFILE\.vibe\agents\Archy.toml"
 
 # Prompts
-Copy-Item prompts\archi.md  "$env:USERPROFILE\.vibe\prompts\archi.md"
+Copy-Item prompts\Archy.md  "$env:USERPROFILE\.vibe\prompts\Archy.md"
 ```
 
-### Au niveau d'un projet spécifique
+### Au niveau d'un projet spÃ©cifique
 
 ```powershell
 .\import-agents.ps1 -ProjectPath "C:\Chemin\Vers\MonProjet"
 ```
 
-Cela crée un `.vibe/agents/` local dans le projet concerné.
+Cela crÃ©e un `.vibe/agents/` local dans le projet concernÃ©.
 
 ---
 
-## 🤖 Les agents
+## ðŸ¤– Les agents
 
-### Davy — Lead développeur pédagogue
-- **Type** : sous-agent (invoqué par l'agent principal)
-- **Rôle** : écrit, modifie et explique le code
-- **Style** : code abondamment commenté **en français**, concepts modernes expliqués simplement
-- **Idéal pour** : coder une fonctionnalité, relire du code, apprendre en relisant
+### Davy â€” Lead dÃ©veloppeur pÃ©dagogue
+- **Type** : sous-agent (invoquÃ© par l'agent principal)
+- **RÃ´le** : Ã©crit, modifie et explique le code
+- **Style** : code abondamment commentÃ© **en franÃ§ais**, concepts modernes expliquÃ©s simplement
+- **IdÃ©al pour** : coder une fonctionnalitÃ©, relire du code, apprendre en relisant
 
-### Archi — Architecte de l'écosystème
-- **Type** : agent sélectionnable (`vibe --agent archi` ou `/agent archi`)
-- **Rôle** : cadrage, choix technologiques, documentation (ADR), cohérence d'ensemble
-- **Gère** : l'environnement d'agents IA + la chaîne Miro → Jira → Davy
-- **Idéal pour** : décider d'une architecture, installer/configurer des outils, documenter une décision
+### Archy â€” Archytecte de l'Ã©cosystÃ¨me
+- **Type** : agent sÃ©lectionnable (`vibe --agent Archy` ou `/agent Archy`)
+- **RÃ´le** : cadrage, choix technologiques, documentation (ADR), cohÃ©rence d'ensemble
+- **GÃ¨re** : l'environnement d'agents IA + la chaÃ®ne Miro â†’ Jira â†’ Davy
+- **IdÃ©al pour** : dÃ©cider d'une Archytecture, installer/configurer des outils, documenter une dÃ©cision
+
+### Popy â€” Product Owner ðŸ†•
+- **Type** : agent sÃ©lectionnable (`vibe --agent popy` ou `/agent popy`)
+- **RÃ´le** : cadrage des besoins, User Story Mapping sur Miro, dÃ©coupe en stories, push Jira, dÃ©lÃ©gation Ã  Davy
+- **Espace Miro** : [myStack](https://miro.com/app/dashboard/space/6utEBkyJw2qOUbtoxohI40)
+- **IdÃ©al pour** : transformer une idÃ©e en backlog priorisÃ©, prÃ©parer un sprint, suivre l'avancement
 
 ---
 
-## 🔄 Mise à jour
+## ðŸ”„ Mise Ã  jour
 
-Quand un agent évolue (prompt modifié, nouveau comportement) :
+Quand un agent Ã©volue (prompt modifiÃ©, nouveau comportement) :
 
 ```powershell
 # 1. Modifier le fichier dans ~/.vibe/agents/ ou ~/.vibe/prompts/
@@ -86,4 +93,4 @@ Copy-Item "$env:USERPROFILE\.vibe\agents\davy.toml" "vibe-agents\agents\davy.tom
 
 ---
 
-*Dernière mise à jour : 2026-12-14*
+*DerniÃ¨re mise Ã  jour : 2026-12-14*
