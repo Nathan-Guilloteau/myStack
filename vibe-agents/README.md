@@ -14,6 +14,7 @@ versionnÃ©es sur GitHub pour Ãªtre **rÃ©utilisables dans n'importe quel pr
 | `agents/davy.toml` | Profil du sous-agent **Davy** â€” lead dÃ©veloppeur pÃ©dagogue |
 | `agents/Archy.toml` | Profil de l'agent **Archy** â€” Archytecte de l'Ã©cosystÃ¨me |
 | `agents/popy.toml` | Profil de l'agent **Popy** â€” Product Owner (Miro myStack, Jira) |
+| `agents/daisy.toml` | Profil de l'agent **Daisy** — UIX designer (cross-platform web+Android) |
 | `prompts/Archy.md` | Prompt systÃ¨me complet d'Archy |
 | `import-agents.ps1` | Script PowerShell pour importer les agents dans tout projet |
 | `config-vibe-global.toml` | Sauvegarde de la config globale Vibe (`~/.vibe/config.toml`) |
@@ -72,6 +73,12 @@ Cela crÃ©e un `.vibe/agents/` local dans le projet concernÃ©.
 - **IdÃ©al pour** : dÃ©cider d'une Archytecture, installer/configurer des outils, documenter une dÃ©cision
 
 ### Popy â€” Product Owner ðŸ†•
+
+### Daisy — UIX Designer 🆕
+- **Type** : agent sélectionnable (`vibe --agent daisy` ou `/agent daisy`)
+- **Rôle** : choix des librairies front (tableau comparatif), stratégie design, a11y, responsive, review PR front
+- **Contrainte Nathan** : tout projet doit pouvoir devenir web app mobile (PWA) puis app Android (Capacitor) → éviter les librairies web-only
+- **Idéal pour** : choisir MUI vs shadcn, React Hook Form, design system, refonte IHM
 - **Type** : agent sÃ©lectionnable (`vibe --agent popy` ou `/agent popy`)
 - **RÃ´le** : cadrage des besoins, User Story Mapping sur Miro, dÃ©coupe en stories, push Jira, dÃ©lÃ©gation Ã  Davy
 - **Espace Miro** : [myStack](https://miro.com/app/dashboard/space/6utEBkyJw2qOUbtoxohI40)
