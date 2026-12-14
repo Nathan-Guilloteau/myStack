@@ -1,0 +1,27 @@
+// ============================================================
+// prisma/schema.prisma — Définition du modèle de données
+//
+// Prisma est un ORM : il génère automatiquement le code TypeScript
+// pour lire/écrire en BDD à partir de ce fichier, plus les migrations.
+//
+// MYS-10 : on commence avec une seule table "Item" pour valider
+// le CRUD. D'autres tables s'ajouteront ici plus tard.
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"   // génère le client TypeScript dans node_modules
+}
+
+datasource db {
+  provider = "postgresql"          // on utilise PostgreSQL (voir docker-compose.yml)
+  url      = env("DATABASE_URL")   // lu depuis le fichier .env (voir .env.example)
+}
+
+// Le modèle Item = la table "items" en base
+model Item {
+  id          Int      @id @default(autoincrement())  // clé primaire, auto-incrémentée
+  name        String                                    // nom de l'item (obligatoire)
+  description String?                                   // description (optionnelle, d'où le ?)
+  createdAt   DateTime @default(now())                  // date de création, remplie auto
+  updatedAt   DateTime @updatedAt                        // date de modif, mise à jour auto
+}
