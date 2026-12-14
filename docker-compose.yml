@@ -1,0 +1,28 @@
+# ============================================================
+# docker-compose.yml — Lance PostgreSQL en local avec Docker
+#
+# Pourquoi Docker ? Ça évite d'installer PostgreSQL sur ta machine :
+# le conteneur embarque tout. Une seule commande : docker compose up -d
+#
+# MYS-10 : cette base sert à valider qu'on sait gérer une BDD
+# ============================================================
+
+services:
+  postgres:
+    image: postgres:16        # PostgreSQL 16, version stable et récente
+    container_name: mystack-db
+    restart: unless-stopped   # redémarre auto si le PC reboot
+    environment:
+      POSTGRES_USER: mystack          # utilisateur de la BDD
+      POSTGRES_PASSWORD: mystack      # mot de passe (local uniquement, pas de risque)
+      POSTGRES_DB: mystack            # nom de la base créée au démarrage
+      # Dev local uniquement : accepte les connexions sans mot de passe depuis l'hôte
+      # (évite les soucis d'auth scram entre Prisma et le conteneur)
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5432:5432"           # expose le port standard PostgreSQL sur ta machine
+    volumes:
+      - pgdata:/var/lib/postgresql/data  # persiste les données même si le conteneur est supprimé
+
+volumes:
+  pgdata:                   # volume Docker qui stocke les données sur ton disque
