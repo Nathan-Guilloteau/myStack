@@ -47,6 +47,7 @@ $files = @(
     @{ Source = Join-Path $ScriptDir "agents\davy.toml";  Dest = Join-Path $AgentsDir "davy.toml";  Label = "Davy (sous-agent lead dev)" },
     @{ Source = Join-Path $ScriptDir "agents\Archy.toml"; Dest = Join-Path $AgentsDir "Archy.toml"; Label = "Archy (agent Archytecte)" },
     @{ Source = Join-Path $ScriptDir "agents\popy.toml";  Dest = Join-Path $AgentsDir "popy.toml";  Label = "Popy (agent Product Owner)" },
+    @{ Source = Join-Path $ScriptDir "agents\daisy.toml";  Dest = Join-Path $AgentsDir "daisy.toml";  Label = "Daisy (agent UIX designer)" },
     @{ Source = Join-Path $ScriptDir "prompts\Archy.md";  Dest = Join-Path $PromptsDir "Archy.md";  Label = "Prompt systeme Archy" }
 )
 
@@ -70,6 +71,7 @@ if ($ProjectPath -and (Test-Path $ProjectPath)) {
     Copy-Item -Path (Join-Path $ScriptDir "agents\davy.toml")  -Destination (Join-Path $ProjectAgents "davy.toml")  -Force
     Copy-Item -Path (Join-Path $ScriptDir "agents\Archy.toml") -Destination (Join-Path $ProjectAgents "Archy.toml") -Force
     Copy-Item -Path (Join-Path $ScriptDir "agents\popy.toml")  -Destination (Join-Path $ProjectAgents "popy.toml")  -Force
+    Copy-Item -Path (Join-Path $ScriptDir "agents\daisy.toml")  -Destination (Join-Path $ProjectAgents "daisy.toml")  -Force
     Write-Host "  [PROJET] Agents copies dans $ProjectPath\.vibe\agents\" -ForegroundColor Cyan
 }
 
@@ -81,4 +83,5 @@ Write-Host "Agents disponibles :" -ForegroundColor Yellow
 Write-Host "  - Davy (sous-agent) : delegue par l'agent principal pour coder"
 Write-Host "  - Archy (agent)      : vibe --agent Archy   ou   /agent Archy"
 Write-Host "  - Popy  (agent)      : vibe --agent popy    ou   /agent popy  (Product Owner, Miro myStack)"
+Write-Host "  - Daisy (agent)      : vibe --agent daisy   ou   /agent daisy (UIX designer, cross-platform)"
 Write-Host ""
