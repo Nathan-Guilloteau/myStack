@@ -1,0 +1,23 @@
+[tools.bash]
+allowlist_extra = [
+    "Get-ChildItem -File 'C:\\Users\\natha\\AppData\\Local\\Programs\\le-chat-desktop\\resources\\bin' 2>$null | Select-Object -ExpandProperty Name",
+    "Get-ChildItem -File 'C:\\Users\\natha\\AppData\\Local\\Programs\\le-chat-desktop\\resources\\bin\\vibe-app-server\\_internal' 2>$null | Select-Object -First 20 -ExpandProperty Name; Get-ChildItem -Recurse -File -Filter 'python*' 'C:\\Users\\natha\\AppData\\Local\\Programs\\le-chat-desktop\\resources\\bin' 2>$null | Select-Object -First 5 -ExpandProperty FullName",
+    "Get-ChildItem -Recurse -File -Filter '*.toml' 'C:\\Users\\natha\\AppData\\Local\\Programs\\le-chat-desktop\\resources\\bin\\vibe-app-server\\_internal\\vibe' 2>$null | Select-Object -First 30 -ExpandProperty FullName",
+    "Get-ChildItem -Recurse -File -Filter 'python*.exe' 'C:\\Users\\natha\\AppData\\Local\\Programs\\le-chat-desktop\\resources\\bin\\vibe-app-server\\_internal' 2>$null | Select-Object -First 5 -ExpandProperty FullName; Get-ChildItem 'C:\\Users\\natha\\AppData\\Local\\Programs\\le-chat-desktop\\resources\\bin\\vibe-app-server\\_internal' -Directory 2>$null | Select-Object -First 10 -ExpandProperty Name",
+    "New-Item -ItemType Directory -Force -Path 'C:\\Users\\natha\\.vibe\\agents' | Out-Null; Test-Path 'C:\\Users\\natha\\.vibe\\agents'",
+    "Select-String -Path 'C:\\Users\\natha\\AppData\\Local\\Programs\\le-chat-desktop\\resources\\bin\\vibe-app-server\\_internal\\vibe\\plugins\\builtins\\vibe\\skills\\vibe\\*.md' -Pattern 'agent_type|display_name|instructions' 2>$null | Select-Object -First 20",
+    "Test-Path 'C:\\Users\\natha\\OneDrive\\Projets Dev\\HelloWorld\\.vibe\\agents'; Get-ChildItem -Recurse -File -Filter '*.toml' 'C:\\Users\\natha\\OneDrive\\Projets Dev\\HelloWorld' 2>$null | Select-Object -First 10 -ExpandProperty FullName; echo '---'; Get-ChildItem -File 'C:\\Users\\natha\\.vibe\\agents' | Select-Object -ExpandProperty Name",
+    "python -c \"import tomllib; d=tomllib.load(open('C:/Users/natha/.vibe/agents/davy.toml','rb')); print(d['agent_type'], '|', d['display_name'], '|', len(d['instructions']), 'caractères d'instructions')\"",
+    "python3 -c \"import tomllib; d=tomllib.load(open('C:/Users/natha/.vibe/agents/davy.toml','rb')); print(d['agent_type'], '|', d['display_name'], '|', len(d['instructions']), 'caracteres')\" 2>&1 || pwsh -Command \"try { \\$t = Get-Content 'C:\\Users\\natha\\.vibe\\agents\\davy.toml' -Raw; \\$t.Length } catch { \\$_.Exception.Message }\"",
+    "where.exe node python python3 py 2>$null; node --version 2>$null",
+]
+
+[tools.write_file]
+allowlist_extra = [
+    "vibe-path:exact:c:\\users\\natha\\.vibe\\agents\\davy.toml",
+]
+
+[tools.read_file]
+allowlist_extra = [
+    "vibe-path:exact:c:\\users\\natha\\.vibe\\agents\\davy.toml",
+]
