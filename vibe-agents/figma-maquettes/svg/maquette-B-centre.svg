@@ -1,0 +1,51 @@
+<svg width="1440" height="900" viewBox="0 0 1440 900" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif">
+  <rect width="1440" height="900" fill="#F4F4F5"/>
+  <!-- Header -->
+  <rect x="0" y="0" width="1440" height="56" fill="#FFFFFF"/>
+  <rect x="0" y="55" width="1440" height="1" fill="#E4E4E7"/>
+  <text x="24" y="36" font-size="18" font-weight="bold" fill="#0A0A1A">myStack</text>
+  <rect x="1320" y="10" width="100" height="36" rx="8" fill="#FFFFFF" stroke="#E4E4E7"/>
+  <text x="1338" y="33" font-size="13" fill="#0A0A1A">Connexion</text>
+
+  <!-- Hero -->
+  <text x="320" y="136" font-size="36" font-weight="bold" fill="#0A0A1A">Gérez vos items simplement</text>
+  <text x="320" y="166" font-size="18" fill="#71717A">Un CRUD rapide, propre et efficace.</text>
+
+  <!-- Form card -->
+  <rect x="464" y="200" width="512" height="220" rx="12" fill="#FFFFFF" stroke="#E4E4E7"/>
+  <text x="480" y="232" font-size="16" font-weight="bold" fill="#0A0A1A">➕ Nouvel item</text>
+  <rect x="480" y="248" width="480" height="36" rx="8" fill="#FFFFFF" stroke="#E4E4E7"/>
+  <text x="492" y="271" font-size="13" fill="#71717A">Nom</text>
+  <rect x="480" y="292" width="480" height="60" rx="8" fill="#FFFFFF" stroke="#E4E4E7"/>
+  <text x="492" y="315" font-size="13" fill="#71717A">Description</text>
+  <rect x="480" y="368" width="480" height="36" rx="8" fill="#18181B"/>
+  <text x="676" y="391" font-size="13" font-weight="500" fill="#FAFAFA">Créer l'item</text>
+
+  <!-- Grid cards -->
+  <rect x="120" y="460" width="380" height="140" rx="12" fill="#FFFFFF" stroke="#E4E4E7"/>
+  <text x="136" y="488" font-size="15" font-weight="500" fill="#0A0A1A">Configurer CI/CD</text>
+  <text x="136" y="508" font-size="12" fill="#71717A">GitHub Actions...</text>
+  <rect x="340" y="556" width="80" height="28" rx="6" fill="#FFFFFF" stroke="#E4E4E7"/>
+  <text x="352" y="575" font-size="12" fill="#0A0A1A">Modifier</text>
+  <rect x="428" y="556" width="70" height="28" rx="6" fill="#EF4444"/>
+  <text x="440" y="575" font-size="12" fill="#FFFFFF">Suppr.</text>
+
+  <rect x="516" y="460" width="380" height="140" rx="12" fill="#FFFFFF" stroke="#E4E4E7"/>
+  <text x="532" y="488" font-size="15" font-weight="500" fill="#0A0A1A">Page d'atterrissage</text>
+  <text x="532" y="508" font-size="12" fill="#71717A">Landing page...</text>
+  <rect x="736" y="556" width="80" height="28" rx="6" fill="#FFFFFF" stroke="#E4E4E7"/>
+  <text x="748" y="575" font-size="12" fill="#0A0A1A">Modifier</text>
+  <rect x="824" y="556" width="70" height="28" rx="6" fill="#EF4444"/>
+  <text x="836" y="575" font-size="12" fill="#FFFFFF">Suppr.</text>
+
+  <rect x="912" y="460" width="380" height="140" rx="12" fill="#FFFFFF" stroke="#E4E4E7"/>
+  <text x="928" y="488" font-size="15" font-weight="500" fill="#0A0A1A">Authentification</text>
+  <text x="928" y="508" font-size="12" fill="#71717A">JWT login...</text>
+  <rect x="1132" y="556" width="80" height="28" rx="6" fill="#FFFFFF" stroke="#E4E4E7"/>
+  <text x="1144" y="575" font-size="12" fill="#0A0A1A">Modifier</text>
+  <rect x="1220" y="556" width="70" height="28" rx="6" fill="#EF4444"/>
+  <text x="1232" y="575" font-size="12" fill="#FFFFFF">Suppr.</text>
+
+  <!-- Label -->
+  <text x="120" y="850" font-size="11" font-weight="600" fill="#71717A" letter-spacing="1">MAQUETTE B — VUE CENTRÉE</text>
+</svg>

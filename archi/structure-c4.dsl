@@ -1,0 +1,106 @@
+// ============================================================
+// archi/structure-c4.dsl — Architecture myStack (modèle C4)
+// "Structure C4" — à ouvrir dans Structurizr (web, desktop ou self-hosted)
+// Export : PNG / SVG / PDF (imprimable A3)
+// ============================================================
+
+workspace "myStack" "Architecture technique du code myStack" {
+
+    model {
+        // --- Acteurs ---
+        dev = person "Développeur" "Conçoit, code et déploie myStack (agent Davy / Poppy / Archie ou humain)"
+        user = person "Utilisateur" "Consulte et gère les items via l'IHM"
+
+        myStack = softwareSystem "myStack" "Application full-stack de gestion d'items (CRUD + maquettes)" {
+
+            // --- Conteneurs (niveau C2) ---
+            frontend = container "Frontend SPA" "IHM React — Vite + TypeScript + shadcn/ui" "React 18, Vite, shadcn/ui, Tailwind" {
+                appComponent = component "App.tsx" "Composant racine + switcher de vues (app / maquettes A/B/C)" "React Component"
+                apiClient = component "api.ts" "Client HTTP vers l'API (/items)" "fetch + VITE_API_URL"
+                maquettes = component "Maquettes.tsx" "3 propositions de maquettes (A Dashboard, B Centré, C Kanban)" "React Components"
+                uiKit = component "components/ui/*" "Design system shadcn/ui (button, card, table, input...)" "Radix UI + Tailwind + CVA"
+            }
+
+            api = container "API REST" "Serveur Express — Node.js + TypeScript" "Express, TypeScript" {
+                bootstrap = component "index.ts" "Bootstrap : démarre Express, CORS, branche les routes" "Express app"
+                itemsRoute = component "routes/items.ts" "Routes CRUD /items (GET, POST, PUT, DELETE)" "Express Router"
+                itemService = component "services/itemService.ts" "Logique métier items (validation, appels Prisma)" "Service"
+                prisma = component "Prisma Client" "ORM — génère le client TS depuis schema.prisma" "Prisma"
+            }
+
+            db = container "Base de données" "PostgreSQL — table items" "PostgreSQL 16" {
+                itemsTable = component "Table items" "id, name, description, createdAt, updatedAt" "Table SQL"
+            }
+
+            cicd = container "CI/CD" "Pipeline GitHub Actions — build + tests + déploiement auto" "GitHub Actions" {
+                smoke = component "Smoke tests" "Vérifie API Railway + BDD Supabase + CRUD + frontend Vercel à chaque push" "Workflow GHA"
+            }
+        }
+
+        // --- Relations acteurs ---
+        dev -> frontend "Code, review, déploie" "Git / GitHub"
+        dev -> cicd "Push du code, déclenche le pipeline" "Git push"
+        user -> frontend "Utilise l'IHM" "HTTPS (Vercel)"
+
+        // --- Relations système ---
+        frontend -> api "Appelle l'API REST (JSON)" "HTTPS /items"
+        api -> db "Lit/écrit les items" "Prisma (SQL)"
+        cicd -> frontend "Déploie le frontend" "Vercel CLI"
+        cicd -> api "Déploie l'API" "Railway"
+        cicd -> db "Vérifie la BDD (smoke tests)" "Prisma migrate status"
+
+        // --- Relations internes API ---
+        bootstrap -> itemsRoute "Monte le router /items" "Express use()"
+        itemsRoute -> itemService "Délègue la logique métier" "Appels de fonctions"
+        itemService -> prisma "Requêtes CRUD" "Prisma Client"
+        prisma -> itemsTable "SQL" "Prisma"
+
+        // --- Relations internes frontend ---
+        appComponent -> apiClient "Appelle fetchItems/createItem/..." "fetch"
+        appComponent -> maquettes "Affiche les maquettes A/B/C" "React"
+        appComponent -> uiKit "Utilise les composants UI" "React"
+        apiClient -> api "HTTP" "JSON"
+    }
+
+    views {
+        systemContext myStack "context" "Vue contexte — myStack dans son environnement" {
+            include *
+            autoLayout lr
+        }
+
+        container myStack "containers" "Vue conteneurs — Frontend, API, BDD, CI/CD" {
+            include *
+            autoLayout lr
+        }
+
+        component api "api-components" "Vue composants — internes de l'API (routes, service, Prisma)" {
+            include *
+            autoLayout lr
+        }
+
+        component frontend "frontend-components" "Vue composants — internes du frontend (App, api, maquettes, ui)" {
+            include *
+            autoLayout lr
+        }
+
+        styles {
+            element "Person" {
+                background #08427b
+                color #ffffff
+                shape person
+            }
+            element "Software System" {
+                background #1168bd
+                color #ffffff
+            }
+            element "Container" {
+                background #438dd5
+                color #ffffff
+            }
+            element "Component" {
+                background #85bbf0
+                color #000000
+            }
+        }
+    }
+}

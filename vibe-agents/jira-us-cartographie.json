@@ -1,0 +1,74 @@
+{
+  "fields": {
+    "project": { "key": "MYS" },
+    "issuetype": { "id": "10008" },
+    "summary": "Cartographie du code myStack — étude des outils (hébergement, sécurité, stockage données)",
+    "description": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        { "type": "heading", "attrs": { "level": 2 }, "content": [ { "type": "text", "text": "User Story" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "En tant que Nathan, je veux cartographier automatiquement la codebase de myStack (dépendances, flux, dette technique), afin de visualiser l'architecture et prioriser la dette — avec une solution qu'une entreprise comme la MAIF accepterait (hébergement, sécurité, localisation des données)." } ] },
+        { "type": "heading", "attrs": { "level": 2 }, "content": [ { "type": "text", "text": "Criteres d'acceptation (Gherkin)" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- Given plusieurs outils de cartographie de code identifiés" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- When on compare hébergement, certifications sécurité et localisation des données" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- Then un tableau comparatif documente les options et une recommandation est faite" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- And la solution retenue est hébergée en UE ou on-premise, certifiée SOC2/ISO27001, conforme RGPD" } ] },
+        { "type": "heading", "attrs": { "level": 2 }, "content": [ { "type": "text", "text": "Tableau comparatif des solutions" } ] },
+        { "type": "table", "attrs": { "isNumberColumnEnabled": false, "layout": "default" }, "content": [
+          { "type": "tableRow", "content": [
+            { "type": "tableHeader", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Outil" } ] } ] },
+            { "type": "tableHeader", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Hébergement" } ] } ] },
+            { "type": "tableHeader", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Sécurité / certifs" } ] } ] },
+            { "type": "tableHeader", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Données" } ] } ] },
+            { "type": "tableHeader", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Verdict MAIF" } ] } ] }
+          ] },
+          { "type": "tableRow", "content": [
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Backstage (Spotify, open source)" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Self-hosted obligatoire (chez soi / cloud privé)" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Auditable, pas de SaaS externe, SSO/LDAP natif" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "100% chez nous, aucune fuite" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "✅ Recommandé — standard entreprise" } ] } ] }
+          ] },
+          { "type": "tableRow", "content": [
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "SonarQube self-hosted" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "On-premise ou cloud privé" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Self-hosted = audit interne, ISO27001 si interne" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Code analysé localement, rien ne sort" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "✅ OK — dette technique, hébergement interne" } ] } ] }
+          ] },
+          { "type": "tableRow", "content": [
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "CodeScene" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "SaaS (UE possible) OU on-premise" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "SOC2, RGPD, hébergement UE dispo, DPA" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "SaaS : hash du code envoyé ; on-prem : rien ne sort" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "⚠️ SaaS à valider DPO ; on-premise ✅" } ] } ] }
+          ] },
+          { "type": "tableRow", "content": [
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Sourcegraph" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "SaaS (US) ou self-hosted" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "SOC2 Type II, mais SaaS = acteur US (Cloud Act)" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Self-hosted = OK ; SaaS = code indexé sur serveurs US" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "⚠️ SaaS à éviter pour code sensible" } ] } ] }
+          ] },
+          { "type": "tableRow", "content": [
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "SonarCloud / GitHub Advanced Security" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "SaaS uniquement (Sonar / Microsoft)" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "SOC2, ISO27001, acteur US" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Code/metadata envoyés au SaaS" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "❌ SaaS US — à valider DPO" } ] } ] }
+          ] },
+          { "type": "tableRow", "content": [
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Outils locaux (CodeCharta, Mermaid/C4, Understand)" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "100% local / CI interne" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Aucune donnée ne sort" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Stockage local uniquement" } ] } ] },
+            { "type": "tableCell", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "✅ Max sécurité, moins collaboratif" } ] } ] }
+          ] }
+        ] },
+        { "type": "heading", "attrs": { "level": 2 }, "content": [ { "type": "text", "text": "Recommandation" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "Stack 'entreprise type MAIF' : Backstage self-hosted (catalogue + cartographie) ou SonarQube on-premise, complétés par CodeCharta en local. Éviter les SaaS US pour le code propriétaire. Hébergement : cloud privé UE ou on-premise. Données : jamais de code envoyé à un tiers non UE." } ] }
+      ]
+    }
+  }
+}

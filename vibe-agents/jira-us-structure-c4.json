@@ -1,0 +1,29 @@
+{
+  "fields": {
+    "project": { "key": "MYS" },
+    "issuetype": { "id": "10008" },
+    "parent": { "key": "MYS-3" },
+    "summary": "Implémenter Structure C4 (Structurizr) — documenter l'architecture myStack en C4",
+    "description": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        { "type": "heading", "attrs": { "level": 2 }, "content": [ { "type": "text", "text": "User Story" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "En tant que Nathan, je veux documenter l'architecture technique de myStack avec Structure C4 (Structurizr, modèle C4), afin d'avoir des schémas visuels (Context / Containers / Components) partageables en équipe, imprimables en A3 et versionnés dans le repo." } ] },
+        { "type": "heading", "attrs": { "level": 2 }, "content": [ { "type": "text", "text": "Livrable initial" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- Fichier archi/structure-c4.dsl dans le repo (4 vues : context, containers, composants API, composants frontend)" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- archi/README.md : procédure pour ouvrir (web / desktop / self-hosted Docker) et exporter (PNG/SVG/PDF A3)" } ] },
+        { "type": "heading", "attrs": { "level": 2 }, "content": [ { "type": "text", "text": "Criteres d'acceptation (Gherkin)" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- Given le fichier archi/structure-c4.dsl commité dans le repo" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- When un développeur ouvre le schéma dans Structurizr" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- Then il voit les 4 vues C4 à jour de l'architecture réelle (Frontend React/shadcn, API Express/Prisma, PostgreSQL, CI/CD)" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- And chaque vue est exportable en PNG/SVG/PDF (imprimable A3)" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- And la mise à jour du schéma se fait par PR sur le fichier .dsl (reviewable comme du code)" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- And aucune donnée d'architecture n'est hébergée chez un tiers non UE (self-hosted possible via Docker structurizr/onpremises)" } ] },
+        { "type": "heading", "attrs": { "level": 2 }, "content": [ { "type": "text", "text": "Notes" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- Voir MYS-24 pour l'étude comparative des outils de cartographie (hébergement/sécurité MAIF)" } ] },
+        { "type": "paragraph", "content": [ { "type": "text", "text": "- Miro reste utilisé pour le brainstorming ponctuel, mais la source de vérité de l'archi est le fichier .dsl dans Git" } ] }
+      ]
+    }
+  }
+}

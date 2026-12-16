@@ -13,6 +13,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import "./index.css";
 
 // createRoot(...).render(...) : monte l'app React dans le DOM
 ReactDOM.createRoot(document.getElementById("root")!).render(
