@@ -33,7 +33,10 @@
 - **URL correcte depuis Railway : pooler en mode SESSION, port 5432** (IPv4), avec `connection_limit=1`
   et **user qualifié avec le project ref** (`postgres.<ref>`, sinon le pooler multi-tenant renvoie
   `ENOIDENTIFIER no tenant identifier provided`) :
-  `postgresql://postgres.mlwarpjcmknxgxhstfog:<MDP>@aws-1-eu-west-1.pooler.supabase.com:5432/postgres?connection_limit=1`
+  `postgresql://postgres.mlwarpjcmknxgxhstfog:<MDP>@aws-1-eu-west-1.pooler.supabase.com:5432/postgres?connection_limit=1&sslmode=require`
+  - `sslmode=require` est **obligatoire** : sans TLS pas de SNI → le pooler multi-tenant renvoie
+    `ENOIDENTIFIER no tenant identifier provided`. Un mauvais mot de passe, lui, donnerait
+    `password authentication failed` (28P01) — erreur distincte.
   - Ne PAS utiliser le port **6543** (mode transaction) → prepared statements Prisma cassés → `42P05`.
   - Le mode session (5432 sur le pooler) conserve la connexion dédiée → prepared statements OK.
 - Règle générale : Prisma + hébergeur sans IPv6 = pooler session 5432 ; Prisma + hébergeur avec IPv6 = direct `db.*:5432`.
