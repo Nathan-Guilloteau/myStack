@@ -1,0 +1,39 @@
+@startuml
+title <size:24>Container View: myStack</size>\n<size:24>Vue conteneurs — Frontend, API, BDD, CI/CD</size>
+
+set separator none
+left to right direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Container>
+
+Person(Développeur, "Développeur", $descr="Conçoit, code et déploie myStack (agent Davy / Poppy / Archie ou humain)", $tags="", $link="")
+Person(Utilisateur, "Utilisateur", $descr="Consulte et gère les items via l'IHM", $tags="", $link="")
+
+System_Boundary("myStack_boundary", "myStack", $tags="") {
+  Container(myStack.Basededonnées, "Base de données", $techn="PostgreSQL 16", $descr="PostgreSQL — table items", $tags="", $link="")
+  Container(myStack.CICD, "CI/CD", $techn="GitHub Actions", $descr="Pipeline GitHub Actions — build + tests + déploiement auto", $tags="", $link="")
+  Container(myStack.FrontendSPA, "Frontend SPA", $techn="React 18, Vite, shadcn/ui, Tailwind", $descr="IHM React — Vite + TypeScript + shadcn/ui", $tags="", $link="")
+  Container(myStack.APIREST, "API REST", $techn="Express, TypeScript", $descr="Serveur Express — Node.js + TypeScript", $tags="", $link="")
+}
+
+Rel(Développeur, myStack.FrontendSPA, "Code, review, déploie", $techn="Git / GitHub", $tags="", $link="")
+Rel(Développeur, myStack.CICD, "Push du code, déclenche le pipeline", $techn="Git push", $tags="", $link="")
+Rel(Utilisateur, myStack.FrontendSPA, "Utilise l'IHM", $techn="HTTPS (Vercel)", $tags="", $link="")
+Rel(myStack.FrontendSPA, myStack.APIREST, "Appelle l'API REST (JSON)", $techn="HTTPS /items", $tags="", $link="")
+Rel(myStack.APIREST, myStack.Basededonnées, "Lit/écrit les items", $techn="Prisma (SQL)", $tags="", $link="")
+Rel(myStack.CICD, myStack.FrontendSPA, "Déploie le frontend", $techn="Vercel CLI", $tags="", $link="")
+Rel(myStack.CICD, myStack.APIREST, "Déploie l'API", $techn="Railway", $tags="", $link="")
+Rel(myStack.CICD, myStack.Basededonnées, "Vérifie la BDD (smoke tests)", $techn="Prisma migrate status", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

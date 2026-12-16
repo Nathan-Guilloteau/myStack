@@ -1,0 +1,37 @@
+@startuml
+title <size:24>Component View: myStack - Frontend SPA</size>\n<size:24>Vue composants — internes du frontend (App, api, maquettes, ui)</size>
+
+set separator none
+left to right direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Container>
+!include <C4/C4_Component>
+
+System_Boundary("myStack_boundary", "myStack", $tags="") {
+  Container_Boundary("myStack.FrontendSPA_boundary", "Frontend SPA", $tags="") {
+    Component(myStack.FrontendSPA.Apptsx, "App.tsx", $techn="React Component", $descr="Composant racine + switcher de vues (app / maquettes A/B/C)", $tags="", $link="")
+    Component(myStack.FrontendSPA.apits, "api.ts", $techn="fetch + VITE_API_URL", $descr="Client HTTP vers l'API (/items)", $tags="", $link="")
+    Component(myStack.FrontendSPA.Maquettestsx, "Maquettes.tsx", $techn="React Components", $descr="3 propositions de maquettes (A Dashboard, B Centré, C Kanban)", $tags="", $link="")
+    Component(myStack.FrontendSPA.componentsui, "components/ui/*", $techn="Radix UI + Tailwind + CVA", $descr="Design system shadcn/ui (button, card, table, input...)", $tags="", $link="")
+  }
+
+  Container(myStack.APIREST, "API REST", $techn="Express, TypeScript", $descr="Serveur Express — Node.js + TypeScript", $tags="", $link="")
+}
+
+Rel(myStack.FrontendSPA.Apptsx, myStack.FrontendSPA.apits, "Appelle fetchItems/createItem/...", $techn="fetch", $tags="", $link="")
+Rel(myStack.FrontendSPA.Apptsx, myStack.FrontendSPA.Maquettestsx, "Affiche les maquettes A/B/C", $techn="React", $tags="", $link="")
+Rel(myStack.FrontendSPA.Apptsx, myStack.FrontendSPA.componentsui, "Utilise les composants UI", $techn="React", $tags="", $link="")
+Rel(myStack.FrontendSPA.apits, myStack.APIREST, "HTTP", $techn="JSON", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

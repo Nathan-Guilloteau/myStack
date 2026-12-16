@@ -1,0 +1,544 @@
+{
+  "configuration" : { },
+  "description" : "Architecture technique du code myStack",
+  "documentation" : { },
+  "id" : 1,
+  "lastModifiedDate" : "2026-12-16T17:37:18Z",
+  "model" : {
+    "people" : [ {
+      "description" : "Conçoit, code et déploie myStack (agent Davy / Poppy / Archie ou humain)",
+      "id" : "1",
+      "name" : "Développeur",
+      "properties" : {
+        "structurizr.dsl.identifier" : "dev"
+      },
+      "relationships" : [ {
+        "description" : "Code, review, déploie",
+        "destinationId" : "4",
+        "id" : "18",
+        "sourceId" : "1",
+        "tags" : "Relationship",
+        "technology" : "Git / GitHub"
+      }, {
+        "description" : "Code, review, déploie",
+        "destinationId" : "3",
+        "id" : "19",
+        "linkedRelationshipId" : "18",
+        "sourceId" : "1",
+        "technology" : "Git / GitHub"
+      }, {
+        "description" : "Push du code, déclenche le pipeline",
+        "destinationId" : "16",
+        "id" : "20",
+        "sourceId" : "1",
+        "tags" : "Relationship",
+        "technology" : "Git push"
+      } ],
+      "tags" : "Element,Person"
+    }, {
+      "description" : "Consulte et gère les items via l'IHM",
+      "id" : "2",
+      "name" : "Utilisateur",
+      "properties" : {
+        "structurizr.dsl.identifier" : "user"
+      },
+      "relationships" : [ {
+        "description" : "Utilise l'IHM",
+        "destinationId" : "4",
+        "id" : "21",
+        "sourceId" : "2",
+        "tags" : "Relationship",
+        "technology" : "HTTPS (Vercel)"
+      }, {
+        "description" : "Utilise l'IHM",
+        "destinationId" : "3",
+        "id" : "22",
+        "linkedRelationshipId" : "21",
+        "sourceId" : "2",
+        "technology" : "HTTPS (Vercel)"
+      } ],
+      "tags" : "Element,Person"
+    } ],
+    "softwareSystems" : [ {
+      "containers" : [ {
+        "components" : [ {
+          "description" : "Composant racine + switcher de vues (app / maquettes A/B/C)",
+          "documentation" : { },
+          "id" : "5",
+          "name" : "App.tsx",
+          "properties" : {
+            "structurizr.dsl.identifier" : "appComponent"
+          },
+          "relationships" : [ {
+            "description" : "Appelle fetchItems/createItem/...",
+            "destinationId" : "6",
+            "id" : "34",
+            "sourceId" : "5",
+            "tags" : "Relationship",
+            "technology" : "fetch"
+          }, {
+            "description" : "Affiche les maquettes A/B/C",
+            "destinationId" : "7",
+            "id" : "35",
+            "sourceId" : "5",
+            "tags" : "Relationship",
+            "technology" : "React"
+          }, {
+            "description" : "Utilise les composants UI",
+            "destinationId" : "8",
+            "id" : "36",
+            "sourceId" : "5",
+            "tags" : "Relationship",
+            "technology" : "React"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "React Component"
+        }, {
+          "description" : "Client HTTP vers l'API (/items)",
+          "documentation" : { },
+          "id" : "6",
+          "name" : "api.ts",
+          "properties" : {
+            "structurizr.dsl.identifier" : "apiClient"
+          },
+          "relationships" : [ {
+            "description" : "HTTP",
+            "destinationId" : "9",
+            "id" : "37",
+            "sourceId" : "6",
+            "tags" : "Relationship",
+            "technology" : "JSON"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "fetch + VITE_API_URL"
+        }, {
+          "description" : "3 propositions de maquettes (A Dashboard, B Centré, C Kanban)",
+          "documentation" : { },
+          "id" : "7",
+          "name" : "Maquettes.tsx",
+          "properties" : {
+            "structurizr.dsl.identifier" : "maquettes"
+          },
+          "tags" : "Element,Component",
+          "technology" : "React Components"
+        }, {
+          "description" : "Design system shadcn/ui (button, card, table, input...)",
+          "documentation" : { },
+          "id" : "8",
+          "name" : "components/ui/*",
+          "properties" : {
+            "structurizr.dsl.identifier" : "uiKit"
+          },
+          "tags" : "Element,Component",
+          "technology" : "Radix UI + Tailwind + CVA"
+        } ],
+        "description" : "IHM React — Vite + TypeScript + shadcn/ui",
+        "documentation" : { },
+        "id" : "4",
+        "name" : "Frontend SPA",
+        "properties" : {
+          "structurizr.dsl.identifier" : "frontend"
+        },
+        "relationships" : [ {
+          "description" : "Appelle l'API REST (JSON)",
+          "destinationId" : "9",
+          "id" : "23",
+          "sourceId" : "4",
+          "tags" : "Relationship",
+          "technology" : "HTTPS /items"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "React 18, Vite, shadcn/ui, Tailwind"
+      }, {
+        "components" : [ {
+          "description" : "Bootstrap : démarre Express, CORS, branche les routes",
+          "documentation" : { },
+          "id" : "10",
+          "name" : "index.ts",
+          "properties" : {
+            "structurizr.dsl.identifier" : "bootstrap"
+          },
+          "relationships" : [ {
+            "description" : "Monte le router /items",
+            "destinationId" : "11",
+            "id" : "28",
+            "sourceId" : "10",
+            "tags" : "Relationship",
+            "technology" : "Express use()"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Express app"
+        }, {
+          "description" : "Routes CRUD /items (GET, POST, PUT, DELETE)",
+          "documentation" : { },
+          "id" : "11",
+          "name" : "routes/items.ts",
+          "properties" : {
+            "structurizr.dsl.identifier" : "itemsRoute"
+          },
+          "relationships" : [ {
+            "description" : "Délègue la logique métier",
+            "destinationId" : "12",
+            "id" : "29",
+            "sourceId" : "11",
+            "tags" : "Relationship",
+            "technology" : "Appels de fonctions"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Express Router"
+        }, {
+          "description" : "Logique métier items (validation, appels Prisma)",
+          "documentation" : { },
+          "id" : "12",
+          "name" : "services/itemService.ts",
+          "properties" : {
+            "structurizr.dsl.identifier" : "itemService"
+          },
+          "relationships" : [ {
+            "description" : "Requêtes CRUD",
+            "destinationId" : "13",
+            "id" : "30",
+            "sourceId" : "12",
+            "tags" : "Relationship",
+            "technology" : "Prisma Client"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Service"
+        }, {
+          "description" : "ORM — génère le client TS depuis schema.prisma",
+          "documentation" : { },
+          "id" : "13",
+          "name" : "Prisma Client",
+          "properties" : {
+            "structurizr.dsl.identifier" : "prisma"
+          },
+          "relationships" : [ {
+            "description" : "SQL",
+            "destinationId" : "15",
+            "id" : "31",
+            "sourceId" : "13",
+            "tags" : "Relationship",
+            "technology" : "Prisma"
+          }, {
+            "description" : "SQL",
+            "destinationId" : "14",
+            "id" : "32",
+            "linkedRelationshipId" : "31",
+            "sourceId" : "13",
+            "technology" : "Prisma"
+          } ],
+          "tags" : "Element,Component",
+          "technology" : "Prisma"
+        } ],
+        "description" : "Serveur Express — Node.js + TypeScript",
+        "documentation" : { },
+        "id" : "9",
+        "name" : "API REST",
+        "properties" : {
+          "structurizr.dsl.identifier" : "api"
+        },
+        "relationships" : [ {
+          "description" : "Lit/écrit les items",
+          "destinationId" : "14",
+          "id" : "24",
+          "sourceId" : "9",
+          "tags" : "Relationship",
+          "technology" : "Prisma (SQL)"
+        }, {
+          "description" : "SQL",
+          "destinationId" : "15",
+          "id" : "33",
+          "linkedRelationshipId" : "31",
+          "sourceId" : "9",
+          "technology" : "Prisma"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "Express, TypeScript"
+      }, {
+        "components" : [ {
+          "description" : "id, name, description, createdAt, updatedAt",
+          "documentation" : { },
+          "id" : "15",
+          "name" : "Table items",
+          "properties" : {
+            "structurizr.dsl.identifier" : "itemsTable"
+          },
+          "tags" : "Element,Component",
+          "technology" : "Table SQL"
+        } ],
+        "description" : "PostgreSQL — table items",
+        "documentation" : { },
+        "id" : "14",
+        "name" : "Base de données",
+        "properties" : {
+          "structurizr.dsl.identifier" : "db"
+        },
+        "tags" : "Element,Container",
+        "technology" : "PostgreSQL 16"
+      }, {
+        "components" : [ {
+          "description" : "Vérifie API Railway + BDD Supabase + CRUD + frontend Vercel à chaque push",
+          "documentation" : { },
+          "id" : "17",
+          "name" : "Smoke tests",
+          "properties" : {
+            "structurizr.dsl.identifier" : "smoke"
+          },
+          "tags" : "Element,Component",
+          "technology" : "Workflow GHA"
+        } ],
+        "description" : "Pipeline GitHub Actions — build + tests + déploiement auto",
+        "documentation" : { },
+        "id" : "16",
+        "name" : "CI/CD",
+        "properties" : {
+          "structurizr.dsl.identifier" : "cicd"
+        },
+        "relationships" : [ {
+          "description" : "Déploie le frontend",
+          "destinationId" : "4",
+          "id" : "25",
+          "sourceId" : "16",
+          "tags" : "Relationship",
+          "technology" : "Vercel CLI"
+        }, {
+          "description" : "Déploie l'API",
+          "destinationId" : "9",
+          "id" : "26",
+          "sourceId" : "16",
+          "tags" : "Relationship",
+          "technology" : "Railway"
+        }, {
+          "description" : "Vérifie la BDD (smoke tests)",
+          "destinationId" : "14",
+          "id" : "27",
+          "sourceId" : "16",
+          "tags" : "Relationship",
+          "technology" : "Prisma migrate status"
+        } ],
+        "tags" : "Element,Container",
+        "technology" : "GitHub Actions"
+      } ],
+      "description" : "Application full-stack de gestion d'items (CRUD + maquettes)",
+      "documentation" : { },
+      "id" : "3",
+      "name" : "myStack",
+      "properties" : {
+        "structurizr.dsl.identifier" : "myStack"
+      },
+      "tags" : "Element,Software System"
+    } ]
+  },
+  "name" : "myStack",
+  "properties" : {
+    "structurizr.inspection.error" : "6",
+    "structurizr.dsl" : "Ly8gPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Ci8vIGFyY2hpL3N0cnVjdHVyZS1jNC5kc2wg4oCUIEFyY2hpdGVjdHVyZSBteVN0YWNrIChtb2TDqGxlIEM0KQovLyAiU3RydWN0dXJlIEM0IiDigJQgw6Agb3V2cmlyIGRhbnMgU3RydWN0dXJpenIgKHdlYiwgZGVza3RvcCBvdSBzZWxmLWhvc3RlZCkKLy8gRXhwb3J0IDogUE5HIC8gU1ZHIC8gUERGIChpbXByaW1hYmxlIEEzKQovLyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KCndvcmtzcGFjZSAibXlTdGFjayIgIkFyY2hpdGVjdHVyZSB0ZWNobmlxdWUgZHUgY29kZSBteVN0YWNrIiB7CgogICAgbW9kZWwgewogICAgICAgIC8vIC0tLSBBY3RldXJzIC0tLQogICAgICAgIGRldiA9IHBlcnNvbiAiRMOpdmVsb3BwZXVyIiAiQ29uw6dvaXQsIGNvZGUgZXQgZMOpcGxvaWUgbXlTdGFjayAoYWdlbnQgRGF2eSAvIFBvcHB5IC8gQXJjaGllIG91IGh1bWFpbikiCiAgICAgICAgdXNlciA9IHBlcnNvbiAiVXRpbGlzYXRldXIiICJDb25zdWx0ZSBldCBnw6hyZSBsZXMgaXRlbXMgdmlhIGwnSUhNIgoKICAgICAgICBteVN0YWNrID0gc29mdHdhcmVTeXN0ZW0gIm15U3RhY2siICJBcHBsaWNhdGlvbiBmdWxsLXN0YWNrIGRlIGdlc3Rpb24gZCdpdGVtcyAoQ1JVRCArIG1hcXVldHRlcykiIHsKCiAgICAgICAgICAgIC8vIC0tLSBDb250ZW5ldXJzIChuaXZlYXUgQzIpIC0tLQogICAgICAgICAgICBmcm9udGVuZCA9IGNvbnRhaW5lciAiRnJvbnRlbmQgU1BBIiAiSUhNIFJlYWN0IOKAlCBWaXRlICsgVHlwZVNjcmlwdCArIHNoYWRjbi91aSIgIlJlYWN0IDE4LCBWaXRlLCBzaGFkY24vdWksIFRhaWx3aW5kIiB7CiAgICAgICAgICAgICAgICBhcHBDb21wb25lbnQgPSBjb21wb25lbnQgIkFwcC50c3giICJDb21wb3NhbnQgcmFjaW5lICsgc3dpdGNoZXIgZGUgdnVlcyAoYXBwIC8gbWFxdWV0dGVzIEEvQi9DKSIgIlJlYWN0IENvbXBvbmVudCIKICAgICAgICAgICAgICAgIGFwaUNsaWVudCA9IGNvbXBvbmVudCAiYXBpLnRzIiAiQ2xpZW50IEhUVFAgdmVycyBsJ0FQSSAoL2l0ZW1zKSIgImZldGNoICsgVklURV9BUElfVVJMIgogICAgICAgICAgICAgICAgbWFxdWV0dGVzID0gY29tcG9uZW50ICJNYXF1ZXR0ZXMudHN4IiAiMyBwcm9wb3NpdGlvbnMgZGUgbWFxdWV0dGVzIChBIERhc2hib2FyZCwgQiBDZW50csOpLCBDIEthbmJhbikiICJSZWFjdCBDb21wb25lbnRzIgogICAgICAgICAgICAgICAgdWlLaXQgPSBjb21wb25lbnQgImNvbXBvbmVudHMvdWkvKiIgIkRlc2lnbiBzeXN0ZW0gc2hhZGNuL3VpIChidXR0b24sIGNhcmQsIHRhYmxlLCBpbnB1dC4uLikiICJSYWRpeCBVSSArIFRhaWx3aW5kICsgQ1ZBIgogICAgICAgICAgICB9CgogICAgICAgICAgICBhcGkgPSBjb250YWluZXIgIkFQSSBSRVNUIiAiU2VydmV1ciBFeHByZXNzIOKAlCBOb2RlLmpzICsgVHlwZVNjcmlwdCIgIkV4cHJlc3MsIFR5cGVTY3JpcHQiIHsKICAgICAgICAgICAgICAgIGJvb3RzdHJhcCA9IGNvbXBvbmVudCAiaW5kZXgudHMiICJCb290c3RyYXAgOiBkw6ltYXJyZSBFeHByZXNzLCBDT1JTLCBicmFuY2hlIGxlcyByb3V0ZXMiICJFeHByZXNzIGFwcCIKICAgICAgICAgICAgICAgIGl0ZW1zUm91dGUgPSBjb21wb25lbnQgInJvdXRlcy9pdGVtcy50cyIgIlJvdXRlcyBDUlVEIC9pdGVtcyAoR0VULCBQT1NULCBQVVQsIERFTEVURSkiICJFeHByZXNzIFJvdXRlciIKICAgICAgICAgICAgICAgIGl0ZW1TZXJ2aWNlID0gY29tcG9uZW50ICJzZXJ2aWNlcy9pdGVtU2VydmljZS50cyIgIkxvZ2lxdWUgbcOpdGllciBpdGVtcyAodmFsaWRhdGlvbiwgYXBwZWxzIFByaXNtYSkiICJTZXJ2aWNlIgogICAgICAgICAgICAgICAgcHJpc21hID0gY29tcG9uZW50ICJQcmlzbWEgQ2xpZW50IiAiT1JNIOKAlCBnw6luw6hyZSBsZSBjbGllbnQgVFMgZGVwdWlzIHNjaGVtYS5wcmlzbWEiICJQcmlzbWEiCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGRiID0gY29udGFpbmVyICJCYXNlIGRlIGRvbm7DqWVzIiAiUG9zdGdyZVNRTCDigJQgdGFibGUgaXRlbXMiICJQb3N0Z3JlU1FMIDE2IiB7CiAgICAgICAgICAgICAgICBpdGVtc1RhYmxlID0gY29tcG9uZW50ICJUYWJsZSBpdGVtcyIgImlkLCBuYW1lLCBkZXNjcmlwdGlvbiwgY3JlYXRlZEF0LCB1cGRhdGVkQXQiICJUYWJsZSBTUUwiCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGNpY2QgPSBjb250YWluZXIgIkNJL0NEIiAiUGlwZWxpbmUgR2l0SHViIEFjdGlvbnMg4oCUIGJ1aWxkICsgdGVzdHMgKyBkw6lwbG9pZW1lbnQgYXV0byIgIkdpdEh1YiBBY3Rpb25zIiB7CiAgICAgICAgICAgICAgICBzbW9rZSA9IGNvbXBvbmVudCAiU21va2UgdGVzdHMiICJWw6lyaWZpZSBBUEkgUmFpbHdheSArIEJERCBTdXBhYmFzZSArIENSVUQgKyBmcm9udGVuZCBWZXJjZWwgw6AgY2hhcXVlIHB1c2giICJXb3JrZmxvdyBHSEEiCiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIC8vIC0tLSBSZWxhdGlvbnMgYWN0ZXVycyAtLS0KICAgICAgICBkZXYgLT4gZnJvbnRlbmQgIkNvZGUsIHJldmlldywgZMOpcGxvaWUiICJHaXQgLyBHaXRIdWIiCiAgICAgICAgZGV2IC0+IGNpY2QgIlB1c2ggZHUgY29kZSwgZMOpY2xlbmNoZSBsZSBwaXBlbGluZSIgIkdpdCBwdXNoIgogICAgICAgIHVzZXIgLT4gZnJvbnRlbmQgIlV0aWxpc2UgbCdJSE0iICJIVFRQUyAoVmVyY2VsKSIKCiAgICAgICAgLy8gLS0tIFJlbGF0aW9ucyBzeXN0w6htZSAtLS0KICAgICAgICBmcm9udGVuZCAtPiBhcGkgIkFwcGVsbGUgbCdBUEkgUkVTVCAoSlNPTikiICJIVFRQUyAvaXRlbXMiCiAgICAgICAgYXBpIC0+IGRiICJMaXQvw6ljcml0IGxlcyBpdGVtcyIgIlByaXNtYSAoU1FMKSIKICAgICAgICBjaWNkIC0+IGZyb250ZW5kICJEw6lwbG9pZSBsZSBmcm9udGVuZCIgIlZlcmNlbCBDTEkiCiAgICAgICAgY2ljZCAtPiBhcGkgIkTDqXBsb2llIGwnQVBJIiAiUmFpbHdheSIKICAgICAgICBjaWNkIC0+IGRiICJWw6lyaWZpZSBsYSBCREQgKHNtb2tlIHRlc3RzKSIgIlByaXNtYSBtaWdyYXRlIHN0YXR1cyIKCiAgICAgICAgLy8gLS0tIFJlbGF0aW9ucyBpbnRlcm5lcyBBUEkgLS0tCiAgICAgICAgYm9vdHN0cmFwIC0+IGl0ZW1zUm91dGUgIk1vbnRlIGxlIHJvdXRlciAvaXRlbXMiICJFeHByZXNzIHVzZSgpIgogICAgICAgIGl0ZW1zUm91dGUgLT4gaXRlbVNlcnZpY2UgIkTDqWzDqGd1ZSBsYSBsb2dpcXVlIG3DqXRpZXIiICJBcHBlbHMgZGUgZm9uY3Rpb25zIgogICAgICAgIGl0ZW1TZXJ2aWNlIC0+IHByaXNtYSAiUmVxdcOqdGVzIENSVUQiICJQcmlzbWEgQ2xpZW50IgogICAgICAgIHByaXNtYSAtPiBpdGVtc1RhYmxlICJTUUwiICJQcmlzbWEiCgogICAgICAgIC8vIC0tLSBSZWxhdGlvbnMgaW50ZXJuZXMgZnJvbnRlbmQgLS0tCiAgICAgICAgYXBwQ29tcG9uZW50IC0+IGFwaUNsaWVudCAiQXBwZWxsZSBmZXRjaEl0ZW1zL2NyZWF0ZUl0ZW0vLi4uIiAiZmV0Y2giCiAgICAgICAgYXBwQ29tcG9uZW50IC0+IG1hcXVldHRlcyAiQWZmaWNoZSBsZXMgbWFxdWV0dGVzIEEvQi9DIiAiUmVhY3QiCiAgICAgICAgYXBwQ29tcG9uZW50IC0+IHVpS2l0ICJVdGlsaXNlIGxlcyBjb21wb3NhbnRzIFVJIiAiUmVhY3QiCiAgICAgICAgYXBpQ2xpZW50IC0+IGFwaSAiSFRUUCIgIkpTT04iCiAgICB9CgogICAgdmlld3MgewogICAgICAgIHN5c3RlbUNvbnRleHQgbXlTdGFjayAiY29udGV4dCIgIlZ1ZSBjb250ZXh0ZSDigJQgbXlTdGFjayBkYW5zIHNvbiBlbnZpcm9ubmVtZW50IiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBjb250YWluZXIgbXlTdGFjayAiY29udGFpbmVycyIgIlZ1ZSBjb250ZW5ldXJzIOKAlCBGcm9udGVuZCwgQVBJLCBCREQsIENJL0NEIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBjb21wb25lbnQgYXBpICJhcGktY29tcG9uZW50cyIgIlZ1ZSBjb21wb3NhbnRzIOKAlCBpbnRlcm5lcyBkZSBsJ0FQSSAocm91dGVzLCBzZXJ2aWNlLCBQcmlzbWEpIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBjb21wb25lbnQgZnJvbnRlbmQgImZyb250ZW5kLWNvbXBvbmVudHMiICJWdWUgY29tcG9zYW50cyDigJQgaW50ZXJuZXMgZHUgZnJvbnRlbmQgKEFwcCwgYXBpLCBtYXF1ZXR0ZXMsIHVpKSIgewogICAgICAgICAgICBpbmNsdWRlICoKICAgICAgICAgICAgYXV0b0xheW91dCBscgogICAgICAgIH0KCiAgICAgICAgc3R5bGVzIHsKICAgICAgICAgICAgZWxlbWVudCAiUGVyc29uIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMwODQyN2IKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgICAgIHNoYXBlIHBlcnNvbgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlNvZnR3YXJlIFN5c3RlbSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMTE2OGJkCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQ29udGFpbmVyIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICM0MzhkZDUKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJDb21wb25lbnQiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzg1YmJmMAogICAgICAgICAgICAgICAgY29sb3IgIzAwMDAwMAogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQp9",
+    "structurizr.inspection.info" : "0",
+    "structurizr.inspection.ignore" : "0",
+    "structurizr.inspection.warning" : "0"
+  },
+  "views" : {
+    "componentViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "containerId" : "9",
+      "description" : "Vue composants — internes de l'API (routes, service, Prisma)",
+      "elements" : [ {
+        "id" : "10",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "11",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "12",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "13",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "14",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "api-components",
+      "name" : "Component View: myStack - API REST",
+      "order" : 3,
+      "relationships" : [ {
+        "id" : "28"
+      }, {
+        "id" : "29"
+      }, {
+        "id" : "30"
+      }, {
+        "id" : "32"
+      } ]
+    }, {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "containerId" : "4",
+      "description" : "Vue composants — internes du frontend (App, api, maquettes, ui)",
+      "elements" : [ {
+        "id" : "5",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "6",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "7",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "8",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "9",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalContainerBoundariesVisible" : false,
+      "key" : "frontend-components",
+      "name" : "Component View: myStack - Frontend SPA",
+      "order" : 4,
+      "relationships" : [ {
+        "id" : "34"
+      }, {
+        "id" : "35"
+      }, {
+        "id" : "36"
+      }, {
+        "id" : "37"
+      } ]
+    } ],
+    "configuration" : {
+      "styles" : {
+        "elements" : [ {
+          "background" : "#85bbf0",
+          "color" : "#000000",
+          "tag" : "Component"
+        }, {
+          "background" : "#438dd5",
+          "color" : "#ffffff",
+          "tag" : "Container"
+        }, {
+          "background" : "#08427b",
+          "color" : "#ffffff",
+          "shape" : "Person",
+          "tag" : "Person"
+        }, {
+          "background" : "#1168bd",
+          "color" : "#ffffff",
+          "tag" : "Software System"
+        } ]
+      },
+      "terminology" : { }
+    },
+    "containerViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "description" : "Vue conteneurs — Frontend, API, BDD, CI/CD",
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "4",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "9",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "14",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "16",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "externalSoftwareSystemBoundariesVisible" : false,
+      "key" : "containers",
+      "name" : "Container View: myStack",
+      "order" : 2,
+      "relationships" : [ {
+        "id" : "18"
+      }, {
+        "id" : "20"
+      }, {
+        "id" : "21"
+      }, {
+        "id" : "23"
+      }, {
+        "id" : "24"
+      }, {
+        "id" : "25"
+      }, {
+        "id" : "26"
+      }, {
+        "id" : "27"
+      } ],
+      "softwareSystemId" : "3"
+    } ],
+    "systemContextViews" : [ {
+      "automaticLayout" : {
+        "edgeSeparation" : 50,
+        "nodeSeparation" : 50,
+        "rankDirection" : "LeftRight",
+        "rankSeparation" : 100,
+        "vertices" : true
+      },
+      "description" : "Vue contexte — myStack dans son environnement",
+      "elements" : [ {
+        "id" : "1",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "2",
+        "x" : 0,
+        "y" : 0
+      }, {
+        "id" : "3",
+        "x" : 0,
+        "y" : 0
+      } ],
+      "enterpriseBoundaryVisible" : true,
+      "key" : "context",
+      "name" : "System Context View: myStack",
+      "order" : 1,
+      "relationships" : [ {
+        "id" : "19"
+      }, {
+        "id" : "22"
+      } ],
+      "softwareSystemId" : "3"
+    } ]
+  }
+}

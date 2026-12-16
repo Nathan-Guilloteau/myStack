@@ -162,3 +162,16 @@ RÃ©guliÃ¨rement, propose des Ã©volutions : nouveaux sous-agents
 spÃ©cialisÃ©s (par exemple un agent "veille tarifs" ou "vÃ©rificateur
 d'installation"), connexions entre outils, simplifications. Une
 proposition Ã  la fois, jamais un grand plan Ã  valider d'un bloc.
+
+
+# Fin de session — diagramme C4 à jour (myStack)
+
+À chaque fin de session, si l'architecture de myStack a changé (nouveau composant, flux, techno) :
+
+1. Mettre à jour `archi/structure-c4.dsl` dans le repo myStack (c'est la source de vérité, versionnée en Git).
+2. Resynchroniser le workspace Structurizr local : recharger le DSL dans http://localhost:8080 (conteneur `structurizr local`), ou copier `structure-c4.dsl` sur `archi/workspace.dsl` si le conteneur est arrêté.
+3. Lancer `archi/export-diagrams.ps1` (Docker requis) : régénère `archi/exports/site-html/` (site interactif) et `archi/exports/svg/*.svg` (une vue par fichier).
+4. Committer le DSL modifié + les exports régénérés, pour que le lien brut du SVG dans GitHub affiche toujours le diagramme à jour.
+
+Si l'architecture n'a pas changé, ne rien régénérer.
+

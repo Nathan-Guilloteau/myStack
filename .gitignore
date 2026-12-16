@@ -15,3 +15,6 @@ dist/
 # Fichiers système
 .DS_Store
 Thumbs.db
+
+# Structurizr local (runtime) : logs et cache, pas le workspace
+archi/.structurizr/

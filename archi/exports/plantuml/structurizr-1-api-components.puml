@@ -1,0 +1,37 @@
+@startuml
+title <size:24>Component View: myStack - API REST</size>\n<size:24>Vue composants — internes de l'API (routes, service, Prisma)</size>
+
+set separator none
+left to right direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Container>
+!include <C4/C4_Component>
+
+System_Boundary("myStack_boundary", "myStack", $tags="") {
+  Container_Boundary("myStack.APIREST_boundary", "API REST", $tags="") {
+    Component(myStack.APIREST.indexts, "index.ts", $techn="Express app", $descr="Bootstrap : démarre Express, CORS, branche les routes", $tags="", $link="")
+    Component(myStack.APIREST.routesitemsts, "routes/items.ts", $techn="Express Router", $descr="Routes CRUD /items (GET, POST, PUT, DELETE)", $tags="", $link="")
+    Component(myStack.APIREST.servicesitemServicets, "services/itemService.ts", $techn="Service", $descr="Logique métier items (validation, appels Prisma)", $tags="", $link="")
+    Component(myStack.APIREST.PrismaClient, "Prisma Client", $techn="Prisma", $descr="ORM — génère le client TS depuis schema.prisma", $tags="", $link="")
+  }
+
+  Container(myStack.Basededonnées, "Base de données", $techn="PostgreSQL 16", $descr="PostgreSQL — table items", $tags="", $link="")
+}
+
+Rel(myStack.APIREST.indexts, myStack.APIREST.routesitemsts, "Monte le router /items", $techn="Express use()", $tags="", $link="")
+Rel(myStack.APIREST.routesitemsts, myStack.APIREST.servicesitemServicets, "Délègue la logique métier", $techn="Appels de fonctions", $tags="", $link="")
+Rel(myStack.APIREST.servicesitemServicets, myStack.APIREST.PrismaClient, "Requêtes CRUD", $techn="Prisma Client", $tags="", $link="")
+Rel(myStack.APIREST.PrismaClient, myStack.Basededonnées, "SQL", $techn="Prisma", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml
