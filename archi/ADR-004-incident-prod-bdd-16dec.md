@@ -22,7 +22,9 @@
 
 ## Corrections appliquées (16/12)
 
-1. `railway.json` : `startCommand = "npx prisma migrate deploy && npm start"` (commit `53d6f29`).
+1. `railway.json` : `startCommand = "npm start"` — **ne PAS remettre `prisma migrate deploy` au boot** :
+   le schema engine Prisma bloque contre le pooler (6543) → boot hang → 502 permanent (constaté 16/12).
+   Les migrations se font hors boot (en local avec la direct URL, ou via `directUrl` dans schema.prisma).
 2. `railway.json` : `healthcheckPath = "/health"` + route `GET /health` dans l'API qui fait `SELECT 1` via Prisma → 503 si BDD down → Railway restart auto.
 3. `.github/workflows/smoke-test.yml` : sur échec, **ouverture automatique d'une issue GitHub** (labels `incident`, `prod`) → plus de run rouge ignoré.
 4. Changement de `DATABASE_URL` côté Railway vers l'URL direct Supabase **5432** (action manuelle, secret non versionné).
