@@ -30,15 +30,14 @@
 ## Règles pour éviter que ça se reproduise
 
 - **Railway n'a pas d'egress IPv6** (confirmé par Railway, 16/12) et `db.<ref>.supabase.co` ne résout qu'en IPv6 → `P1001`. **Ne JAMAIS utiliser l'URL direct `db.*` depuis Railway** (sauf à activer l'IPv6 egress payant).
-- **URL correcte depuis Railway : pooler en mode SESSION, port 5432** (IPv4), avec `connection_limit=1`
-  et **user qualifié avec le project ref** (`postgres.<ref>`, sinon le pooler multi-tenant renvoie
-  `ENOIDENTIFIER no tenant identifier provided`) :
-  `postgresql://postgres.mlwarpjcmknxgxhstfog:<MDP>@aws-1-eu-west-1.pooler.supabase.com:5432/postgres?connection_limit=1&sslmode=require`
-  - `sslmode=require` est **obligatoire** : sans TLS pas de SNI → le pooler multi-tenant renvoie
-    `ENOIDENTIFIER no tenant identifier provided`. Un mauvais mot de passe, lui, donnerait
-    `password authentication failed` (28P01) — erreur distincte.
-  - Ne PAS utiliser le port **6543** (mode transaction) → prepared statements Prisma cassés → `42P05`.
-  - Le mode session (5432 sur le pooler) conserve la connexion dédiée → prepared statements OK.
+- **URL recommandée depuis Railway (définitive, 16/12 après incident) : pooler en mode TRANSACTION,
+  port 6543, avec `pgbouncer=true`** (Prisma désactive alors les prepared statements → plus de `42P05`
+  au recyclage de connexion), user qualifié `postgres.<ref>`, `connection_limit=1`, `sslmode=require` :
+  `postgresql://postgres.mlwarpjcmknxgxhstfog:<MDP>@aws-1-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1&sslmode=require`
+  - `sslmode=require` **obligatoire** : sans TLS pas de SNI → `ENOIDENTIFIER no tenant identifier provided`.
+  - Mauvais mot de passe → `password authentication failed` (28P01), erreur distincte de ENOIDENTIFIER.
+  - Le mode session (pooler:5432) marche un temps mais casse au recyclage de session (42P05) — éviter.
+  - Ne JAMAIS utiliser `db.<ref>.supabase.co:5432` depuis Railway : pas d'egress IPv6 → `P1001`.
 - Règle générale : Prisma + hébergeur sans IPv6 = pooler session 5432 ; Prisma + hébergeur avec IPv6 = direct `db.*:5432`.
 - Toute variable d'env prod se configure dans Railway/Supabase, **jamais** dans le repo.
 - Le healthcheck doit tester la dépendance critique (BDD), pas juste le process.
