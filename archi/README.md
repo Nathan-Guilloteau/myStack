@@ -24,3 +24,17 @@ Dans Structurizr : chaque vue → **Export** → PNG / SVG / PDF → impression 
 
 ## Mettre à jour
 Édite `structure-c4.dsl` dans le repo → commit → la PR montre le diff du schéma, reviewable comme du code.
+
+## 🤖 Brancher Structurizr en MCP (pour les agents IA comme Vibe)
+
+Structurizr expose un **MCP server** officiel (gratuit, open source) :
+
+- **Instance publique** : `https://mcp.structurizr.com/mcp` — déjà configuré dans `~/.vibe/config.toml` (`[[mcp_servers]] name = "structurizr"`). Outils dispo : valider/parser/inspecter le DSL, exporter en Mermaid/PlantUML.
+- **Self-hosted (recommandé MAIF, zéro fuite)** :
+  ```bash
+  docker pull structurizr/mcp
+  docker run -it --rm -p 3000:3000 structurizr/mcp -dsl -mermaid -plantuml -server-create -server-read -server-update
+  ```
+  puis dans `~/.vibe/config.toml` remplacer l'url par `http://localhost:3000/mcp`.
+
+Avec le MCP branché, un agent peut lire/modifier/valider le DSL directement, et pousser le workspace sur un serveur Structurizr interne (outils `-server-*`).
