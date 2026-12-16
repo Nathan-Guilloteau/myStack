@@ -48,6 +48,14 @@ npm run dev        # http://localhost:5173 (proxy /items → API :3000)
   `prefers-color-scheme`, indigo dark `#818CF8`), desktop = table + modale `<dialog>` native,
   mobile = cartes + bottom sheet, skeletons shimmer, panneau d'erreur + « Réessayer ».
 
+## 🚀 Déploiement prod & variables d'env
+
+- Front : **Vercel** (`https://my-stack-nine.vercel.app`) — `VITE_API_URL` = URL de l'API Railway (build-time).
+- API : **Railway** (`https://mystack-production-1fb2f452.up.railway.app`) — `DATABASE_URL` à configurer côté Railway (secret) :
+  `postgresql://postgres.<PROJECT_REF>:<MDP>@aws-1-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1&sslmode=require`
+  ⚠️ Règles (incident du 16/12, voir [`archi/ADR-004`](archi/ADR-004-incident-prod-bdd-16dec.md)) : jamais l'URL direct `db.*` depuis Railway (pas d'IPv6 → P1001), jamais `migrate deploy` au boot contre le pooler (boot hang → 502), `sslmode=require` obligatoire (SNI), mot de passe percent-encodé si caractères spéciaux.
+- BDD : **Supabase** PostgreSQL. Healthcheck API : `GET /health` (teste la BDD).
+
 ## 🏗️ Architecture (Structure C4)
 
 L'architecture technique est documentée avec le **modèle C4** (Structurizr) dans [`archi/structure-c4.dsl`](archi/structure-c4.dsl) :

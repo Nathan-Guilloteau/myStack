@@ -25,7 +25,7 @@ application full-stack CRUD en production, documentée et outillée. Cet ADR fig
 | 16/12 | **MYS-7 — Maquettes Stitch livrées** | Projet web `8530405126153670929` (DESIGN_V2) : 13 écrans light/dark × desktop/mobile + loading/erreur, générés via endpoint MCP **V2** (`/mcp/v2`) ; piège V1 (`Precondition check failed`) documenté dans `vibe-agents/stitch-setup.md` |
 | 16/12 | **MYS-17 — IHM refondue selon Stitch** | Commit `9a29861` : tokens DESIGN.md en CSS light/dark, dark par défaut (`prefers-color-scheme`), desktop (table+modale `<dialog>` natif) / mobile (cartes+bottom sheet), skeletons, erreur+retry. Décisions figées dans **ADR-003** |
 | 16/12 | **MYS-7 — Ticket Jira fermé** | Maquettes validées visuellement par Nathan → statut « Terminé » (commentaire de clôture id 10005, lien ADR-001, ADR-003) |
-| 16/12 | **Incident prod + post-mortem** | API 502 sur /items (pooler PgBouncer vs Prisma, `42P05`) → fix `migrate deploy` au start + `/health` + alerte issue auto sur smoke test rouge + `DATABASE_URL` direct 5432. Voir **ADR-004** |
+| 16/12 | **Incident prod résolu** | API 502 sur /items → causes : pooler 6543+Prisma (`42P05`), pas d'IPv6 Railway (`P1001` sur `db.*`), `migrate deploy` au boot qui bloque contre le pooler. Fix : `npm start` seul, `/health` + healthcheck, issue auto CI, `DATABASE_URL` = pooler 6543 `pgbouncer=true&sslmode=require` user `postgres.<ref>`. Prod re-vérifiée 21h50 (CRUD OK). Voir **ADR-004** |
 
 ## Décision (structure retenue)
 
