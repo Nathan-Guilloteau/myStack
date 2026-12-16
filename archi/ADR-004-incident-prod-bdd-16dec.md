@@ -30,8 +30,9 @@
 ## Règles pour éviter que ça se reproduise
 
 - **Railway n'a pas d'egress IPv6** (confirmé par Railway, 16/12) et `db.<ref>.supabase.co` ne résout qu'en IPv6 → `P1001`. **Ne JAMAIS utiliser l'URL direct `db.*` depuis Railway** (sauf à activer l'IPv6 egress payant).
-- **URL correcte depuis Railway : pooler en mode SESSION, port 5432** (IPv4) :
-  `postgresql://postgres:<MDP>@aws-1-eu-west-1.pooler.supabase.com:5432/postgres`
+- **URL correcte depuis Railway : pooler en mode SESSION, port 5432** (IPv4), avec `connection_limit=1`
+  pour ne pas épuiser le pool de connexions du plan free Supabase :
+  `postgresql://postgres:<MDP>@aws-1-eu-west-1.pooler.supabase.com:5432/postgres?connection_limit=1`
   - Ne PAS utiliser le port **6543** (mode transaction) → prepared statements Prisma cassés → `42P05`.
   - Le mode session (5432 sur le pooler) conserve la connexion dédiée → prepared statements OK.
 - Règle générale : Prisma + hébergeur sans IPv6 = pooler session 5432 ; Prisma + hébergeur avec IPv6 = direct `db.*:5432`.
