@@ -13,14 +13,15 @@ workspace "myStack" "Architecture technique du code myStack" {
 
         user = person "Utilisateur" "Consulte et gère les items via l'IHM"
 
-        myStack = softwareSystem "myStack" "Application full-stack de gestion d'items (CRUD + maquettes)" {
+        myStack = softwareSystem "myStack" "Application full-stack de gestion d'items (CRUD)" {
 
             // --- Conteneurs (niveau C2) ---
-            frontend = container "Frontend SPA" "IHM React — Vite + TypeScript + shadcn/ui" "React 18, Vite, shadcn/ui, Tailwind" {
-                appComponent = component "App.tsx" "Composant racine + switcher de vues (app / maquettes A/B/C)" "React Component"
+            frontend = container "Frontend SPA" "IHM React — Vite + TypeScript + shadcn/ui, calquée sur les maquettes Stitch (ADR-003)" "React 18, Vite, shadcn/ui, Tailwind" {
+                appComponent = component "App.tsx" "Composant racine : état loading/error/ready, recherche, CRUD" "React Component"
                 apiClient = component "api.ts" "Client HTTP vers l'API (/items)" "fetch + VITE_API_URL"
-                maquettes = component "Maquettes.tsx" "3 propositions de maquettes (A Dashboard, B Centré, C Kanban)" "React Components"
-                uiKit = component "components/ui/*" "Design system shadcn/ui (button, card, table, input...)" "Radix UI + Tailwind + CVA"
+                views = component "components/ (AppBar, ItemsTable/ItemsCards, ItemDialog, States...)" "Vues desktop (table+modale) / mobile (cartes+bottom sheet), skeletons, état erreur+retry" "React Components"
+                theme = component "lib/theme.ts + index.css" "Design tokens Stitch light/dark (DESIGN.md), dark par défaut via prefers-color-scheme" "CSS variables + Tailwind"
+                uiKit = component "components/ui/*" "Composants UI shadcn (button, input, skeleton) + <dialog> natif" "Tailwind + CVA + dialog HTML natif"
             }
 
             api = container "API REST" "Serveur Express — Node.js + TypeScript" "Express, TypeScript" {
@@ -75,7 +76,8 @@ workspace "myStack" "Architecture technique du code myStack" {
 
         // --- Relations internes frontend ---
         appComponent -> apiClient "Appelle fetchItems/createItem/..." "fetch"
-        appComponent -> maquettes "Affiche les maquettes A/B/C" "React"
+        appComponent -> views "Affiche liste/table/cartes, modale, états" "React"
+        appComponent -> theme "Applique le thème light/dark" "classe .dark"
         appComponent -> uiKit "Utilise les composants UI" "React"
         apiClient -> api "HTTP" "JSON"
     }
@@ -91,7 +93,7 @@ workspace "myStack" "Architecture technique du code myStack" {
             autoLayout lr
         }
 
-        component frontend "frontend-components" "Vue composants — internes du frontend (App, api, maquettes, ui)" {
+        component frontend "frontend-components" "Vue composants — internes du frontend (App, api, vues, thème, ui)" {
             include *
             autoLayout lr
         }

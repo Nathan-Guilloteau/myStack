@@ -32,6 +32,22 @@ npm run dev
 | PUT | http://localhost:3000/items/:id | Modifie un item |
 | DELETE | http://localhost:3000/items/:id | Supprime un item |
 
+## 🖥️ Frontend & maquettes
+
+```powershell
+cd frontend
+npm install
+npm run dev        # http://localhost:5173 (proxy /items → API :3000)
+```
+
+- **Maquettes haute fidélité** : Google Stitch, projet web « myStack » →
+  https://stitch.withgoogle.com/projects/8530405126153670929 (13 écrans light/dark ×
+  desktop/mobile + états loading/erreur). Flux : **Miro (wireframes) → Stitch (haute fidélité) → code**
+  (ADR-001, ADR-003). Config MCP + piège V1/V2 dans [`vibe-agents/stitch-setup.md`](vibe-agents/stitch-setup.md).
+- **IHM** : React 18 + Vite + TS + shadcn/ui, thèmes light/dark (dark par défaut via
+  `prefers-color-scheme`, indigo dark `#818CF8`), desktop = table + modale `<dialog>` native,
+  mobile = cartes + bottom sheet, skeletons shimmer, panneau d'erreur + « Réessayer ».
+
 ## 🏗️ Architecture (Structure C4)
 
 L'architecture technique est documentée avec le **modèle C4** (Structurizr) dans [`archi/structure-c4.dsl`](archi/structure-c4.dsl) :

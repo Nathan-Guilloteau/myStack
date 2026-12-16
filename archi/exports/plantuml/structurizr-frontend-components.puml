@@ -1,5 +1,5 @@
 @startuml
-title <size:24>Component View: myStack - Frontend SPA</size>\n<size:24>Vue composants — internes du frontend (App, api, maquettes, ui)</size>
+title <size:24>Component View: myStack - Frontend SPA</size>\n<size:24>Vue composants — internes du frontend (App, api, vues, thème, ui)</size>
 
 set separator none
 left to right direction
@@ -18,17 +18,19 @@ left to right direction
 
 System_Boundary("myStack_boundary", "myStack", $tags="") {
   Container_Boundary("myStack.FrontendSPA_boundary", "Frontend SPA", $tags="") {
-    Component(myStack.FrontendSPA.Apptsx, "App.tsx", $techn="React Component", $descr="Composant racine + switcher de vues (app / maquettes A/B/C)", $tags="", $link="")
+    Component(myStack.FrontendSPA.Apptsx, "App.tsx", $techn="React Component", $descr="Composant racine : état loading/error/ready, recherche, CRUD", $tags="", $link="")
     Component(myStack.FrontendSPA.apits, "api.ts", $techn="fetch + VITE_API_URL", $descr="Client HTTP vers l'API (/items)", $tags="", $link="")
-    Component(myStack.FrontendSPA.Maquettestsx, "Maquettes.tsx", $techn="React Components", $descr="3 propositions de maquettes (A Dashboard, B Centré, C Kanban)", $tags="", $link="")
-    Component(myStack.FrontendSPA.componentsui, "components/ui/*", $techn="Radix UI + Tailwind + CVA", $descr="Design system shadcn/ui (button, card, table, input...)", $tags="", $link="")
+    Component(myStack.FrontendSPA.componentsAppBarItemsTableItemsCardsItemDialogStates, "components/ (AppBar, ItemsTable/ItemsCards, ItemDialog, States...)", $techn="React Components", $descr="Vues desktop (table+modale) / mobile (cartes+bottom sheet), skeletons, état erreur+retry", $tags="", $link="")
+    Component(myStack.FrontendSPA.libthemetsindexcss, "lib/theme.ts + index.css", $techn="CSS variables + Tailwind", $descr="Design tokens Stitch light/dark (DESIGN.md), dark par défaut via prefers-color-scheme", $tags="", $link="")
+    Component(myStack.FrontendSPA.componentsui, "components/ui/*", $techn="Tailwind + CVA + dialog HTML natif", $descr="Composants UI shadcn (button, input, skeleton) + <dialog> natif", $tags="", $link="")
   }
 
   Container(myStack.APIREST, "API REST", $techn="Express, TypeScript", $descr="Serveur Express — Node.js + TypeScript", $tags="", $link="")
 }
 
 Rel(myStack.FrontendSPA.Apptsx, myStack.FrontendSPA.apits, "Appelle fetchItems/createItem/...", $techn="fetch", $tags="", $link="")
-Rel(myStack.FrontendSPA.Apptsx, myStack.FrontendSPA.Maquettestsx, "Affiche les maquettes A/B/C", $techn="React", $tags="", $link="")
+Rel(myStack.FrontendSPA.Apptsx, myStack.FrontendSPA.componentsAppBarItemsTableItemsCardsItemDialogStates, "Affiche liste/table/cartes, modale, états", $techn="React", $tags="", $link="")
+Rel(myStack.FrontendSPA.Apptsx, myStack.FrontendSPA.libthemetsindexcss, "Applique le thème light/dark", $techn="classe .dark", $tags="", $link="")
 Rel(myStack.FrontendSPA.Apptsx, myStack.FrontendSPA.componentsui, "Utilise les composants UI", $techn="React", $tags="", $link="")
 Rel(myStack.FrontendSPA.apits, myStack.APIREST, "HTTP", $techn="JSON", $tags="", $link="")
 

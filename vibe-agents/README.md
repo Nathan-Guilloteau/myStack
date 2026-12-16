@@ -18,6 +18,7 @@ versionnÃ©es sur GitHub pour Ãªtre **rÃ©utilisables dans n'importe quel pr
 | `prompts/Archy.md` | Prompt systÃ¨me complet d'Archy |
 | `import-agents.ps1` | Script PowerShell pour importer les agents dans tout projet |
 | `config-vibe-global.toml` | Sauvegarde de la config globale Vibe (`~/.vibe/config.toml`) |
+| `stitch-setup.md` | Config Google Stitch (MCP V1 vs V2, crédits/jour) + décisions design validées |
 | `README.md` | Ce fichier |
 
 ---
@@ -100,4 +101,4 @@ Copy-Item "$env:USERPROFILE\.vibe\agents\davy.toml" "vibe-agents\agents\davy.tom
 
 ---
 
-*DerniÃ¨re mise Ã  jour : 2026-12-14*
+*DerniÃ¨re mise Ã  jour : 2026-12-16*

@@ -19,10 +19,10 @@ Person(Développeur, "Développeur", $descr="Conçoit, code et déploie myStack 
 Person(Utilisateur, "Utilisateur", $descr="Consulte et gère les items via l'IHM", $tags="", $link="")
 
 System_Boundary("myStack_boundary", "myStack", $tags="") {
+  Container(myStack.APIREST, "API REST", $techn="Express, TypeScript", $descr="Serveur Express — Node.js + TypeScript", $tags="", $link="")
   Container(myStack.Basededonnées, "Base de données", $techn="PostgreSQL 16", $descr="PostgreSQL — table items", $tags="", $link="")
   Container(myStack.CICD, "CI/CD", $techn="GitHub Actions", $descr="Pipeline GitHub Actions — build + tests + déploiement auto", $tags="", $link="")
-  Container(myStack.FrontendSPA, "Frontend SPA", $techn="React 18, Vite, shadcn/ui, Tailwind", $descr="IHM React — Vite + TypeScript + shadcn/ui", $tags="", $link="")
-  Container(myStack.APIREST, "API REST", $techn="Express, TypeScript", $descr="Serveur Express — Node.js + TypeScript", $tags="", $link="")
+  Container(myStack.FrontendSPA, "Frontend SPA", $techn="React 18, Vite, shadcn/ui, Tailwind", $descr="IHM React — Vite + TypeScript + shadcn/ui, calquée sur les maquettes Stitch (ADR-003)", $tags="", $link="")
 }
 
 Rel(Développeur, myStack.FrontendSPA, "Code, review, déploie", $techn="Git / GitHub", $tags="", $link="")

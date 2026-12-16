@@ -17,7 +17,7 @@ left to right direction
 !include <C4/C4_Deployment>
 
 Deployment_Node(Production.Vercel, "Vercel", $type="Vercel Edge Network", $descr="Héberge le frontend SPA (build Vite auto à chaque push)", $tags="", $link="") {
-  Container(Production.Vercel.FrontendSPA_1, "Frontend SPA", $techn="React 18, Vite, shadcn/ui, Tailwind", $descr="IHM React — Vite + TypeScript + shadcn/ui", $tags="", $link="")
+  Container(Production.Vercel.FrontendSPA_1, "Frontend SPA", $techn="React 18, Vite, shadcn/ui, Tailwind", $descr="IHM React — Vite + TypeScript + shadcn/ui, calquée sur les maquettes Stitch (ADR-003)", $tags="", $link="")
 }
 
 Deployment_Node(Production.Railway, "Railway", $type="Railway container", $descr="Héberge l'API Express (nixpacks : prisma generate + build + start)", $tags="", $link="") {
