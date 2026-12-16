@@ -1,0 +1,18 @@
+{
+  "body": {
+    "type": "doc",
+    "version": 1,
+    "content": [
+      { "type": "heading", "attrs": { "level": 2 }, "content": [ { "type": "text", "text": "Clôture — validation visuelle effectuée par Nathan" } ] },
+      { "type": "paragraph", "content": [ { "type": "text", "text": "Nathan a validé visuellement les maquettes le 16/12/2026 sur https://stitch.withgoogle.com/projects/8530405126153670929. Le ticket est fermé définitivement." } ] },
+      { "type": "heading", "attrs": { "level": 3 }, "content": [ { "type": "text", "text": "Rappel du livrable" } ] },
+      { "type": "bulletList", "content": [
+        { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Projet Stitch web « myStack » projectId 8530405126153670929 : https://stitch.withgoogle.com/projects/8530405126153670929" } ] } ] },
+        { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "13 écrans : light/dark × desktop/mobile (liste des items + formulaire) + états loading/erreur ; design system Crisp Slate (dark par défaut via prefers-color-scheme, indigo light #2563EB / dark #818CF8)" } ] } ] },
+        { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Décisions tranchées par ADR-001 (Miro wireframes / Stitch haute fidélité) et ADR-003" } ] } ] },
+        { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "IHM livrée dans le commit 9a29861" } ] } ] },
+        { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Captures dans le repo : stitch_desktop.png / stitch_mobile.png ; doc de setup : vibe-agents/stitch-setup.md" } ] } ] }
+      ] }
+    ]
+  }
+}

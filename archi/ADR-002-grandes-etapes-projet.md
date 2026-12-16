@@ -24,7 +24,7 @@ application full-stack CRUD en production, documentée et outillée. Cet ADR fig
 | 16/12 | **ADR-001** | Miro = wireframes, Stitch = haute fidélité |
 | 16/12 | **MYS-7 — Maquettes Stitch livrées** | Projet web `8530405126153670929` (DESIGN_V2) : 13 écrans light/dark × desktop/mobile + loading/erreur, générés via endpoint MCP **V2** (`/mcp/v2`) ; piège V1 (`Precondition check failed`) documenté dans `vibe-agents/stitch-setup.md` |
 | 16/12 | **MYS-17 — IHM refondue selon Stitch** | Commit `9a29861` : tokens DESIGN.md en CSS light/dark, dark par défaut (`prefers-color-scheme`), desktop (table+modale `<dialog>` natif) / mobile (cartes+bottom sheet), skeletons, erreur+retry. Décisions figées dans **ADR-003** |
-| 16/12 | **MYS-7 — Ticket Jira** | Commentaire + lien ADR-001 + statut « Examiner » ; maquettes validées visuellement par Nathan |
+| 16/12 | **MYS-7 — Ticket Jira fermé** | Maquettes validées visuellement par Nathan → statut « Terminé » (commentaire de clôture id 10005, lien ADR-001, ADR-003) |
 
 ## Décision (structure retenue)
 
@@ -36,4 +36,4 @@ application full-stack CRUD en production, documentée et outillée. Cet ADR fig
 
 - Toute l'architecture est reproductible depuis le repo (code + DSL + ADR + scripts).
 - Les schémas C4 en ligne (raw GitHub) sont la doc vivante ; Archy les régénère en fin de session.
-- Prochaines étapes ouvertes : fermer MYS-7 (maquettes Stitch validées par Nathan le 16/12), colonne `category` dédiée dans Prisma, maquettes des erreurs d'écriture (POST/PUT/DELETE), MYS-11 (chat IA branché BDD) à affiner.
+- Prochaines étapes ouvertes : colonne `category` dédiée dans Prisma, maquettes des erreurs d'écriture (POST/PUT/DELETE), MYS-11 (chat IA branché BDD) à affiner.
