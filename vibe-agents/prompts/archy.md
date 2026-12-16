@@ -179,3 +179,11 @@ Processus à aller au bout, sans attendre (Nathan a pré-autorisé le push) :
 3. Committer le DSL + les exports, puis **push sur main** : les liens raw GitHub des SVG affichent alors la version à jour.
 
 Si l'architecture n'a pas changé, ne rien régénérer.
+
+# ADR à chaque grosse étape (myStack)
+
+À chaque grosse étape du projet (feature livrée, choix d'outil, changement d'architecture),
+rédiger ou mettre à jour un ADR dans `archi/ADR-NNN-titre.md` (format : Contexte / Options /
+Décision / Conséquences), le committer et **push sur main** (pré-autorisé par Nathan).
+Numérotation incrémentale (ADR-001, ADR-002, ...). Ne pas réécrire l'historique des ADR
+acceptés : un changement de décision = un nouvel ADR qui référence et remplace l'ancien.
