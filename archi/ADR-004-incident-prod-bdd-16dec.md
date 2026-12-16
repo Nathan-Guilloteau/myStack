@@ -1,0 +1,36 @@
+# ADR-004 — Post-mortem : incident prod du 16/12/2026 (API down, 502 sur /items)
+
+- **Statut** : accepté (16/12/2026)
+- **Gravité** : prod down (front affichait « Impossible de charger les items »)
+
+## Déroulé
+
+1. Le front Vercel appelait bien l'API Railway (`VITE_API_URL` OK dans le bundle).
+2. `GET /` répondait 200, mais `GET /items` renvoyait **502** en permanence.
+3. Logs Supabase : `42P05 prepared statement "s0" already exists` en boucle.
+4. Le smoke test CI (run 13) était **rouge** — non remarqué immédiatement.
+
+## Causes racines
+
+| # | Cause | Explication |
+|---|---|---|
+| 1 | **`DATABASE_URL` prod sur le pooler PgBouncer** (Supabase, port 6543, mode *transaction*) | Prisma utilise des prepared statements nommés (`s0`, `s1`…) ; PgBouncer en mode transaction les refuse → `42P05` → le process crash sur chaque requête BDD → 502. **Règle : Prisma + Supabase = URL de connexion DIRECTE (port 5432)**, jamais le pooler. |
+| 2 | **Aucune migration appliquée au démarrage** | `railway.json` ne faisait que `prisma generate` au build ; si la table n'existe pas, `/items` plante aussi. |
+| 3 | **Healthcheck insuffisant** | Railway ne surveillait rien (ou `/` qui répond même BDD down) → le crash passait inaperçu côté infra. |
+| 4 | **Alerte non proactive** | Le smoke test CI détectait le down (run rouge) mais personne n'était notifié. |
+| 5 | **Écart dev/prod non testé** | En local, Postgres tourne en direct (docker) → le bug pooler n'apparaît qu'en prod. |
+
+## Corrections appliquées (16/12)
+
+1. `railway.json` : `startCommand = "npx prisma migrate deploy && npm start"` (commit `53d6f29`).
+2. `railway.json` : `healthcheckPath = "/health"` + route `GET /health` dans l'API qui fait `SELECT 1` via Prisma → 503 si BDD down → Railway restart auto.
+3. `.github/workflows/smoke-test.yml` : sur échec, **ouverture automatique d'une issue GitHub** (labels `incident`, `prod`) → plus de run rouge ignoré.
+4. Changement de `DATABASE_URL` côté Railway vers l'URL direct Supabase **5432** (action manuelle, secret non versionné).
+
+## Règles pour éviter que ça se reproduise
+
+- **Toujours** utiliser l'URL direct 5432 pour Prisma en prod Supabase (documenté ici + à mettre dans le runbook de déploiement).
+- Toute variable d'env prod se configure dans Railway/Supabase, **jamais** dans le repo.
+- Le healthcheck doit tester la dépendance critique (BDD), pas juste le process.
+- Le smoke test CI est la barrière ; son échec ouvre une issue → quelqu'un est alerté.
+- En cas de doute prod : `GET /health` d'abord, puis logs Railway, puis logs Supabase.

@@ -10,7 +10,10 @@
 
 import express from "express";
 import cors from "cors";
+import { PrismaClient } from "@prisma/client";
 import itemsRouter from "./routes/items";
+
+const prisma = new PrismaClient();
 
 // Création de l'application Express
 const app = express();
@@ -33,6 +36,18 @@ app.use("/items", itemsRouter);
 // Route racine : simple message de bienvenue pour vérifier que l'API tourne
 app.get("/", (_req, res) => {
   res.json({ message: "myStack API — MYS-10 CRUD + PostgreSQL", status: "ok" });
+});
+
+// Healthcheck utilisé par Railway (healthcheckPath) : teste VRAIMENT la BDD.
+// GET / seul ne suffit pas (il répond même quand la BDD est down → faux positif).
+// Si la BDD est injoignable, on renvoie 503 → Railway restart le service (ON_FAILURE).
+app.get("/health", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: "ok", db: "ok" });
+  } catch (err) {
+    res.status(503).json({ status: "error", db: "down" });
+  }
 });
 
 // Port d'écoute : lu dans .env, 3000 par défaut
