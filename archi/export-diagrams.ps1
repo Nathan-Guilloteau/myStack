@@ -17,15 +17,10 @@ Write-Host "==> Pull des images Docker (si besoin)..."
 docker pull $img  | Out-Null
 docker pull $puml | Out-Null
 
-# Le workspace JSON contient la mise en page manuelle -> on l'utilise pour l'export.
-# (Si seul le .dsl a changé, recharge d'abord le workspace dans http://localhost:8080
-#  pour resynchroniser workspace.json, ou copie structure-c4.dsl sur workspace.dsl.)
-$workspace = "/usr/local/structurizr/workspace.json"
-if (-not (Test-Path "$archi\workspace.json")) {
-    Write-Host "workspace.json absent : copie de structure-c4.dsl -> workspace.dsl"
-    Copy-Item "$archi\structure-c4.dsl" "$archi\workspace.dsl" -Force
-    $workspace = "/usr/local/structurizr/workspace.dsl"
-}
+# La source de vérité est structure-c4.dsl : on la copie toujours dans workspace.dsl
+# (le conteneur local lit ce fichier au démarrage) avant d'exporter.
+Copy-Item "$archi\structure-c4.dsl" "$archi\workspace.dsl" -Force
+$workspace = "/usr/local/structurizr/workspace.dsl"
 
 Write-Host "==> Export site HTML statique..."
 docker run --rm -v "${archi}:/usr/local/structurizr" $img export -workspace $workspace -format static -output /usr/local/structurizr/exports/site-html
@@ -34,7 +29,9 @@ Write-Host "==> Export PlantUML des vues..."
 docker run --rm -v "${archi}:/usr/local/structurizr" $img export -workspace $workspace -format plantuml/c4plantuml -output /usr/local/structurizr/exports/plantuml
 
 Write-Host "==> Conversion PlantUML -> SVG (conteneur plantuml/plantuml)..."
-docker run --rm -v "${archi}:/data" -w /data $puml -tsvg -o /data/exports/svg /data/exports/plantuml/*.puml
+New-Item -ItemType Directory -Force -Path "$archi\exports\svg" | Out-Null
+$pumls = Get-ChildItem "$archi\exports\plantuml\*.puml" | ForEach-Object { "/data/exports/plantuml/$($_.Name)" }
+docker run --rm -v "${archi}:/data" -w /data $puml -tsvg -o /data/exports/svg $pumls
 
 Write-Host ""
 Write-Host "OK -> $archi\exports\site-html\index.html  (site interactif)"

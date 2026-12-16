@@ -3,7 +3,6 @@
 // "Structure C4" — à ouvrir dans Structurizr (web, desktop ou self-hosted)
 // Export : PNG / SVG / PDF (imprimable A3)
 // ============================================================
-
 workspace "myStack" "Architecture technique du code myStack" {
 
     model {
@@ -63,10 +62,6 @@ workspace "myStack" "Architecture technique du code myStack" {
     }
 
     views {
-        systemContext myStack "context" "Vue contexte — myStack dans son environnement" {
-            include *
-            autoLayout lr
-        }
 
         container myStack "containers" "Vue conteneurs — Frontend, API, BDD, CI/CD" {
             include *
