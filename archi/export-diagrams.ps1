@@ -22,6 +22,9 @@ docker pull $puml | Out-Null
 Copy-Item "$archi\structure-c4.dsl" "$archi\workspace.dsl" -Force
 $workspace = "/usr/local/structurizr/workspace.dsl"
 
+# Nettoyage : on repart d'un dossier exports propre (supprime les vues retirées du DSL)
+if (Test-Path "$archi\exports") { Remove-Item -Recurse -Force "$archi\exports" }
+
 Write-Host "==> Export site HTML statique..."
 docker run --rm -v "${archi}:/usr/local/structurizr" $img export -workspace $workspace -format static -output /usr/local/structurizr/exports/site-html
 

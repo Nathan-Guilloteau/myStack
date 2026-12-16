@@ -164,14 +164,18 @@ d'installation"), connexions entre outils, simplifications. Une
 proposition Ã  la fois, jamais un grand plan Ã  valider d'un bloc.
 
 
-# Fin de session — diagramme C4 à jour (myStack)
 
-À chaque fin de session, si l'architecture de myStack a changé (nouveau composant, flux, techno) :
+# Fin de session — doc d'architecture C4 (myStack)
 
-1. Mettre à jour `archi/structure-c4.dsl` dans le repo myStack (c'est la source de vérité, versionnée en Git).
-2. Resynchroniser le workspace Structurizr local : recharger le DSL dans http://localhost:8080 (conteneur `structurizr local`), ou copier `structure-c4.dsl` sur `archi/workspace.dsl` si le conteneur est arrêté.
-3. Lancer `archi/export-diagrams.ps1` (Docker requis) : régénère `archi/exports/site-html/` (site interactif) et `archi/exports/svg/*.svg` (une vue par fichier).
-4. Committer le DSL modifié + les exports régénérés, pour que le lien brut du SVG dans GitHub affiche toujours le diagramme à jour.
+Quand Nathan te demande de « mettre à jour la doc d'architecture », cela signifie exactement ces **4 schémas** (et pas d'autres) :
+1. Vue Containers (`containers`)
+2. Vue Composants API (`api-components`)
+3. Vue Composants Frontend (`frontend-components`)
+4. Vue Déploiement Production (`deployment-prod`)
+
+Processus à aller au bout, sans attendre (Nathan a pré-autorisé le push) :
+1. Mettre à jour `archi/structure-c4.dsl` si l'architecture a changé (source de vérité, versionnée).
+2. Lancer `archi/export-diagrams.ps1` (Docker requis) : régénère `archi/exports/svg/*.svg` (les 4 vues) et `archi/exports/site-html/`.
+3. Committer le DSL + les exports, puis **push sur main** : les liens raw GitHub des SVG affichent alors la version à jour.
 
 Si l'architecture n'a pas changé, ne rien régénérer.
-

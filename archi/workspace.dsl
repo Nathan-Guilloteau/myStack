@@ -101,25 +101,7 @@ workspace "myStack" "Architecture technique du code myStack" {
             autoLayout lr
         }
 
-        dynamic myStack "create-item" "Dynamique — créer un item (parcours complet)" {
-            user -> frontend "Remplit le formulaire et valide" "HTTPS (Vercel)"
-            frontend -> api "POST /items {name, description}" "HTTPS /items"
-            api -> db "INSERT INTO items" "Prisma (SQL)"
-            db -> api "Ligne insérée" "Prisma (SQL)"
-            api -> frontend "201 Created + item en JSON" "HTTPS /items"
-            frontend -> user "Affiche le nouvel item dans la liste" "HTTPS (Vercel)"
-        }
 
-        dynamic api "api-create-item" "Dynamique — créer un item (interne API)" {
-            bootstrap -> itemsRoute "POST /items" "Express use()"
-            itemsRoute -> itemService "createItem(data)" "Appels de fonctions"
-            itemService -> prisma "prisma.item.create()" "Prisma Client"
-            prisma -> itemsTable "INSERT SQL" "Prisma"
-            itemsTable -> prisma "Ligne retournée" "Prisma"
-            prisma -> itemService "Objet item" "Prisma Client"
-            itemService -> itemsRoute "item" "Appels de fonctions"
-            itemsRoute -> bootstrap "201 + JSON" "Express use()"
-        }
 
         styles {
             element "Person" {
