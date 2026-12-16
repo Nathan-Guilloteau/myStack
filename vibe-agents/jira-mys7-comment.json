@@ -1,0 +1,21 @@
+{
+  "body": {
+    "type": "doc",
+    "version": 1,
+    "content": [
+      { "type": "heading", "attrs": { "level": 2 }, "content": [ { "type": "text", "text": "Mise à jour — ADR-001 validé & maquettes Stitch livrées" } ] },
+      { "type": "paragraph", "content": [ { "type": "text", "text": "ADR-001 (archi/ADR-001-miro-wireframes-stitch-haute-fidelite.md) est VALIDÉ (16/12/2026, décideur : Nathan) : Miro reste l'outil des wireframes, Stitch est retenu pour les maquettes haute fidélité. Flux : Miro (wireframe) → Stitch (haute fidélité) → Figma/HTML → code." } ] },
+      { "type": "heading", "attrs": { "level": 3 }, "content": [ { "type": "text", "text": "Maquettes Stitch LIVRÉES" } ] },
+      { "type": "bulletList", "content": [
+        { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Projet Stitch web « myStack », projectId 8530405126153670929 : https://stitch.withgoogle.com/projects/8530405126153670929" } ] } ] },
+        { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "13 écrans livrés : light/dark × desktop/mobile (liste des items + formulaire) + états loading et erreur" } ] } ] },
+        { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Design system « Crisp Slate » (voir DESIGN.md)" } ] } ] },
+        { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Décisions design : dark par défaut via prefers-color-scheme (décision Nathan) ; indigo light #2563EB / dark #818CF8" } ] } ] },
+        { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Captures dans le repo : stitch_desktop.png / stitch_mobile.png (racine du repo)" } ] } ] },
+        { "type": "listItem", "content": [ { "type": "paragraph", "content": [ { "type": "text", "text": "Doc de setup : vibe-agents/stitch-setup.md (piège endpoint MCP V1 vs V2 documenté)" } ] } ] }
+      ] },
+      { "type": "heading", "attrs": { "level": 3 }, "content": [ { "type": "text", "text": "Demande de validation (Nathan)" } ] },
+      { "type": "paragraph", "content": [ { "type": "text", "text": "Ticket passé en « En revue » (Examiner) : merci de valider visuellement les maquettes directement sur https://stitch.withgoogle.com/projects/8530405126153670929 avant toute fermeture définitive. Je ne ferme pas le ticket sans ton retour." } ] }
+    ]
+  }
+}

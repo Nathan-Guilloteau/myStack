@@ -2,46 +2,84 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================ */
+/* frontend/src/index.css — Design tokens myStack (issus des */
+/* maquettes Stitch, voir DESIGN.md du projet Stitch) + base. */
+/*  */
+/* Toute la palette est exprimée en variables CSS au format */
+/* "R G B" (ex: 37 99 235) pour que Tailwind puisse y appliquer */
+/* des transparencia (ex: bg-primary/90) via <alpha-value>. */
+/* Le thème sombre est activé par la classe .dark sur <html> */
+/* (voir tailwind.config.js : darkMode: "class"). */
+/* ============================================================ */
+
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
+    /* --- Thème clair (valeurs exactes de la maquette Stitch) --- */
+    --primary: 37 99 235; /* #2563EB cobalt */
+    --on-primary: 255 255 255; /* #FFFFFF */
+    --primary-container: 219 234 254; /* #DBEAFE */
+    --on-primary-container: 30 58 138; /* #1E3A8A */
+    --secondary: 71 85 105; /* #475569 */
+    --on-secondary: 255 255 255;
+    --secondary-container: 241 245 249; /* #F1F5F9 */
+    --on-secondary-container: 30 41 59; /* #1E293B */
+    --error: 220 38 38; /* #DC2626 */
+    --on-error: 255 255 255;
+    --error-container: 254 226 226; /* #FEE2E2 */
+    --on-error-container: 153 27 27; /* #991B1B */
+    --surface: 248 250 252; /* #F8FAFC canvas de la page */
+    --on-surface: 15 23 42; /* #0F172A texte principal */
+    --surface-lowest: 255 255 255; /* #FFFFFF cartes / modales */
+    --surface-low: 248 250 252; /* #F8FAFC */
+    --surface-container: 241 245 249; /* #F1F5F9 */
+    --surface-high: 226 232 240; /* #E2E8F0 séparateurs */
+    --on-surface-variant: 71 85 105; /* #475569 texte secondaire */
+    --outline: 100 116 139; /* #64748B */
+    --outline-variant: 203 213 225; /* #CBD5E1 bordures */
+    --scrim: 15 23 42; /* #0F172A voile des modales */
+    /* Pilules de catégorie (fond + texte, contrastes WCAG AA) */
+    --badge-teal: 204 251 241;    --on-badge-teal: 17 94 89;
+    --badge-amber: 254 243 199;   --on-badge-amber: 146 64 14;
+    --badge-purple: 237 233 254;  --on-badge-purple: 91 33 182;
+    --badge-emerald: 209 250 229; --on-badge-emerald: 6 95 70;
+    --badge-rose: 255 228 230;    --on-badge-rose: 159 18 57;
+
+    --radius: 0.75rem; /* 12px : coins des cartes et modales (maquette) */
+    color-scheme: light;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    /* --- Thème sombre (valeurs exactes de la maquette Stitch) --- */
+    --primary: 129 140 248; /* #818CF8 indigo clair */
+    --on-primary: 15 20 32; /* #0F1420 */
+    --primary-container: 49 46 129; /* #312E81 */
+    --on-primary-container: 224 231 255; /* #E0E7FF */
+    --secondary: 148 163 184; /* #94A3B8 */
+    --on-secondary: 15 20 32;
+    --secondary-container: 30 41 59; /* #1E293B */
+    --on-secondary-container: 226 232 240; /* #E2E8F0 */
+    --error: 248 113 113; /* #F87171 */
+    --on-error: 15 20 32;
+    --error-container: 69 10 10; /* #450A0A */
+    --on-error-container: 254 202 202; /* #FECACA */
+    --surface: 15 20 32; /* #0F1420 fond de la page */
+    --on-surface: 230 233 242; /* #E6E9F2 texte principal */
+    --surface-lowest: 26 32 48; /* #1A2030 cartes / modales */
+    --surface-low: 21 27 41; /* #151B29 */
+    --surface-container: 35 43 62; /* #232B3E */
+    --surface-high: 38 48 68; /* #263044 séparateurs */
+    --on-surface-variant: 148 163 184; /* #94A3B8 texte secondaire */
+    --outline: 100 116 139; /* #64748B */
+    --outline-variant: 45 55 78; /* #2D374E bordures */
+    --scrim: 5 8 15; /* #05080F voile des modales */
+    --badge-teal: 19 78 74;       --on-badge-teal: 153 246 228;
+    --badge-amber: 69 26 3;       --on-badge-amber: 253 230 138;
+    --badge-purple: 46 16 101;    --on-badge-purple: 221 214 254;
+    --badge-emerald: 6 78 59;      --on-badge-emerald: 167 243 208;
+    --badge-rose: 76 5 25;        --on-badge-rose: 254 205 211;
+
+    color-scheme: dark;
   }
 }
 
@@ -51,5 +89,50 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Police Inter (maquette) avec repli sur les polices système : */
+    /* fonctionne hors-ligne aussi (PWA / Android via Capacitor). */
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
+}
+
+/* ============================================================ */
+/* Skeleton "shimmer" (état de chargement, maquette Stitch) : */
+/* un dégradé qui balaie l'élément en boucle, comme sur les écrans */
+/* *-loading de Stitch. Les couleurs suivent le thème actif. */
+/* ============================================================ */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+@layer components {
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      rgb(var(--surface-high)) 0%,
+      rgb(var(--surface-container)) 50%,
+      rgb(var(--surface-high)) 100%
+    );
+    background-size: 800px 100%;
+    animation: shimmer 1.6s infinite linear;
+  }
+}
+
+/* ============================================================ */
+/* Modale : on utilise l'élément natif <dialog> (comme la maquette */
+/* Stitch), donc AUCUNE librairie externe. Le ::backdrop est le */
+/* voile sombre derrière la modale (scrim/40 dans la maquette). */
+/* ============================================================ */
+dialog::backdrop {
+  background: rgb(var(--scrim) / 0.4);
+}
+
+/* Petite animation d'entrée pour la modale (200ms, maquette Stitch) */
+dialog[open] {
+  animation: dialog-in 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }

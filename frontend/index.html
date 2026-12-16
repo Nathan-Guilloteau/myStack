@@ -3,7 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="myStack — gérez votre collection personnelle d'items" />
     <title>myStack — Gestion des items</title>
+    <script>
+      // ============================================================
+      // Thème clair/sombre : appliqué AVANT le premier rendu pour
+      // éviter tout flash de mauvais thème (FOUC).
+      // Règle : préférence stockée dans localStorage ("mystack-theme"),
+      // sinon thème système (prefers-color-scheme), sombre par défaut
+      // si le système est sombre. Le toggle manuel réécrit le choix
+      // dans localStorage (voir src/lib/theme.ts).
+      // ============================================================
+      (function () {
+        try {
+          var stored = localStorage.getItem("mystack-theme");
+          var dark = stored
+            ? stored === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (dark) document.documentElement.classList.add("dark");
+        } catch (e) {
+          // localStorage indisponible (navigation privée, etc.) : on ignore
+        }
+      })();
+    </script>
+    <!-- Police Inter (maquette Stitch). Dégradation gracieuse hors-ligne :
+         si la police n'est pas chargée (PWA/Capacitor sans réseau), le CSS
+         retombe sur les polices système. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>

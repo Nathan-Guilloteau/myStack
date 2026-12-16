@@ -1,5 +1,18 @@
 import tailwindcssAnimate from "tailwindcss-animate";
 
+// ============================================================
+// frontend/tailwind.config.js — Configuration Tailwind.
+//
+// darkMode: "class" → le thème sombre s'active via la classe
+// .dark sur <html> (posée par le petit script dans index.html
+// puis maintenue par le hook useTheme, voir src/lib/theme.ts).
+//
+// Les couleurs sémantiques pointent vers les variables CSS de
+// src/index.css au format "R G B / <alpha-value>" : on peut
+// donc utiliser la transparence (ex: bg-primary/90, ring-primary/20)
+// exactement comme dans les maquettes Stitch.
+// ============================================================
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ["class"],
@@ -8,22 +21,47 @@ export default {
     container: { center: true, padding: "2rem", screens: { "2xl": "1400px" } },
     extend: {
       colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: { DEFAULT: "hsl(var(--primary))", foreground: "hsl(var(--primary-foreground))" },
-        secondary: { DEFAULT: "hsl(var(--secondary))", foreground: "hsl(var(--secondary-foreground))" },
-        destructive: { DEFAULT: "hsl(var(--destructive))", foreground: "hsl(var(--destructive-foreground))" },
-        muted: { DEFAULT: "hsl(var(--muted))", foreground: "hsl(var(--muted-foreground))" },
-        accent: { DEFAULT: "hsl(var(--accent))", foreground: "hsl(var(--accent-foreground))" },
-        card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
+        // --- Couleurs shadcn existantes (rebindées sur la palette Stitch) ---
+        border: "rgb(var(--outline-variant) / <alpha-value>)",
+        input: "rgb(var(--outline) / <alpha-value>)",
+        ring: "rgb(var(--primary) / <alpha-value>)",
+        background: "rgb(var(--surface) / <alpha-value>)",       // canvas de la page
+        foreground: "rgb(var(--on-surface) / <alpha-value>)",     // texte principal
+        primary: { DEFAULT: "rgb(var(--primary) / <alpha-value>)", foreground: "rgb(var(--on-primary) / <alpha-value>)" },
+        secondary: { DEFAULT: "rgb(var(--secondary-container) / <alpha-value>)", foreground: "rgb(var(--on-secondary-container) / <alpha-value>)" },
+        destructive: { DEFAULT: "rgb(var(--error) / <alpha-value>)", foreground: "rgb(var(--on-error) / <alpha-value>)" },
+        muted: { DEFAULT: "rgb(var(--surface-container) / <alpha-value>)", foreground: "rgb(var(--on-surface-variant) / <alpha-value>)" },
+        accent: { DEFAULT: "rgb(var(--surface-high) / <alpha-value>)", foreground: "rgb(var(--on-surface) / <alpha-value>)" },
+        card: { DEFAULT: "rgb(var(--surface-lowest) / <alpha-value>)", foreground: "rgb(var(--on-surface) / <alpha-value>)" },
+        // --- Nouvelles couleurs sémantiques de la maquette ---
+        "primary-container": "rgb(var(--primary-container) / <alpha-value>)",
+        "on-primary-container": "rgb(var(--on-primary-container) / <alpha-value>)",
+        "surface-low": "rgb(var(--surface-low) / <alpha-value>)",
+        "surface-lowest": "rgb(var(--surface-lowest) / <alpha-value>)",
+        "surface-container": "rgb(var(--surface-container) / <alpha-value>)",
+        "surface-high": "rgb(var(--surface-high) / <alpha-value>)",
+        "on-surface-variant": "rgb(var(--on-surface-variant) / <alpha-value>)",
+        outline: "rgb(var(--outline) / <alpha-value>)",
+        "outline-variant": "rgb(var(--outline-variant) / <alpha-value>)",
+        scrim: "rgb(var(--scrim) / <alpha-value>)",
+        "error-container": "rgb(var(--error-container) / <alpha-value>)",
+        "on-error-container": "rgb(var(--on-error-container) / <alpha-value>)",
+        // Pilules de catégorie (une paire fond/texte par catégorie)
+        "badge-teal": "rgb(var(--badge-teal) / <alpha-value>)",
+        "on-badge-teal": "rgb(var(--on-badge-teal) / <alpha-value>)",
+        "badge-amber": "rgb(var(--badge-amber) / <alpha-value>)",
+        "on-badge-amber": "rgb(var(--on-badge-amber) / <alpha-value>)",
+        "badge-purple": "rgb(var(--badge-purple) / <alpha-value>)",
+        "on-badge-purple": "rgb(var(--on-badge-purple) / <alpha-value>)",
+        "badge-emerald": "rgb(var(--badge-emerald) / <alpha-value>)",
+        "on-badge-emerald": "rgb(var(--on-badge-emerald) / <alpha-value>)",
+        "badge-rose": "rgb(var(--badge-rose) / <alpha-value>)",
+        "on-badge-rose": "rgb(var(--on-badge-rose) / <alpha-value>)",
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        lg: "var(--radius)",        // 12px : cartes, modales (maquette)
+        md: "calc(var(--radius) - 2px)", // 10px : boutons, champs
+        sm: "calc(var(--radius) - 4px)", // 8px
       },
       keyframes: {
         "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },

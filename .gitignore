@@ -18,3 +18,6 @@ Thumbs.db
 
 # Structurizr local (runtime) : logs et cache, pas le workspace
 archi/.structurizr/
+
+# Cache Vite (dev)
+.vite/

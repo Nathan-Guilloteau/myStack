@@ -1,0 +1,129 @@
+// ============================================================
+// frontend/src/components/AppBar.tsx — Barre d'application (haut).
+//
+// Maquette Stitch (desktop) : grille 3 colonnes [logo+titre | recherche
+// centrée | bouton "+ Ajouter"], sticky en haut de page.
+// Maquette Stitch (mobile) : barre compacte logo+titre à gauche,
+// bouton "Ajouter" à droite ; la recherche passe en pleine largeur
+// sous la barre (voir SearchBar rendu dans <main>).
+//
+// On NE fait PAS de test JS du viewport : la mise en page responsive
+// est 100% CSS (classes md:*), donc elle fonctionne aussi en natif
+// Capacitor sans fenêtre redimensionnable.
+// ============================================================
+
+import { Layers, Loader2, Moon, Plus, Search, Sun } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+import { useTheme } from "@/lib/theme";
+import { cn } from "@/lib/utils";
+
+interface AppBarProps {
+  // Recherche affichée au centre de la barre (desktop uniquement)
+  search: string;
+  onSearchChange: (value: string) => void;
+  searchDisabled?: boolean;
+  // Bouton "+ Ajouter"
+  onAdd: () => void;
+  addDisabled?: boolean;
+  addBusy?: boolean;
+}
+
+export function AppBar({ search, onSearchChange, searchDisabled, onAdd, addDisabled, addBusy }: AppBarProps) {
+  const [theme, toggleTheme] = useTheme();
+
+  return (
+    <header className="sticky top-0 z-20 border-b border-outline-variant bg-surface-lowest">
+      <div
+        className={cn(
+          // Mobile : flex ; Desktop : grille 3 colonnes centrées (maquette)
+          "mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-3 md:grid md:grid-cols-[1fr_minmax(280px,420px)_1fr] md:gap-4 md:px-8 md:py-3.5"
+        )}
+      >
+        {/* --- Bloc marque (gauche) : logo + titre --- */}
+        <div className="flex items-center gap-2 justify-self-start">
+          <div
+            className="flex h-9 w-9 items-center justify-center rounded bg-primary text-on-primary shadow-sm"
+            aria-hidden="true"
+          >
+            {/* Logo "stack" = 3 couches empilées (comme la maquette) */}
+            <Layers className="h-5 w-5" strokeWidth={2} />
+          </div>
+          <span className="text-lg font-semibold tracking-tight text-on-surface">myStack</span>
+        </div>
+
+        {/* --- Recherche centrée (desktop uniquement ; en mobile elle
+                est affichée en pleine largeur dans le <main>) --- */}
+        <div className="relative hidden w-full justify-self-center md:block">
+          <label htmlFor="search-input" className="sr-only">
+            Rechercher des items
+          </label>
+          <SearchIcon disabled={searchDisabled} />
+          <Input
+            id="search-input"
+            type="search"
+            placeholder="Rechercher des items..."
+            value={search}
+            disabled={searchDisabled}
+            aria-disabled={searchDisabled || undefined}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className={cn(
+              "w-full rounded border-outline-variant bg-surface-low pl-10 pr-3 py-2 hover:bg-surface-lowest focus:bg-surface-lowest focus:border-primary focus-visible:ring-2 focus-visible:ring-primary/20",
+              searchDisabled && "cursor-not-allowed bg-surface-container text-on-surface-variant placeholder:text-on-surface-variant/80"
+            )}
+          />
+        </div>
+
+        {/* --- Bloc actions (droite) : toggle thème + Ajouter --- */}
+        <div className="flex items-center gap-2 justify-self-end">
+          {/* Bouton clair/sombre : aria-label explicite pour les lecteurs d'écran */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Passer en thème clair" : "Passer en thème sombre"}
+            title={theme === "dark" ? "Thème clair" : "Thème sombre"}
+            className="h-11 w-11 md:h-9 md:w-9 text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
+          >
+            {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          </Button>
+          <Button
+            type="button"
+            onClick={onAdd}
+            disabled={addDisabled}
+            aria-disabled={addDisabled || undefined}
+            aria-busy={addBusy || undefined}
+            className="min-h-[44px] md:min-h-0 bg-primary text-on-primary shadow-sm hover:bg-on-primary-container hover:text-on-primary-container focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98]"
+          >
+            {addBusy ? (
+              // État chargement : spinner à la place de l'icône + (maquette *-loading)
+              <Loader2 className="animate-spin" aria-hidden="true" />
+            ) : (
+              <Plus aria-hidden="true" />
+            )}
+            <span className="hidden min-[420px]:inline">Ajouter un item</span>
+            <span className="min-[420px]:hidden">Ajouter</span>
+          </Button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+// Petite icône de recherche positionnée dans le champ (comme la maquette)
+function SearchIcon({ disabled }: { disabled?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 flex items-center",
+        disabled ? "text-on-surface-variant" : "text-outline"
+      )}
+      aria-hidden="true"
+    >
+      <Search className="h-[18px] w-[18px]" />
+    </span>
+  );
+}

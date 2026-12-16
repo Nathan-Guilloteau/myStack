@@ -1,203 +1,199 @@
 // ============================================================
-// frontend/src/App.tsx — Composant principal (shadcn/ui)
+// frontend/src/App.tsx — Composant racine de myStack.
+//
+// IHM alignée sur les maquettes Stitch du projet 8530405126153670929 :
+//  - app bar sticky (logo, recherche centrée desktop, thème, "+ Ajouter")
+//  - desktop : tableau dans une carte ; mobile : cartes + recherche
+//    pleine largeur + bottom sheet plein écran pour le formulaire
+//  - thèmes clair/sombre (classe .dark, prefers-color-scheme par
+//    défaut, toggle persisté en localStorage)
+//  - états chargement (skeletons shimmer) et erreur (panneau +
+//    bouton Réessayer)
+//
+// Le CRUD /items (src/api.ts) est inchangé : on garde exactement les
+// mêmes appels fetchItems / createItem / updateItem / deleteItem.
 // ============================================================
 
-import { useEffect, useState } from "react";
-import type { Item } from "./types";
-import { fetchItems, createItem, updateItem, deleteItem } from "./api";
-import { MaquetteA, MaquetteB, MaquetteC } from "./Maquettes";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Alert } from "@/components/ui/alert";
-import { Label } from "@/components/ui/label";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
-import { Pencil, Trash2, Plus, Save, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-type View = "app" | "maquette-a" | "maquette-b" | "maquette-c";
+import type { Item } from "./types";
+import { categoryOf, type Category } from "./categories";
+import { createItem, deleteItem, fetchItems, updateItem } from "./api";
+
+import { AppBar } from "@/components/AppBar";
+import { SearchBar } from "@/components/SearchBar";
+import { ItemsTable } from "@/components/ItemsTable";
+import { ItemsCards } from "@/components/ItemsCards";
+import { ItemDialog } from "@/components/ItemDialog";
+import { EmptyState, ErrorState, LoadingState } from "@/components/States";
+import { Skeleton } from "@/components/ui/skeleton";
+
+// Les trois états possibles de la liste
+type Status = "loading" | "error" | "ready";
 
 export default function App() {
-  const [view, setView] = useState<View>("app");
+  // --- État des données ---
   const [items, setItems] = useState<Item[]>([]);
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [editing, setEditing] = useState<Item | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<Status>("loading");
+  const [reloadBusy, setReloadBusy] = useState(false);
 
-  useEffect(() => {
-    fetchItems().then(setItems).catch((e) => setError(e.message));
+  // --- État de l'interface ---
+  const [query, setQuery] = useState(""); // recherche
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<Item | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  // Charge (ou recharge) la liste depuis l'API. factorisé dans un
+  // useCallback pour pouvoir le passer au bouton "Réessayer".
+  const load = useCallback(async (isReload = false) => {
+    if (isReload) setReloadBusy(true);
+    setStatus("loading");
+    try {
+      const data = await fetchItems();
+      // Tri "du plus récent au plus ancien" (maquette mobile : "Sorted by newest")
+      data.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      setItems(data);
+      setStatus("ready");
+    } catch {
+      setStatus("error");
+    } finally {
+      setReloadBusy(false);
+    }
   }, []);
 
-  function resetForm() {
-    setName("");
-    setDescription("");
+  // Chargement initial au montage du composant
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  // --- Recherche : filtre local par nom OU catégorie ---
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (it) => it.name.toLowerCase().includes(q) || categoryOf(it).toLowerCase().includes(q)
+    );
+  }, [items, query]);
+
+  // --- CRUD : create / update / delete (mêmes appels API qu'avant) ---
+
+  function openAddDialog() {
     setEditing(null);
+    setDialogOpen(true);
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
+  function openEditDialog(item: Item) {
+    setEditing(item);
+    setDialogOpen(true);
+  }
+
+  // Soumission du formulaire (ajout ou modification).
+  // La catégorie choisie est stockée dans `description` (voir categories.ts).
+  async function handleSubmit(data: { name: string; category: Category }) {
+    setSaving(true);
     try {
       if (editing) {
-        const updated = await updateItem(editing.id, { name, description });
-        setItems(items.map((it) => (it.id === updated.id ? updated : it)));
+        const updated = await updateItem(editing.id, { name: data.name, description: data.category });
+        setItems((prev) => prev.map((it) => (it.id === updated.id ? updated : it)));
       } else {
-        const created = await createItem({ name, description });
-        setItems([created, ...items]);
+        const created = await createItem({ name: data.name, description: data.category });
+        setItems((prev) => [created, ...prev]);
       }
-      resetForm();
-    } catch (e) {
-      setError((e as Error).message);
+      setDialogOpen(false);
+      setEditing(null);
+    } catch {
+      // En cas d'erreur d'écriture, on reste sur la modale ouverte :
+      // l'item n'est pas perdu, l'utilisateur peut réessayer.
+    } finally {
+      setSaving(false);
     }
   }
 
-  function startEdit(item: Item) {
-    setEditing(item);
-    setName(item.name);
-    setDescription(item.description ?? "");
-  }
-
-  async function handleDelete(id: number) {
-    setError(null);
+  async function handleDelete(item: Item) {
     try {
-      await deleteItem(id);
-      setItems(items.filter((it) => it.id !== id));
-    } catch (e) {
-      setError((e as Error).message);
+      await deleteItem(item.id);
+      setItems((prev) => prev.filter((it) => it.id !== item.id));
+    } catch {
+      // Échec de suppression : on recharge la liste pour rester
+      // synchronisé avec le serveur
+      load(true);
     }
   }
 
-  let content: React.ReactNode;
-  if (view === "maquette-a") content = <MaquetteA />;
-  else if (view === "maquette-b") content = <MaquetteB />;
-  else if (view === "maquette-c") content = <MaquetteC />;
-  else content = (
-    <AppContent
-      items={items} error={error} name={name} description={description} editing={editing}
-      setName={setName} setDescription={setDescription} handleSubmit={handleSubmit}
-      resetForm={resetForm} startEdit={startEdit} handleDelete={handleDelete}
-    />
-  );
+  const loading = status === "loading";
 
-  return <Switcher view={view} setView={setView}>{content}</Switcher>;
-}
-
-// --- Barre flottante de navigation entre les vues ---
-function Switcher({ view, setView, children }: { view: View; setView: (v: View) => void; children: React.ReactNode }) {
-  const tabs: { id: View; label: string }[] = [
-    { id: "app", label: "🛠️ App" },
-    { id: "maquette-a", label: "A · Dashboard" },
-    { id: "maquette-b", label: "B · Centré" },
-    { id: "maquette-c", label: "C · Kanban" },
-  ];
   return (
-    <div className="relative">
-      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50">
-        <div className="flex gap-1 rounded-full border bg-background p-1 shadow-lg">
-          {tabs.map((t) => (
-            <Button
-              key={t.id}
-              size="sm"
-              variant={view === t.id ? "default" : "ghost"}
-              className="rounded-full"
-              onClick={() => setView(t.id)}
-            >
-              {t.label}
-            </Button>
-          ))}
-        </div>
-      </div>
-      {children}
-    </div>
-  );
-}
+    <div className="flex min-h-screen flex-col bg-background">
+      {/* Barre d'application sticky (logo, recherche desktop, thème, + Ajouter) */}
+      <AppBar
+        search={query}
+        onSearchChange={setQuery}
+        searchDisabled={loading}
+        onAdd={openAddDialog}
+        addDisabled={loading}
+        addBusy={loading}
+      />
 
-// --- Vue fonctionnelle CRUD ---
-function AppContent(props: {
-  items: Item[]; error: string | null; name: string; description: string; editing: Item | null;
-  setName: (v: string) => void; setDescription: (v: string) => void;
-  handleSubmit: (e: React.FormEvent) => void; resetForm: () => void;
-  startEdit: (item: Item) => void; handleDelete: (id: number) => void;
-}) {
-  const { items, error, name, description, editing, setName, setDescription, handleSubmit, resetForm, startEdit, handleDelete } = props;
-  return (
-    <div className="min-h-screen bg-muted/40">
-      {/* Header */}
-      <header className="border-b bg-background">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-6">
-          <span className="text-xl font-bold">🚀 myStack</span>
-          <Badge variant="secondary">{items.length} item{items.length > 1 ? "s" : ""}</Badge>
-        </div>
-      </header>
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-4 md:gap-6 md:px-8 md:py-8">
+        {/* Recherche pleine largeur sur mobile (sous l'app bar) */}
+        <SearchBar value={query} onChange={setQuery} disabled={loading} />
 
-      <main className="mx-auto max-w-3xl space-y-6 p-6">
-        {error && <Alert variant="destructive"><span>Erreur : {error}</span></Alert>}
-
-        {/* Formulaire */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">{editing ? "Modifier l'item" : "Nouvel item"}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Nom</Label>
-                <Input id="name" placeholder="Nom de l'item" value={name} onChange={(e) => setName(e.target.value)} required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="desc">Description</Label>
-                <Textarea id="desc" placeholder="Description (optionnel)" value={description} onChange={(e) => setDescription(e.target.value)} />
-              </div>
-              <div className="flex justify-end gap-2">
-                {editing && <Button type="button" variant="ghost" onClick={resetForm}><X /> Annuler</Button>}
-                <Button type="submit" variant={editing ? "secondary" : "default"}>
-                  {editing ? <><Save /> Enregistrer</> : <><Plus /> Créer</>}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-
-        {/* Liste */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Liste des items</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {items.length === 0 ? (
-              <Alert><span>Aucun item pour le moment. Créez-en un ci-dessus !</span></Alert>
+        {/* Titre de section + compteur (maquette : "Items" + badge numérique) */}
+        <div className="flex items-center justify-between gap-4 pt-1">
+          <div className="flex items-center gap-2">
+            <h1 className="text-xl font-semibold text-on-surface max-md:text-base">Items</h1>
+            {loading ? (
+              // Badge compteur en skeleton pendant le chargement (maquette *-loading)
+              <Skeleton className="h-6 w-8 rounded-full" />
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>ID</TableHead>
-                    <TableHead>Nom</TableHead>
-                    <TableHead>Description</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell className="font-mono text-xs text-muted-foreground">{item.id}</TableCell>
-                      <TableCell className="font-medium">{item.name}</TableCell>
-                      <TableCell className="text-muted-foreground">{item.description ?? "—"}</TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button size="sm" variant="outline" onClick={() => startEdit(item)}><Pencil /> Modifier</Button>
-                          <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" onClick={() => handleDelete(item.id)}><Trash2 /> Supprimer</Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <span
+                role="status"
+                aria-label={`${filtered.length} item${filtered.length > 1 ? "s" : ""}`}
+                className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-primary-container px-2 text-xs font-semibold tabular-nums text-on-primary-container"
+              >
+                {filtered.length}
+              </span>
             )}
-          </CardContent>
-        </Card>
+          </div>
+          <p className="text-sm text-on-surface-variant max-md:hidden">
+            {loading ? "Chargement de votre collection..." : "Collection personnelle organisée par catégorie"}
+          </p>
+          <span className="text-sm text-on-surface-variant md:hidden">Triés par plus récent</span>
+        </div>
+
+        {/* --- Contenu selon l'état --- */}
+        {loading ? (
+          <LoadingState />
+        ) : status === "error" ? (
+          <ErrorState onRetry={() => load(true)} busy={reloadBusy} />
+        ) : (
+          <section aria-label="Liste des items">
+            {/* Desktop : tableau */}
+            <div className="hidden md:block">
+              <ItemsTable items={filtered} onEdit={openEditDialog} onDelete={handleDelete}>
+                {filtered.length === 0 && <EmptyState onAdd={openAddDialog} />}
+              </ItemsTable>
+            </div>
+            {/* Mobile : cartes */}
+            <div className="flex flex-col gap-2 md:hidden">
+              <ItemsCards items={filtered} onEdit={openEditDialog} onDelete={handleDelete} />
+              {filtered.length === 0 && <EmptyState onAdd={openAddDialog} />}
+            </div>
+          </section>
+        )}
       </main>
+
+      {/* Modale d'ajout / édition (desktop) ou bottom sheet (mobile) */}
+      <ItemDialog
+        open={dialogOpen}
+        editing={editing}
+        saving={saving}
+        onClose={() => {
+          setDialogOpen(false);
+          setEditing(null);
+        }}
+        onSubmit={handleSubmit}
+      />
     </div>
   );
 }
