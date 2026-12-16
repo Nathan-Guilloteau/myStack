@@ -37,4 +37,4 @@ application full-stack CRUD en production, documentée et outillée. Cet ADR fig
 
 - Toute l'architecture est reproductible depuis le repo (code + DSL + ADR + scripts).
 - Les schémas C4 en ligne (raw GitHub) sont la doc vivante ; Archy les régénère en fin de session.
-- Prochaines étapes ouvertes : colonne `category` dédiée dans Prisma, maquettes des erreurs d'écriture (POST/PUT/DELETE), MYS-11 (chat IA branché BDD) à affiner.
+- Prochaines étapes ouvertes : **mise en place de Grafana sur la prod** (noté 16/12 fin de session — prochaine session), colonne `category` dédiée dans Prisma, maquettes des erreurs d'écriture (POST/PUT/DELETE), MYS-11 (chat IA branché BDD) à affiner.
