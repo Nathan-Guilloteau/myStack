@@ -1,13 +1,16 @@
 // ============================================================
 // archi/structure-c4.dsl — Architecture myStack (modèle C4)
-// "Structure C4" — à ouvrir dans Structurizr (web, desktop ou self-hosted)
-// Export : PNG / SVG / PDF (imprimable A3)
+// "Structure C4" — à ouvrir dans Structurizr (local via Docker, voir README)
+// Vues : Containers, Composants API, Composants Frontend, Déploiement, Dynamiques
+// Export auto : export-diagrams.ps1 -> exports/svg + exports/site-html
 // ============================================================
+
 workspace "myStack" "Architecture technique du code myStack" {
 
     model {
         // --- Acteurs ---
         dev = person "Développeur" "Conçoit, code et déploie myStack (agent Davy / Poppy / Archie ou humain)"
+
         user = person "Utilisateur" "Consulte et gère les items via l'IHM"
 
         myStack = softwareSystem "myStack" "Application full-stack de gestion d'items (CRUD + maquettes)" {
@@ -33,6 +36,22 @@ workspace "myStack" "Architecture technique du code myStack" {
 
             cicd = container "CI/CD" "Pipeline GitHub Actions — build + tests + déploiement auto" "GitHub Actions" {
                 smoke = component "Smoke tests" "Vérifie API Railway + BDD Supabase + CRUD + frontend Vercel à chaque push" "Workflow GHA"
+            }
+        }
+
+        // --- Environnement de déploiement (niveau C4 Deployment) ---
+        deploymentEnvironment "Production" {
+            deploymentNode "Vercel" "Héberge le frontend SPA (build Vite auto à chaque push)" "Vercel Edge Network" {
+                containerInstance frontend
+            }
+            deploymentNode "Railway" "Héberge l'API Express (nixpacks : prisma generate + build + start)" "Railway container" {
+                containerInstance api
+            }
+            deploymentNode "Supabase" "Héberge la base PostgreSQL managée" "Supabase Postgres" {
+                containerInstance db
+            }
+            deploymentNode "GitHub Actions" "CI/CD : smoke tests à chaque push sur main" "GitHub Actions runner" {
+                containerInstance cicd
             }
         }
 
@@ -62,7 +81,6 @@ workspace "myStack" "Architecture technique du code myStack" {
     }
 
     views {
-
         container myStack "containers" "Vue conteneurs — Frontend, API, BDD, CI/CD" {
             include *
             autoLayout lr
@@ -76,6 +94,31 @@ workspace "myStack" "Architecture technique du code myStack" {
         component frontend "frontend-components" "Vue composants — internes du frontend (App, api, maquettes, ui)" {
             include *
             autoLayout lr
+        }
+
+        deployment myStack "Production" "deployment-prod" "Vue déploiement — où tourne chaque conteneur en prod" {
+            include *
+            autoLayout lr
+        }
+
+        dynamic myStack "create-item" "Dynamique — créer un item (parcours complet)" {
+            user -> frontend "Remplit le formulaire et valide" "HTTPS (Vercel)"
+            frontend -> api "POST /items {name, description}" "HTTPS /items"
+            api -> db "INSERT INTO items" "Prisma (SQL)"
+            db -> api "Ligne insérée" "Prisma (SQL)"
+            api -> frontend "201 Created + item en JSON" "HTTPS /items"
+            frontend -> user "Affiche le nouvel item dans la liste" "HTTPS (Vercel)"
+        }
+
+        dynamic api "api-create-item" "Dynamique — créer un item (interne API)" {
+            bootstrap -> itemsRoute "POST /items" "Express use()"
+            itemsRoute -> itemService "createItem(data)" "Appels de fonctions"
+            itemService -> prisma "prisma.item.create()" "Prisma Client"
+            prisma -> itemsTable "INSERT SQL" "Prisma"
+            itemsTable -> prisma "Ligne retournée" "Prisma"
+            prisma -> itemService "Objet item" "Prisma Client"
+            itemService -> itemsRoute "item" "Appels de fonctions"
+            itemsRoute -> bootstrap "201 + JSON" "Express use()"
         }
 
         styles {

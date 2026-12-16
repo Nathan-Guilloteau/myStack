@@ -1,0 +1,37 @@
+@startuml
+title <size:24>Deployment View: myStack - Production</size>\n<size:24>Vue déploiement — où tourne chaque conteneur en prod</size>
+
+set separator none
+left to right direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Container>
+!include <C4/C4_Deployment>
+
+Deployment_Node(Production.Vercel, "Vercel", $type="Vercel Edge Network", $descr="Héberge le frontend SPA (build Vite auto à chaque push)", $tags="", $link="") {
+  Container(Production.Vercel.FrontendSPA_1, "Frontend SPA", $techn="React 18, Vite, shadcn/ui, Tailwind", $descr="IHM React — Vite + TypeScript + shadcn/ui", $tags="", $link="")
+}
+
+Deployment_Node(Production.Railway, "Railway", $type="Railway container", $descr="Héberge l'API Express (nixpacks : prisma generate + build + start)", $tags="", $link="") {
+  Container(Production.Railway.APIREST_1, "API REST", $techn="Express, TypeScript", $descr="Serveur Express — Node.js + TypeScript", $tags="", $link="")
+}
+
+Deployment_Node(Production.Supabase, "Supabase", $type="Supabase Postgres", $descr="Héberge la base PostgreSQL managée", $tags="", $link="") {
+  Container(Production.Supabase.Basededonnées_1, "Base de données", $techn="PostgreSQL 16", $descr="PostgreSQL — table items", $tags="", $link="")
+}
+
+Deployment_Node(Production.GitHubActions, "GitHub Actions", $type="GitHub Actions runner", $descr="CI/CD : smoke tests à chaque push sur main", $tags="", $link="") {
+  Container(Production.GitHubActions.CICD_1, "CI/CD", $techn="GitHub Actions", $descr="Pipeline GitHub Actions — build + tests + déploiement auto", $tags="", $link="")
+}
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml
