@@ -1,0 +1,29 @@
+# ============================================================
+# grafana/prometheus.yml — Config de scraping Prometheus (MYS-16)
+#
+# Prometheus interroge régulièrement l'endpoint /metrics de l'API
+# et stocke les séries temporelles. Grafana lit ensuite Prometheus.
+#
+# En LOCAL : cible = API lancée sur la machine hôte (host.docker.internal:3000)
+# En PROD  : remplace la cible par l'URL Railway publique, ex:
+#            - targets: ['mystack-production-1fb2f452.up.railway.app:443']
+#            avec scheme: https
+# ============================================================
+
+global:
+  scrape_interval: 15s      # fréquence de scraping
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: mystack-api
+    scheme: http
+    static_configs:
+      # Local : l'API tourne sur http://localhost:3000 (npm run dev)
+      - targets: ['host.docker.internal:3000']
+        labels:
+          env: local
+      # Prod (décommente et adapte) :
+      # - targets: ['mystack-production-1fb2f452.up.railway.app:443']
+      #   labels:
+      #     env: prod
+    metrics_path: /metrics

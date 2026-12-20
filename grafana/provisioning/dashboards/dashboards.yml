@@ -1,0 +1,20 @@
+# ============================================================
+# grafana/provisioning/dashboards/dashboards.yml — Provider de dashboards (MYS-16)
+#
+# Tous les fichiers JSON du dossier grafana/dashboards sont chargés
+# automatiquement au démarrage de Grafana.
+# ============================================================
+
+apiVersion: 1
+
+providers:
+  - name: myStack
+    orgId: 1
+    folder: ""
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30   # recharge si le JSON change à chaud
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesystem: false

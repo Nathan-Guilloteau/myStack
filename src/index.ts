@@ -13,6 +13,8 @@ import cors from "cors";
 import { PrismaClient } from "@prisma/client";
 import itemsRouter from "./routes/items";
 
+import { metricsMiddleware, renderMetrics, dbUp } from "./metrics";
+
 const prisma = new PrismaClient();
 
 // Création de l'application Express
@@ -29,6 +31,10 @@ app.use(cors({ origin: FRONTEND_URL }));
 // Middleware JSON
 app.use(express.json());
 
+// MYS-16 : middleware de métriques AVANT les routes (sinon les compteurs
+// manqueront les requêtes). Il alimente le endpoint /metrics scrapé par Grafana.
+app.use(metricsMiddleware);
+
 // On branche les routes /items (définies dans routes/items.ts)
 // Toutes les requêtes commençant par /items passeront par ce routeur
 app.use("/items", itemsRouter);
@@ -44,10 +50,20 @@ app.get("/", (_req, res) => {
 app.get("/health", async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
+    dbUp.set(1); // MYS-16 : la jauge Grafana voit que la BDD répond
     res.json({ status: "ok", db: "ok" });
   } catch (err) {
+    dbUp.set(0); // MYS-16 : alerte visuelle "mystack_db_up = 0" dans Grafana
     res.status(503).json({ status: "error", db: "down" });
   }
+});
+
+// MYS-16 : endpoint scrapé par Prometheus/Grafana (format texte Prometheus).
+// Contient uniquement des compteurs de requêtes + métriques process :
+// aucune donnée métier ni secret.
+app.get("/metrics", async (_req, res) => {
+  res.set("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
+  res.send(await renderMetrics());
 });
 
 // Port d'écoute : lu dans .env, 3000 par défaut

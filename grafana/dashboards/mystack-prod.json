@@ -1,0 +1,114 @@
+{
+  "uid": "mystack-prod",
+  "title": "myStack — prod (MYS-16)",
+  "description": "Supervision technique (API via Prometheus) + fonctionnelle (BDD Supabase). Provisionné depuis grafana/dashboards/mystack-prod.json",
+  "tags": ["mystack", "prod", "MYS-16"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "API — supervision technique (Prometheus)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "BDD up (mystack_db_up)",
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } }, "type": "value" }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        }
+      },
+      "targets": [{ "expr": "mystack_db_up", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Requêtes / 5 min (rate)",
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 4, "w": 9, "x": 6, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "reqps", "custom": { "fillOpacity": 10, "lineWidth": 2 } } },
+      "targets": [{ "expr": "sum by (route, method) (rate(mystack_http_requests_total[5m]))", "legendFormat": "{{method}} {{route}}", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Latence p95 (secondes)",
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 4, "w": 9, "x": 15, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "s", "custom": { "fillOpacity": 10, "lineWidth": 2 } } },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, route) (rate(mystack_http_request_duration_seconds_bucket[5m])))", "legendFormat": "p95 {{route}}", "refId": "A" }]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Taux d'erreur 4xx/5xx (%)",
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 4, "w": 12, "x": 0, "y": 5 },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "custom": { "fillOpacity": 15, "lineWidth": 2 }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 0.05 }] } } },
+      "targets": [{ "expr": "sum(rate(mystack_http_errors_total[5m])) / clamp_min(sum(rate(mystack_http_requests_total[5m])), 1e-9)", "legendFormat": "erreurs", "refId": "A" }]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "CPU / mémoire du process Node (conteneur Railway)",
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 4, "w": 12, "x": 12, "y": 5 },
+      "fieldConfig": { "defaults": { "custom": { "fillOpacity": 10, "lineWidth": 2 } } },
+      "targets": [
+        { "expr": "rate(mystack_nodejs_process_cpu_seconds_total[5m])", "legendFormat": "CPU (cores)", "refId": "A" },
+        { "expr": "mystack_nodejs_process_resident_memory_bytes / 1024 / 1024", "legendFormat": "RAM (Mo)", "refId": "B" }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "row",
+      "title": "Fonctionnel — BDD Supabase (PostgreSQL)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Nombre total d'items",
+      "datasource": { "type": "postgres", "uid": "Supabase PostgreSQL" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 10 },
+      "targets": [{ "refId": "A", "format": "table", "rawSql": "SELECT count(*) AS total FROM \"Item\"" }]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Items créés par heure",
+      "datasource": { "type": "postgres", "uid": "Supabase PostgreSQL" },
+      "gridPos": { "h": 4, "w": 9, "x": 6, "y": 10 },
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "fillOpacity": 20, "lineWidth": 2 } } },
+      "targets": [{
+        "refId": "A",
+        "format": "time_series",
+        "rawSql": "SELECT $__timeGroup(\"createdAt\", '1h') AS time, count(*) AS value FROM \"Item\" WHERE \"createdAt\" >= now() - interval '24 hours' GROUP BY 1 ORDER BY 1"
+      }]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Taille de la table Item (Mo)",
+      "datasource": { "type": "postgres", "uid": "Supabase PostgreSQL" },
+      "gridPos": { "h": 4, "w": 9, "x": 15, "y": 10 },
+      "fieldConfig": { "defaults": { "unit": "decbytes", "custom": { "fillOpacity": 10, "lineWidth": 2 } } },
+      "targets": [{
+        "refId": "A",
+        "format": "time_series",
+        "rawSql": "SELECT $__time(now()) AS time, pg_total_relation_size('\"Item\"') AS value"
+      }]
+    }
+  ]
+}
