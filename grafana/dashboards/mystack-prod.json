@@ -94,7 +94,7 @@
       "targets": [{
         "refId": "A",
         "format": "time_series",
-        "rawSql": "SELECT $__timeGroup(\"createdAt\", '1h') AS time, count(*) AS value FROM \"Item\" WHERE \"createdAt\" >= now() - interval '24 hours' GROUP BY 1 ORDER BY 1"
+        "rawSql": "SELECT $__timeGroup(\"createdAt\", '1h') AS time, count(*) AS value FROM \"Item\" WHERE \"createdAt\" >= now() - interval '30 days' GROUP BY 1 ORDER BY 1"
       }]
     },
     {
@@ -107,7 +107,7 @@
       "targets": [{
         "refId": "A",
         "format": "time_series",
-        "rawSql": "SELECT $__time(now()) AS time, pg_total_relation_size('\"Item\"') AS value"
+        "rawSql": "SELECT now() AS time, pg_total_relation_size('\"Item\"') AS value"
       }]
     }
   ]
