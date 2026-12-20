@@ -54,7 +54,12 @@ workspace "myStack" "Architecture technique du code myStack" {
             deploymentNode "GitHub Actions" "CI/CD : smoke tests à chaque push sur main" "GitHub Actions runner" {
                 containerInstance cicd
             }
+            deploymentNode "Grafana Cloud" "Supervision prod — dashboards (API scrapée via /metrics, BDD en read-only) — ADR-005" "Grafana Cloud SaaS (grafana.net)" {
+            }
         }
+
+        // --- Système externe : supervision (MYS-16, ADR-005) ---
+        grafana = softwareSystem "Grafana Cloud" "Supervision de la prod — métriques API (scraping /metrics) + métriques BDD (PostgreSQL read-only)" "External"
 
         // --- Relations acteurs ---
         dev -> frontend "Code, review, déploie" "Git / GitHub"
@@ -67,6 +72,8 @@ workspace "myStack" "Architecture technique du code myStack" {
         cicd -> frontend "Déploie le frontend" "Vercel CLI"
         cicd -> api "Déploie l'API" "Railway"
         cicd -> db "Vérifie la BDD (smoke tests)" "Prisma migrate status"
+        grafana -> api "Scrape GET /metrics (Bearer METRICS_TOKEN) toutes les 30s" "HTTPS"
+        grafana -> db "Requêtes read-only (rôle grafana_ro, pooler 6543 + policy RLS)" "PostgreSQL"
 
         // --- Relations internes API ---
         bootstrap -> itemsRoute "Monte le router /items" "Express use()"
@@ -83,6 +90,11 @@ workspace "myStack" "Architecture technique du code myStack" {
     }
 
     views {
+        systemContext myStack "context" "Vue contexte — myStack, acteurs et systèmes externes (dont Grafana Cloud)" {
+            include *
+            autoLayout lr
+        }
+
         container myStack "containers" "Vue conteneurs — Frontend, API, BDD, CI/CD" {
             include *
             autoLayout lr

@@ -56,6 +56,12 @@ npm run dev        # http://localhost:5173 (proxy /items → API :3000)
   ⚠️ Règles (incident du 16/12, voir [`archi/ADR-004`](archi/ADR-004-incident-prod-bdd-16dec.md)) : jamais l'URL direct `db.*` depuis Railway (pas d'IPv6 → P1001), jamais `migrate deploy` au boot contre le pooler (boot hang → 502), `sslmode=require` obligatoire (SNI), mot de passe percent-encodé si caractères spéciaux.
 - BDD : **Supabase** PostgreSQL. Healthcheck API : `GET /health` (teste la BDD).
 
+## 📊 Supervision prod (Grafana — MYS-16)
+
+- **Grafana Cloud free** : `https://eloquentketchup2985.grafana.net` — scrape `GET /metrics` de l'API Railway toutes les 30s (bearer token `METRICS_TOKEN`) + data source PostgreSQL read-only (`grafana_ro` sur le pooler Supabase 6543, policy RLS dédiée).
+- Dashboard « **myStack — prod (MYS-16)** » : supervision technique (req/s, latence p95, taux d'erreurs 4xx/5xx, `db_up`, CPU/RAM) + fonctionnelle (total items, créations/heure, taille table).
+- Détails, pièges et runbook : [`archi/ADR-005`](archi/ADR-005-supervision-grafana-prod.md) et [`grafana/README.md`](grafana/README.md). En local : `docker compose up -d` (ajoute prometheus:9090 + grafana:3001).
+
 ## 🏗️ Architecture (Structure C4)
 
 L'architecture technique est documentée avec le **modèle C4** (Structurizr) dans [`archi/structure-c4.dsl`](archi/structure-c4.dsl) :
