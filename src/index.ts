@@ -61,7 +61,22 @@ app.get("/health", async (_req, res) => {
 // MYS-16 : endpoint scrapé par Prometheus/Grafana (format texte Prometheus).
 // Contient uniquement des compteurs de requêtes + métriques process :
 // aucune donnée métier ni secret.
-app.get("/metrics", async (_req, res) => {
+//
+// Protection : si METRICS_TOKEN est définie (recommandé en prod, et EXIGÉ
+// par l'intégration "Metrics Endpoint" de Grafana Cloud qui refuse un
+// endpoint public), /metrics exige "Authorization: Bearer <METRICS_TOKEN>"
+// et renvoie 401 + WWW-Authenticate sinon.
+const METRICS_TOKEN = process.env.METRICS_TOKEN;
+
+app.get("/metrics", async (req, res) => {
+  if (METRICS_TOKEN) {
+    const auth = req.headers.authorization || "";
+    if (auth !== `Bearer ${METRICS_TOKEN}`) {
+      res.set("WWW-Authenticate", 'Bearer realm="metrics"');
+      res.status(401).send("Unauthorized");
+      return;
+    }
+  }
   res.set("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
   res.send(await renderMetrics());
 });
