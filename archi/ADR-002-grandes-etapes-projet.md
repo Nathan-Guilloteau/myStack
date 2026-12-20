@@ -26,6 +26,7 @@ application full-stack CRUD en production, documentée et outillée. Cet ADR fig
 | 16/12 | **MYS-17 — IHM refondue selon Stitch** | Commit `9a29861` : tokens DESIGN.md en CSS light/dark, dark par défaut (`prefers-color-scheme`), desktop (table+modale `<dialog>` natif) / mobile (cartes+bottom sheet), skeletons, erreur+retry. Décisions figées dans **ADR-003** |
 | 16/12 | **MYS-7 — Ticket Jira fermé** | Maquettes validées visuellement par Nathan → statut « Terminé » (commentaire de clôture id 10005, lien ADR-001, ADR-003) |
 | 16/12 | **Incident prod résolu** | API 502 sur /items → causes : pooler 6543+Prisma (`42P05`), pas d'IPv6 Railway (`P1001` sur `db.*`), `migrate deploy` au boot qui bloque contre le pooler. Fix : `npm start` seul, `/health` + healthcheck, issue auto CI, `DATABASE_URL` = pooler 6543 `pgbouncer=true&sslmode=require` user `postgres.<ref>`. Prod re-vérifiée 21h50 (CRUD OK). Voir **ADR-004** |
+| 17/12 | **MYS-16 — Supervision Grafana en prod** | `/metrics` (prom-client) + bearer token, Grafana Cloud free, scrape 30s, data source PostgreSQL read-only (`grafana_ro` + policy RLS), dashboard « myStack — prod ». Voir **ADR-005** |
 
 ## Décision (structure retenue)
 
@@ -37,4 +38,4 @@ application full-stack CRUD en production, documentée et outillée. Cet ADR fig
 
 - Toute l'architecture est reproductible depuis le repo (code + DSL + ADR + scripts).
 - Les schémas C4 en ligne (raw GitHub) sont la doc vivante ; Archy les régénère en fin de session.
-- Prochaines étapes ouvertes : **mise en place de Grafana sur la prod** (noté 16/12 fin de session — prochaine session), colonne `category` dédiée dans Prisma, maquettes des erreurs d'écriture (POST/PUT/DELETE), MYS-11 (chat IA branché BDD) à affiner.
+- Prochaines étapes ouvertes : colonne `category` dédiée dans Prisma, maquettes des erreurs d'écriture (POST/PUT/DELETE), MYS-11 (chat IA branché BDD) à affiner. (Grafana prod fait le 17/12 — voir ADR-005)
