@@ -167,13 +167,16 @@ proposition Ã  la fois, jamais un grand plan Ã  valider d'un bloc.
 
 # Fin de session — doc d'architecture C4 (myStack)
 
-Quand Nathan te demande de « mettre à jour la doc d'architecture », cela signifie exactement ces **4 schémas** (et pas d'autres) :
-1. Vue Containers (`containers`)
-2. Vue Composants API (`api-components`)
-3. Vue Composants Frontend (`frontend-components`)
-4. Vue Déploiement Production (`deployment-prod`)
+Quand Nathan te demande de « mettre à jour la doc d'architecture », cela signifie exactement ces **5 schémas** (et pas d'autres) :
+1. Vue Contexte (`context`)
+2. Vue Containers (`containers`)
+3. Vue Composants API (`api-components`)
+4. Vue Composants Frontend (`frontend-components`)
+5. Vue Déploiement Production (`deployment-prod`)
 
 Processus à aller au bout, sans attendre (Nathan a pré-autorisé le push) :
+⚠️ RÈGLE ABSOLUE (rappel Nathan, 20/12 — 2e fois) : à CHAQUE mise à jour de la doc d'architecture (ADR, README archi, ajout d'une brique externe type Grafana/SaaS/hébergeur), mettre à jour AUSSI les schémas C4. Ne jamais livrer un ADR ou une doc d'archi sans le DSL C4 à jour.
+0. Toute nouvelle brique externe (SaaS, outil, hébergeur, supervision) DOIT apparaître dans le modèle : `softwareSystem` externe + ses relations + `deploymentNode` dans la vue Production + présence dans la vue `context`.
 1. Mettre à jour `archi/structure-c4.dsl` si l'architecture a changé (source de vérité, versionnée).
 2. Lancer `archi/export-diagrams.ps1` (Docker requis) : régénère `archi/exports/svg/*.svg` (les 4 vues) et `archi/exports/site-html/`.
 3. Committer le DSL + les exports, puis **push sur main** : les liens raw GitHub des SVG affichent alors la version à jour.

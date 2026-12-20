@@ -35,6 +35,8 @@ Dans Structurizr : chaque vue → **Export** → PNG / SVG / PDF → impression 
 ## Mettre à jour
 Édite `structure-c4.dsl` dans le repo → commit → la PR montre le diff du schéma, reviewable comme du code.
 
+> ⚠️ **Règle absolue (Nathan, 20/12)** : à chaque MAJ de doc d'archi (ADR, README, nouvelle brique externe type Grafana/SaaS/hébergeur), le DSL C4 est mis à jour AUSSI — toute brique externe entre au modèle (`softwareSystem` + relations + `deploymentNode` + vue `context`) — puis `export-diagrams.ps1` est relancé et les exports commités. Jamais d'ADR sans schéma à jour.
+
 ## Export automatique en fin de session (agent Archy)
 À chaque fin de session, si l'architecture a changé, Archy :
 1. met à jour `structure-c4.dsl` (source de vérité) ;
