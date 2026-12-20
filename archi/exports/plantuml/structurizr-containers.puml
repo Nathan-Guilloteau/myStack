@@ -17,6 +17,7 @@ left to right direction
 
 Person(Développeur, "Développeur", $descr="Conçoit, code et déploie myStack (agent Davy / Poppy / Archie ou humain)", $tags="", $link="")
 Person(Utilisateur, "Utilisateur", $descr="Consulte et gère les items via l'IHM", $tags="", $link="")
+System(GrafanaCloud, "Grafana Cloud", $descr="Supervision de la prod — métriques API (scraping /metrics) + métriques BDD (PostgreSQL read-only)", $tags="", $link="")
 
 System_Boundary("myStack_boundary", "myStack", $tags="") {
   Container(myStack.APIREST, "API REST", $techn="Express, TypeScript", $descr="Serveur Express — Node.js + TypeScript", $tags="", $link="")
@@ -33,6 +34,8 @@ Rel(myStack.APIREST, myStack.Basededonnées, "Lit/écrit les items", $techn="Pri
 Rel(myStack.CICD, myStack.FrontendSPA, "Déploie le frontend", $techn="Vercel CLI", $tags="", $link="")
 Rel(myStack.CICD, myStack.APIREST, "Déploie l'API", $techn="Railway", $tags="", $link="")
 Rel(myStack.CICD, myStack.Basededonnées, "Vérifie la BDD (smoke tests)", $techn="Prisma migrate status", $tags="", $link="")
+Rel(GrafanaCloud, myStack.APIREST, "Scrape GET /metrics (Bearer METRICS_TOKEN) toutes les 30s", $techn="HTTPS", $tags="", $link="")
+Rel(GrafanaCloud, myStack.Basededonnées, "Requêtes read-only (rôle grafana_ro, pooler 6543 + policy RLS)", $techn="PostgreSQL", $tags="", $link="")
 
 SHOW_LEGEND(true)
 hide stereotypes
