@@ -24,5 +24,44 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data  # persiste les données même si le conteneur est supprimé
 
+# ============================================================
+# MYS-16 : supervision — Prometheus (scrape /metrics) + Grafana
+# Lancer avec : docker compose up -d
+# Grafana UI local : http://localhost:3001 (admin / admin)
+# ============================================================
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: mystack-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./grafana/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # pour scraper l'API sur localhost:3000
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: mystack-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin        # ⚠️ local uniquement, change en prod
+      # Data source PostgreSQL (lecture seule) — voir grafana/README.md
+      SUPABASE_DB_HOST: ${SUPABASE_DB_HOST:-}
+      SUPABASE_DB_PORT: ${SUPABASE_DB_PORT:-6543}
+      SUPABASE_DB_USER: ${SUPABASE_DB_USER:-}
+      SUPABASE_DB_PASSWORD: ${SUPABASE_DB_PASSWORD:-}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro   # datasources auto
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro   # dashboards auto
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+
 volumes:
   pgdata:                   # volume Docker qui stocke les données sur ton disque
+  grafana-data:             # volume Docker qui persiste la config Grafana

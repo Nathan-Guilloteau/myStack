@@ -1,0 +1,38 @@
+# ============================================================
+# grafana/provisioning/datasources/datasources.yml — Sources de données (MYS-16)
+#
+# Provisioning Grafana : au démarrage, Grafana crée ces datasources
+# automatiquement (pas de config manuelle dans l'UI).
+#
+# Les ${VAR} sont remplacées par les variables d'environnement du
+# conteneur Grafana (voir docker-compose.yml / déploiement Railway).
+# ============================================================
+
+apiVersion: 1
+
+datasources:
+  # --- 1. Métriques techniques (API Express via Prometheus) ---
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: ${PROMETHEUS_URL:-http://prometheus:9090}
+    isDefault: true
+    editable: true
+
+  # --- 2. Métriques fonctionnelles (BDD PostgreSQL Supabase, lecture seule) ---
+  # ⚠️ Crée d'abord un utilisateur READ-ONLY sur Supabase (voir grafana/README.md)
+  #    et NE mets jamais la clé postgres complète ici.
+  - name: Supabase PostgreSQL
+    type: postgres
+    access: proxy
+    editable: true
+    jsonData:
+      database: postgres
+      host: ${SUPABASE_DB_HOST:-db.xxx.supabase.co}
+      port: ${SUPABASE_DB_PORT:-6543}
+      sslmode: require
+      postgresVersion: 1600
+      timescaledb: false
+    user: ${SUPABASE_DB_USER:-postgres.xxx}
+    secureJsonData:
+      password: ${SUPABASE_DB_PASSWORD:-changeme}
