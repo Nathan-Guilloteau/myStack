@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/p/v",
+      "destination": "https://mystack-production-1fb2f452.up.railway.app/p/v"
+    }
+  ]
+}
