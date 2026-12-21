@@ -92,6 +92,20 @@ jobs:
           echo "✅ Frontend Vercel OK"
 
       # --------------------------------------------------------
+      # 5. Spec OpenAPI servie par l'API prod (MYS-15)
+      # --------------------------------------------------------
+      - name: 5. API prod sert /openapi.json (MYS-15)
+        run: |
+          response=$(curl -s -w "\n%{http_code}" "$API_URL/openapi.json")
+          http_code=$(echo "$response" | tail -1)
+          body=$(echo "$response" | head -n -1)
+          echo "HTTP $http_code"
+          [ "$http_code" = "200" ] || { echo "❌ /openapi.json down (HTTP $http_code)"; exit 1; }
+          echo "$body" | grep -q '"openapi"' || { echo "❌ spec OpenAPI invalide"; exit 1; }
+          echo "$body" | grep -q '"/items"' || { echo "❌ path /items absent de la spec"; exit 1; }
+          echo "✅ OpenAPI OK"
+
+      # --------------------------------------------------------
       # Résumé
       # --------------------------------------------------------
       - name: ✅ Résumé
