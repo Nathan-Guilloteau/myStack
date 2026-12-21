@@ -53,12 +53,12 @@ export function AppBar({ search, onSearchChange, searchDisabled, onAdd, addDisab
           </div>
           <span className="text-lg font-semibold tracking-tight text-on-surface">myStack</span>
 
-          {/* MYS-14 : icône discrète vers la doc auto-générée (docs/ sur GitHub) */}
+          {/* MYS-14 : icône discrète vers le guide visiteur (doc utilisateur) */}
           <a
-            href="https://github.com/Nathan-Guilloteau/myStack/tree/main/docs"
+            href="https://github.com/Nathan-Guilloteau/myStack/blob/main/docs/USER-GUIDE.md"
             target="_blank"
             rel="noopener noreferrer"
-            title="Documentation (auto-générée)"
+            title="Guide utilisateur"
             aria-label="Documentation"
             className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded text-on-surface-variant/60 transition-colors hover:bg-surface-container hover:text-on-surface"
           >
