@@ -28,6 +28,11 @@ export default defineConfig({
         target: "http://localhost:3000",
         changeOrigin: true,
       },
+      // Beacon de visite (MYS-16) : même origine en prod via rewrite Vercel
+      "/p/v": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
     },
   },
 });

@@ -27,8 +27,10 @@ function apiUrl(path: string): string {
 // ne bloque pas la navigation, fonctionne même si l'onglet se ferme.
 // ============================================================
 export function trackPageView(): void {
-  // Chemin neutre (/p/v) : uBlock & co bloquent les URLs contenant "analytics"
-  navigator.sendBeacon(apiUrl("/p/v"));
+  // Beacon en SAME-ORIGIN (chemin relatif) : un rewrite Vercel (vercel.json)
+  // forward /p/v vers l'API Railway en prod, et le proxy Vite en dev.
+  // → jamais bloqué par les bloqueurs (pas de requête cross-origin, pas "analytics").
+  navigator.sendBeacon("/p/v");
 }
 
 // GET /items — récupère la liste complète des items
