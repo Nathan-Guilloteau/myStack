@@ -21,6 +21,21 @@ import * as itemService from "../services/itemService";
 const router = Router();
 
 // GET /items — Liste tous les items
+/**
+ * @openapi
+ * /items:
+ *   get:
+ *     tags: [Items]
+ *     summary: Liste tous les items
+ *     responses:
+ *       200:
+ *         description: Tableau de tous les items
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items: { $ref: '#/components/schemas/Item' }
+ */
 router.get("/", async (_req: Request, res: Response) => {
   const items = await itemService.listItems();
   res.json(items); // 200 OK + tableau JSON
@@ -28,6 +43,29 @@ router.get("/", async (_req: Request, res: Response) => {
 
 // GET /items/:id — Détail d'un item
 // ":id" est un paramètre d'URL, lu via req.params.id
+/**
+ * @openapi
+ * /items/{id}:
+ *   get:
+ *     tags: [Items]
+ *     summary: Détail d'un item
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *     responses:
+ *       200:
+ *         description: L'item demandé
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Item' }
+ *       404:
+ *         description: Item introuvable
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ */
 router.get("/:id", async (req: Request, res: Response) => {
   const id = Number(req.params.id); // conversion string → number
   const item = await itemService.getItem(id);
@@ -40,6 +78,29 @@ router.get("/:id", async (req: Request, res: Response) => {
 
 // POST /items — Création d'un item
 // Le corps de la requête (JSON) est dans req.body grâce au middleware express.json()
+/**
+ * @openapi
+ * /items:
+ *   post:
+ *     tags: [Items]
+ *     summary: Crée un item
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/ItemInput' }
+ *     responses:
+ *       201:
+ *         description: Item créé
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Item' }
+ *       400:
+ *         description: Champ 'name' obligatoire manquant
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ */
 router.post("/", async (req: Request, res: Response) => {
   const { name, description } = req.body;
   // Validation minimale : le nom est obligatoire
@@ -52,6 +113,34 @@ router.post("/", async (req: Request, res: Response) => {
 });
 
 // PUT /items/:id — Modification complète d'un item
+/**
+ * @openapi
+ * /items/{id}:
+ *   put:
+ *     tags: [Items]
+ *     summary: Modifie un item (remplacement complet)
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/ItemInput' }
+ *     responses:
+ *       200:
+ *         description: Item modifié
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Item' }
+ *       404:
+ *         description: Item introuvable
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ */
 router.put("/:id", async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   const { name, description } = req.body;
@@ -64,6 +153,25 @@ router.put("/:id", async (req: Request, res: Response) => {
 });
 
 // DELETE /items/:id — Suppression d'un item
+/**
+ * @openapi
+ * /items/{id}:
+ *   delete:
+ *     tags: [Items]
+ *     summary: Supprime un item
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *     responses:
+ *       204: { description: Supprimé (pas de contenu) }
+ *       404:
+ *         description: Item introuvable
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Error' }
+ */
 router.delete("/:id", async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   const deleted = await itemService.deleteItem(id);
