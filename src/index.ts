@@ -59,8 +59,10 @@ app.get("/health", async (_req, res) => {
 });
 
 // MYS-16 : analytics minimal — le front envoie un beacon à chaque visite.
+// Chemin volontairement neutre (/p/v) : les bloqueurs (uBlock...) filtrent
+// les URLs contenant "analytics" et bloqueraient le beacon.
 // 204 = succès sans contenu (le front n'attend pas de réponse).
-app.post("/analytics/pageview", (_req, res) => {
+app.post("/p/v", (_req, res) => {
   frontPageViewsTotal.inc();
   res.status(204).end();
 });

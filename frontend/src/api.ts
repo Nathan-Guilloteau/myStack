@@ -27,7 +27,8 @@ function apiUrl(path: string): string {
 // ne bloque pas la navigation, fonctionne même si l'onglet se ferme.
 // ============================================================
 export function trackPageView(): void {
-  navigator.sendBeacon(apiUrl("/analytics/pageview"));
+  // Chemin neutre (/p/v) : uBlock & co bloquent les URLs contenant "analytics"
+  navigator.sendBeacon(apiUrl("/p/v"));
 }
 
 // GET /items — récupère la liste complète des items
