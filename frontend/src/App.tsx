@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { Item } from "./types";
 import { categoryOf, type Category } from "./categories";
-import { createItem, deleteItem, fetchItems, updateItem } from "./api";
+import { createItem, deleteItem, fetchItems, trackPageView, updateItem } from "./api";
 
 import { AppBar } from "@/components/AppBar";
 import { SearchBar } from "@/components/SearchBar";
@@ -64,6 +64,7 @@ export default function App() {
   // Chargement initial au montage du composant
   useEffect(() => {
     load();
+    trackPageView(); // MYS-16 : compte la visite (beacon vers l'API)
   }, [load]);
 
   // --- Recherche : filtre local par nom OU catégorie ---

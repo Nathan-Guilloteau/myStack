@@ -90,14 +90,14 @@
       "id": 7,
       "type": "row",
       "title": "Fonctionnel — BDD Supabase (PostgreSQL)",
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 }
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 13 }
     },
     {
       "id": 8,
       "type": "stat",
       "title": "Nombre total d'items",
       "datasource": { "type": "postgres", "uid": "Supabase PostgreSQL" },
-      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 10 },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 14 },
       "targets": [{ "refId": "A", "format": "table", "rawSql": "SELECT count(*) AS total FROM \"Item\"" }]
     },
     {
@@ -105,7 +105,7 @@
       "type": "timeseries",
       "title": "Items créés par jour",
       "datasource": { "type": "postgres", "uid": "Supabase PostgreSQL" },
-      "gridPos": { "h": 4, "w": 9, "x": 6, "y": 10 },
+      "gridPos": { "h": 4, "w": 9, "x": 6, "y": 14 },
       "timeFrom": "now-30d",
       "fieldConfig": { "defaults": { "unit": "short", "custom": { "fillOpacity": 20, "lineWidth": 2 } } },
       "targets": [{
@@ -119,7 +119,7 @@
       "type": "timeseries",
       "title": "Taille de la table Item (Mo)",
       "datasource": { "type": "postgres", "uid": "Supabase PostgreSQL" },
-      "gridPos": { "h": 4, "w": 9, "x": 15, "y": 10 },
+      "gridPos": { "h": 4, "w": 9, "x": 15, "y": 14 },
       "timeFrom": "now-90d",
       "fieldConfig": { "defaults": { "unit": "decbytes", "custom": { "fillOpacity": 10, "lineWidth": 2 } } },
       "targets": [{
@@ -127,6 +127,16 @@
         "format": "time_series",
         "rawSql": "SELECT now() AS time, pg_total_relation_size('\"Item\"') AS value"
       }]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Visites du front par jour",
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 9 },
+      "timeFrom": "now-30d",
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "fillOpacity": 15, "lineWidth": 2 } } },
+      "targets": [{ "expr": "sum(increase(mystack_front_page_views_total[1d]))", "legendFormat": "visites/jour", "refId": "A" }]
     }
   ]
 }
