@@ -20,7 +20,7 @@
       "type": "stat",
       "title": "BDD up (mystack_db_up)",
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
-      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 1 },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
       "fieldConfig": {
         "defaults": {
           "mappings": [
@@ -32,11 +32,27 @@
       "targets": [{ "expr": "mystack_db_up", "refId": "A" }]
     },
     {
+      "id": 11,
+      "type": "stat",
+      "title": "API up (scrape /metrics)",
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } }, "type": "value" }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        }
+      },
+      "targets": [{ "expr": "max(up)", "refId": "A" }]
+    },
+    {
       "id": 3,
       "type": "timeseries",
       "title": "Requêtes / 5 min (rate)",
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
-      "gridPos": { "h": 4, "w": 9, "x": 6, "y": 1 },
+      "gridPos": { "h": 4, "w": 8, "x": 8, "y": 1 },
       "fieldConfig": { "defaults": { "unit": "reqps", "custom": { "fillOpacity": 10, "lineWidth": 2 } } },
       "targets": [{ "expr": "sum by (route, method) (rate(mystack_http_requests_total[5m]))", "legendFormat": "{{method}} {{route}}", "refId": "A" }]
     },
@@ -45,7 +61,7 @@
       "type": "timeseries",
       "title": "Latence p95 (secondes)",
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
-      "gridPos": { "h": 4, "w": 9, "x": 15, "y": 1 },
+      "gridPos": { "h": 4, "w": 8, "x": 16, "y": 1 },
       "fieldConfig": { "defaults": { "unit": "s", "custom": { "fillOpacity": 10, "lineWidth": 2 } } },
       "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, route) (rate(mystack_http_request_duration_seconds_bucket[5m])))", "legendFormat": "p95 {{route}}", "refId": "A" }]
     },
@@ -56,7 +72,7 @@
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
       "gridPos": { "h": 4, "w": 12, "x": 0, "y": 5 },
       "fieldConfig": { "defaults": { "unit": "percentunit", "custom": { "fillOpacity": 15, "lineWidth": 2 }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 0.05 }] } } },
-      "targets": [{ "expr": "sum(rate(mystack_http_errors_total[5m])) / clamp_min(sum(rate(mystack_http_requests_total[5m])), 1e-9)", "legendFormat": "erreurs", "refId": "A" }]
+      "targets": [{ "expr": "sum(rate(mystack_http_errors_total[5m])) / sum(rate(mystack_http_requests_total[5m]))", "legendFormat": "erreurs", "refId": "A" }]
     },
     {
       "id": 6,
@@ -87,14 +103,15 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Items créés par heure",
+      "title": "Items créés par jour",
       "datasource": { "type": "postgres", "uid": "Supabase PostgreSQL" },
       "gridPos": { "h": 4, "w": 9, "x": 6, "y": 10 },
+      "timeFrom": "now-30d",
       "fieldConfig": { "defaults": { "unit": "short", "custom": { "fillOpacity": 20, "lineWidth": 2 } } },
       "targets": [{
         "refId": "A",
         "format": "time_series",
-        "rawSql": "SELECT $__timeGroup(\"createdAt\", '1h') AS time, count(*) AS value FROM \"Item\" WHERE \"createdAt\" >= now() - interval '30 days' GROUP BY 1 ORDER BY 1"
+        "rawSql": "SELECT $__timeGroup(\"createdAt\", '1d') AS time, count(*) AS value FROM \"Item\" WHERE \"createdAt\" >= now() - interval '30 days' GROUP BY 1 ORDER BY 1"
       }]
     },
     {
@@ -103,6 +120,7 @@
       "title": "Taille de la table Item (Mo)",
       "datasource": { "type": "postgres", "uid": "Supabase PostgreSQL" },
       "gridPos": { "h": 4, "w": 9, "x": 15, "y": 10 },
+      "timeFrom": "now-90d",
       "fieldConfig": { "defaults": { "unit": "decbytes", "custom": { "fillOpacity": 10, "lineWidth": 2 } } },
       "targets": [{
         "refId": "A",
