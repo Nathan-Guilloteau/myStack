@@ -15,6 +15,10 @@ import itemsRouter from "./routes/items";
 
 import { metricsMiddleware, renderMetrics, dbUp, frontPageViewsTotal } from "./metrics";
 
+import swaggerUi from "swagger-ui-express";
+
+import { openApiSpec } from "./swagger";
+
 const prisma = new PrismaClient();
 
 // Création de l'application Express
@@ -44,9 +48,42 @@ app.get("/", (_req, res) => {
   res.json({ message: "myStack API — MYS-10 CRUD + PostgreSQL", status: "ok" });
 });
 
+// MYS-15 : spec OpenAPI auto-générée (swagger-jsdoc scanne les @openapi du code)
+//   GET /openapi.json → JSON brut   |   GET /api-docs → Swagger UI
+app.get("/openapi.json", (_req, res) => {
+  res.json(openApiSpec);
+});
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
+
 // Healthcheck utilisé par Railway (healthcheckPath) : teste VRAIMENT la BDD.
 // GET / seul ne suffit pas (il répond même quand la BDD est down → faux positif).
 // Si la BDD est injoignable, on renvoie 503 → Railway restart le service (ON_FAILURE).
+/**
+ * @openapi
+ * /health:
+ *   get:
+ *     tags: [Ops]
+ *     summary: Healthcheck (teste la connexion à la BDD)
+ *     responses:
+ *       200:
+ *         description: API + BDD OK
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status: { type: string, example: "ok" }
+ *                 db: { type: string, example: "ok" }
+ *       503:
+ *         description: BDD injoignable
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status: { type: string, example: "error" }
+ *                 db: { type: string, example: "down" }
+ */
 app.get("/health", async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -62,6 +99,15 @@ app.get("/health", async (_req, res) => {
 // Chemin volontairement neutre (/p/v) : les bloqueurs (uBlock...) filtrent
 // les URLs contenant "analytics" et bloqueraient le beacon.
 // 204 = succès sans contenu (le front n'attend pas de réponse).
+/**
+ * @openapi
+ * /p/v:
+ *   post:
+ *     tags: [Ops]
+ *     summary: Compte une visite du front (beacon, MYS-16)
+ *     responses:
+ *       204: { description: Visite comptabilisée }
+ */
 app.post("/p/v", (_req, res) => {
   frontPageViewsTotal.inc();
   res.status(204).end();
