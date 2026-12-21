@@ -20,6 +20,16 @@ function apiUrl(path: string): string {
   return `${API_URL}${path}`;
 }
 
+// ============================================================
+// Analytics minimal (MYS-16) : compte les visites du site.
+// Appelé une fois au chargement de l'app (voir App.tsx).
+// sendBeacon = POST "fire and forget" : n'attend pas la réponse,
+// ne bloque pas la navigation, fonctionne même si l'onglet se ferme.
+// ============================================================
+export function trackPageView(): void {
+  navigator.sendBeacon(apiUrl("/analytics/pageview"));
+}
+
 // GET /items — récupère la liste complète des items
 export async function fetchItems(): Promise<Item[]> {
   const res = await fetch(apiUrl("/items"));

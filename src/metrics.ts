@@ -50,6 +50,14 @@ export const httpErrorsTotal = new client.Counter({
   registers: [register],
 });
 
+// --- Compteur de visites du front (analytics minimal, MYS-16) ---------------
+// Le frontend envoie un beacon POST /analytics/pageview à chaque chargement.
+export const frontPageViewsTotal = new client.Counter({
+  name: "mystack_front_page_views_total",
+  help: "Nombre de chargements de la page front (visites du site)",
+  registers: [register],
+});
+
 // --- Jauge : connexions Prisma à la BDD --------------------------------------
 // Proxy simple : on mesure la latence du dernier healthcheck BDD.
 export const dbUp = new client.Gauge({

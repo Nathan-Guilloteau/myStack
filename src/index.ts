@@ -13,7 +13,7 @@ import cors from "cors";
 import { PrismaClient } from "@prisma/client";
 import itemsRouter from "./routes/items";
 
-import { metricsMiddleware, renderMetrics, dbUp } from "./metrics";
+import { metricsMiddleware, renderMetrics, dbUp, frontPageViewsTotal } from "./metrics";
 
 const prisma = new PrismaClient();
 
@@ -56,6 +56,13 @@ app.get("/health", async (_req, res) => {
     dbUp.set(0); // MYS-16 : alerte visuelle "mystack_db_up = 0" dans Grafana
     res.status(503).json({ status: "error", db: "down" });
   }
+});
+
+// MYS-16 : analytics minimal — le front envoie un beacon à chaque visite.
+// 204 = succès sans contenu (le front n'attend pas de réponse).
+app.post("/analytics/pageview", (_req, res) => {
+  frontPageViewsTotal.inc();
+  res.status(204).end();
 });
 
 // MYS-16 : endpoint scrapé par Prometheus/Grafana (format texte Prometheus).
