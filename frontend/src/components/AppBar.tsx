@@ -12,7 +12,7 @@
 // Capacitor sans fenêtre redimensionnable.
 // ============================================================
 
-import { Layers, Loader2, Moon, Plus, Search, Sun } from "lucide-react";
+import { BookOpen, Layers, Loader2, Moon, Plus, Search, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,6 +52,18 @@ export function AppBar({ search, onSearchChange, searchDisabled, onAdd, addDisab
             <Layers className="h-5 w-5" strokeWidth={2} />
           </div>
           <span className="text-lg font-semibold tracking-tight text-on-surface">myStack</span>
+
+          {/* MYS-14 : icône discrète vers la doc auto-générée (docs/ sur GitHub) */}
+          <a
+            href="https://github.com/Nathan-Guilloteau/myStack/tree/main/docs"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Documentation (auto-générée)"
+            aria-label="Documentation"
+            className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded text-on-surface-variant/60 transition-colors hover:bg-surface-container hover:text-on-surface"
+          >
+            <BookOpen className="h-4 w-4" strokeWidth={1.75} />
+          </a>
         </div>
 
         {/* --- Recherche centrée (desktop uniquement ; en mobile elle
