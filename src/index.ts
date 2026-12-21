@@ -77,6 +77,14 @@ app.get("/metrics", async (req, res) => {
       return;
     }
   }
+  // MYS-16 : la jauge db_up est re-vérifiée À CHAQUE scrape (sinon elle reste
+  // à 0 après un redémarrage tant que personne n'appelle /health → faux positif).
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    dbUp.set(1);
+  } catch {
+    dbUp.set(0);
+  }
   res.set("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
   res.send(await renderMetrics());
 });
