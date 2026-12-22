@@ -106,6 +106,27 @@ jobs:
           echo "✅ OpenAPI OK"
 
       # --------------------------------------------------------
+      # 6. Pousse le résultat vers l'API (MYS-16) → métriques Grafana
+      #    (if: always() → exécuté même si un test échoue)
+      # --------------------------------------------------------
+      - name: 6. Publie le résultat des smoke tests (Grafana)
+        if: always()
+        env:
+          CI_TOKEN: ${{ secrets.MYSTACK_CI_TOKEN }}
+        run: |
+          if [ -n "$CI_TOKEN" ]; then
+            success=false
+            if [ "${{ job.status }}" = "success" ]; then success=true; fi
+            curl -s -o /dev/null -w "POST /ops/ci-result: HTTP %{http_code}\n" \
+              -X POST "$API_URL/ops/ci-result" \
+              -H "Content-Type: application/json" \
+              -H "X-CI-Token: $CI_TOKEN" \
+              -d "{\"success\": $success}"
+          else
+            echo "⚠️ Secret MYSTACK_CI_TOKEN absent — résultat non publié (métrique CI à 0 côté Grafana)"
+          fi
+
+      # --------------------------------------------------------
       # Résumé
       # --------------------------------------------------------
       - name: ✅ Résumé

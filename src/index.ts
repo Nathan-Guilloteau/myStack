@@ -13,7 +13,7 @@ import cors from "cors";
 import { PrismaClient } from "@prisma/client";
 import itemsRouter from "./routes/items";
 
-import { metricsMiddleware, renderMetrics, dbUp, frontPageViewsTotal } from "./metrics";
+import { metricsMiddleware, renderMetrics, dbUp, frontPageViewsTotal, ciSmokeSuccess, ciLastRunTimestamp, ciRunsTotal } from "./metrics";
 
 import swaggerUi from "swagger-ui-express";
 
@@ -110,6 +110,30 @@ app.get("/health", async (_req, res) => {
  */
 app.post("/p/v", (_req, res) => {
   frontPageViewsTotal.inc();
+  res.status(204).end();
+});
+
+// MYS-16 : endpoint interne pour la CI — le workflow smoke-test.yml y POSTe
+// le résultat des tests de confiance. Protégé par X-CI-Token (secret CI_TOKEN).
+/**
+ * @openapi
+ * /ops/ci-result:
+ *   post:
+ *     tags: [Ops]
+ *     summary: Reçoit le résultat des smoke tests CI (protégé par X-CI-Token)
+ *     responses:
+ *       204: { description: Résultat enregistré }
+ *       401: { description: Token CI invalide }
+ */
+app.post("/ops/ci-result", (req, res) => {
+  if (process.env.CI_TOKEN && req.headers["x-ci-token"] !== process.env.CI_TOKEN) {
+    res.status(401).json({ error: "Token CI invalide" });
+    return;
+  }
+  const success = req.body?.success === true;
+  ciSmokeSuccess.set(success ? 1 : 0);
+  ciLastRunTimestamp.set(Math.floor(Date.now() / 1000));
+  ciRunsTotal.inc({ result: success ? "success" : "failure" });
   res.status(204).end();
 });
 
