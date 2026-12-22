@@ -109,21 +109,34 @@ jobs:
       # 6. Pousse le résultat vers l'API (MYS-16) → métriques Grafana
       #    (if: always() → exécuté même si un test échoue)
       # --------------------------------------------------------
-      - name: 6. Publie le résultat des smoke tests (Grafana)
-        if: always()
+      - name: 6a. Publie SUCCÈS des smoke tests (Grafana)
+        if: success()
         env:
           CI_TOKEN: ${{ secrets.MYSTACK_CI_TOKEN }}
         run: |
           if [ -n "$CI_TOKEN" ]; then
-            success=false
-            if [ "${{ job.status }}" = "success" ]; then success=true; fi
-            curl -s -o /dev/null -w "POST /ops/ci-result: HTTP %{http_code}\n" \
+            curl -s -o /dev/null -w "POST /ops/ci-result (success): HTTP %{http_code}\n" \
               -X POST "$API_URL/ops/ci-result" \
               -H "Content-Type: application/json" \
               -H "X-CI-Token: $CI_TOKEN" \
-              -d "{\"success\": $success}"
+              -d '{"success": true}'
           else
-            echo "⚠️ Secret MYSTACK_CI_TOKEN absent — résultat non publié (métrique CI à 0 côté Grafana)"
+            echo "⚠️ Secret MYSTACK_CI_TOKEN absent — résultat non publié"
+          fi
+
+      - name: 6b. Publie ÉCHEC des smoke tests (Grafana)
+        if: failure()
+        env:
+          CI_TOKEN: ${{ secrets.MYSTACK_CI_TOKEN }}
+        run: |
+          if [ -n "$CI_TOKEN" ]; then
+            curl -s -o /dev/null -w "POST /ops/ci-result (failure): HTTP %{http_code}\n" \
+              -X POST "$API_URL/ops/ci-result" \
+              -H "Content-Type: application/json" \
+              -H "X-CI-Token: $CI_TOKEN" \
+              -d '{"success": false}'
+          else
+            echo "⚠️ Secret MYSTACK_CI_TOKEN absent — résultat non publié"
           fi
 
       # --------------------------------------------------------
