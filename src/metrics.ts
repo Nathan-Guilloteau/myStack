@@ -58,6 +58,25 @@ export const frontPageViewsTotal = new client.Counter({
   registers: [register],
 });
 
+// --- Métriques CI (tests de confiance, MYS-16) -------------------------------
+// Le workflow GitHub Actions (smoke-test.yml) POSTe le résultat ici.
+export const ciSmokeSuccess = new client.Gauge({
+  name: "mystack_ci_smoke_success",
+  help: "1 si le dernier run des smoke tests CI (toutes briques prod) a réussi, 0 sinon",
+  registers: [register],
+});
+export const ciLastRunTimestamp = new client.Gauge({
+  name: "mystack_ci_last_run_timestamp_seconds",
+  help: "Timestamp Unix du dernier run CI de confiance",
+  registers: [register],
+});
+export const ciRunsTotal = new client.Counter({
+  name: "mystack_ci_runs_total",
+  help: "Nombre de runs CI de confiance, par résultat",
+  labelNames: ["result"],
+  registers: [register],
+});
+
 // --- Jauge : connexions Prisma à la BDD --------------------------------------
 // Proxy simple : on mesure la latence du dernier healthcheck BDD.
 export const dbUp = new client.Gauge({
