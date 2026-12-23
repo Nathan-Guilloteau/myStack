@@ -3,41 +3,61 @@
 @tailwind utilities;
 
 /* ============================================================ */
-/* frontend/src/index.css — Design tokens myStack (issus des */
-/* maquettes Stitch, voir DESIGN.md du projet Stitch) + base. */
-/*  */
-/* Toute la palette est exprimée en variables CSS au format */
-/* "R G B" (ex: 37 99 235) pour que Tailwind puisse y appliquer */
-/* des transparencia (ex: bg-primary/90) via <alpha-value>. */
-/* Le thème sombre est activé par la classe .dark sur <html> */
-/* (voir tailwind.config.js : darkMode: "class"). */
+/* frontend/src/index.css — Design tokens myStack.              */
+/*                                                               */
+/* Palettes issues des maquettes Stitch (projet myStack,         */
+/*canvas du 23/12/2026) :                                        */
+/*  - CLAIR  = « Corail & Azur »   (canvas #FFF9F7, coral #E11D48,*/
+/*    azure #0284C7)                                             */
+/*  - SOMBRE = « Charbon & Néon »  (canvas #111318, cyan #22D3EE,*/
+/*    pink #F472B6)                                              */
+/*                                                               */
+/* Chaque profil a SA couleur d'accent :                         */
+/*  - Nathan  → azure (clair) / cyan (sombre)                    */
+/*  - Mélanie → coral (clair) / pink (sombre)                    */
+/*                                                               */
+/* Variables au format "R G B" pour les transparences Tailwind   */
+/* (<alpha-value>). Thème sombre = classe .dark sur <html>.      */
 /* ============================================================ */
 
 @layer base {
   :root {
-    /* --- Thème clair (valeurs exactes de la maquette Stitch) --- */
-    --primary: 37 99 235; /* #2563EB cobalt */
-    --on-primary: 255 255 255; /* #FFFFFF */
-    --primary-container: 219 234 254; /* #DBEAFE */
-    --on-primary-container: 30 58 138; /* #1E3A8A */
-    --secondary: 71 85 105; /* #475569 */
+    /* --- CLAIR : « Corail & Azur » (maquettes du 23/12, v2) --- */
+    --primary: 217 78 103; /* #D94E67 coral fort (logo, hovers, focus) */
+    --on-primary: 255 255 255;
+    --primary-container: 255 228 230; /* #FFE4E6 coral-soft */
+    --on-primary-container: 217 78 103;
+    /* Bouton d'action principal « Add » (maquettes items v2) */
+    --action: 251 113 133; /* #FB7185 rose clair */
+    --on-action: 31 41 55; /* #1F2937 texte foncé sur le rose */
+    --action-hover: 253 164 175; /* #FDA4AF */
+    --secondary: 2 132 199; /* #0284C7 azure */
     --on-secondary: 255 255 255;
-    --secondary-container: 241 245 249; /* #F1F5F9 */
-    --on-secondary-container: 30 41 59; /* #1E293B */
+    --secondary-container: 224 242 254; /* #E0F2FE azure-soft */
+    --on-secondary-container: 2 132 199;
     --error: 220 38 38; /* #DC2626 */
     --on-error: 255 255 255;
     --error-container: 254 226 226; /* #FEE2E2 */
     --on-error-container: 153 27 27; /* #991B1B */
-    --surface: 248 250 252; /* #F8FAFC canvas de la page */
-    --on-surface: 15 23 42; /* #0F172A texte principal */
+    --success: 22 163 74; /* #16A34A */
+    --on-success: 255 255 255;
+    --success-container: 220 252 231; /* #DCFCE7 */
+    --on-success-container: 21 128 61; /* #15803D */
+    --surface: 255 249 247; /* #FFF9F7 canvas de la page */
+    --on-surface: 31 41 55; /* #1F2937 ink texte principal */
     --surface-lowest: 255 255 255; /* #FFFFFF cartes / modales */
-    --surface-low: 248 250 252; /* #F8FAFC */
-    --surface-container: 241 245 249; /* #F1F5F9 */
-    --surface-high: 226 232 240; /* #E2E8F0 séparateurs */
-    --on-surface-variant: 71 85 105; /* #475569 texte secondaire */
-    --outline: 100 116 139; /* #64748B */
-    --outline-variant: 203 213 225; /* #CBD5E1 bordures */
-    --scrim: 15 23 42; /* #0F172A voile des modales */
+    --surface-low: 255 255 255; /* #FFFFFF */
+    --surface-container: 255 255 255; /* #FFFFFF touches / surfaces élevées */
+    --surface-high: 243 232 229; /* #F3E8E5 soft-border séparateurs */
+    --on-surface-variant: 107 114 128; /* #6B7280 ink-muted texte secondaire */
+    --outline: 107 114 128; /* #6B7280 */
+    --outline-variant: 243 232 229; /* #F3E8E5 soft-border bordures */
+    --scrim: 31 41 55; /* #1F2937 voile des modales */
+    /* Accents par profil (maquettes login) */
+    --accent-nathan: 2 132 199; /* #0284C7 azure */
+    --accent-nathan-soft: 224 242 254; /* #E0F2FE azure-soft */
+    --accent-melanie: 225 29 72; /* #E11D48 coral */
+    --accent-melanie-soft: 255 228 230; /* #FFE4E6 coral-soft */
     /* Pilules de catégorie (fond + texte, contrastes WCAG AA) */
     --badge-teal: 204 251 241;    --on-badge-teal: 17 94 89;
     --badge-amber: 254 243 199;   --on-badge-amber: 146 64 14;
@@ -45,34 +65,48 @@
     --badge-emerald: 209 250 229; --on-badge-emerald: 6 95 70;
     --badge-rose: 255 228 230;    --on-badge-rose: 159 18 57;
 
-    --radius: 0.75rem; /* 12px : coins des cartes et modales (maquette) */
+    --radius: 0.75rem; /* 12px : coins des cartes et modales */
     color-scheme: light;
   }
 
   .dark {
-    /* --- Thème sombre (valeurs exactes de la maquette Stitch) --- */
-    --primary: 129 140 248; /* #818CF8 indigo clair */
-    --on-primary: 15 20 32; /* #0F1420 */
-    --primary-container: 49 46 129; /* #312E81 */
-    --on-primary-container: 224 231 255; /* #E0E7FF */
-    --secondary: 148 163 184; /* #94A3B8 */
-    --on-secondary: 15 20 32;
-    --secondary-container: 30 41 59; /* #1E293B */
-    --on-secondary-container: 226 232 240; /* #E2E8F0 */
+    /* --- SOMBRE : « Charbon & Néon » --- */
+    --primary: 34 211 238; /* #22D3EE neon-cyan (bouton Add, actions) */
+    --on-primary: 8 18 23; /* #081217 */
+    --primary-container: 14 47 54; /* #0E2F36 neon-cyan-soft */
+    --on-primary-container: 34 211 238;
+    /* Bouton d'action principal « Add » en SOMBRE : vert sauge de la
+       maquette « Connexion Web (Sombre) » (choix Nathan) */
+    --action: 111 163 150; /* #6FA396 vert sauge */
+    --on-action: 15 20 19; /* #0F1413 */
+    --action-hover: 131 181 169; /* #83B5A9 */
+    --secondary: 244 114 182; /* #F472B6 neon-pink */
+    --on-secondary: 8 18 23;
+    --secondary-container: 54 23 41; /* #361729 neon-pink-soft */
+    --on-secondary-container: 244 114 182;
     --error: 248 113 113; /* #F87171 */
-    --on-error: 15 20 32;
+    --on-error: 8 18 23;
     --error-container: 69 10 10; /* #450A0A */
     --on-error-container: 254 202 202; /* #FECACA */
-    --surface: 15 20 32; /* #0F1420 fond de la page */
-    --on-surface: 230 233 242; /* #E6E9F2 texte principal */
-    --surface-lowest: 26 32 48; /* #1A2030 cartes / modales */
-    --surface-low: 21 27 41; /* #151B29 */
-    --surface-container: 35 43 62; /* #232B3E */
-    --surface-high: 38 48 68; /* #263044 séparateurs */
-    --on-surface-variant: 148 163 184; /* #94A3B8 texte secondaire */
-    --outline: 100 116 139; /* #64748B */
-    --outline-variant: 45 55 78; /* #2D374E bordures */
-    --scrim: 5 8 15; /* #05080F voile des modales */
+    --success: 74 222 128; /* #4ADE80 */
+    --on-success: 8 18 23;
+    --success-container: 20 83 45; /* #14532D */
+    --on-success-container: 187 247 208; /* #BBF7D0 */
+    --surface: 17 19 24; /* #111318 canvas (fond page) */
+    --on-surface: 243 244 246; /* #F3F4F6 ink texte principal */
+    --surface-lowest: 27 31 39; /* #1B1F27 surface (cartes, app bar) */
+    --surface-low: 27 31 39; /* #1B1F27 */
+    --surface-container: 20 23 29; /* #14171D key-bg (touches du pavé) */
+    --surface-high: 43 48 59; /* #2B303B soft-border séparateurs */
+    --on-surface-variant: 156 163 175; /* #9CA3AF ink-muted texte secondaire */
+    --outline: 43 48 59; /* #2B303B soft-border */
+    --outline-variant: 43 48 59; /* #2B303B soft-border bordures */
+    --scrim: 0 0 0; /* #000000 voile des modales */
+    /* Accents par profil (maquettes login) */
+    --accent-nathan: 34 211 238; /* #22D3EE neon-cyan */
+    --accent-nathan-soft: 14 47 54; /* #0E2F36 neon-cyan-soft */
+    --accent-melanie: 244 114 182; /* #F472B6 neon-pink */
+    --accent-melanie-soft: 54 23 41; /* #361729 neon-pink-soft */
     --badge-teal: 19 78 74;       --on-badge-teal: 153 246 228;
     --badge-amber: 69 26 3;       --on-badge-amber: 253 230 138;
     --badge-purple: 46 16 101;    --on-badge-purple: 221 214 254;
@@ -89,17 +123,27 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* Police Inter (maquette) avec repli sur les polices système : */
-    /* fonctionne hors-ligne aussi (PWA / Android via Capacitor). */
+    /* Inter = police des écrans « items » des maquettes.
+       Dégradation gracieuse hors-ligne (PWA / Capacitor). */
     font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 }
 
 /* ============================================================ */
-/* Skeleton "shimmer" (état de chargement, maquette Stitch) : */
-/* un dégradé qui balaie l'élément en boucle, comme sur les écrans */
-/* *-loading de Stitch. Les couleurs suivent le thème actif. */
+/* Police de l'écran de connexion (maquettes login) :            */
+/*  - clair  = Nunito            */
+/*  - sombre = Plus Jakarta Sans */
+/* ============================================================ */
+.font-login {
+  font-family: "Nunito", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+.dark .font-login {
+  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ============================================================ */
+/* Skeleton "shimmer" (état de chargement, maquette Stitch) :    */
 /* ============================================================ */
 @keyframes shimmer {
   0%   { background-position: -400px 0; }
@@ -120,19 +164,31 @@
 }
 
 /* ============================================================ */
-/* Modale : on utilise l'élément natif <dialog> (comme la maquette */
-/* Stitch), donc AUCUNE librairie externe. Le ::backdrop est le */
-/* voile sombre derrière la modale (scrim/40 dans la maquette). */
+/* Modale : élément natif <dialog> (comme la maquette Stitch).   */
 /* ============================================================ */
 dialog::backdrop {
   background: rgb(var(--scrim) / 0.4);
 }
 
-/* Petite animation d'entrée pour la modale (200ms, maquette Stitch) */
 dialog[open] {
   animation: dialog-in 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 @keyframes dialog-in {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================ */
+/* Animation "shake" pour l'état erreur du PIN.                  */
+/* ============================================================ */
+@keyframes shake {
+  10%, 90% { transform: translateX(-1px); }
+  20%, 80% { transform: translateX(2px); }
+  30%, 50%, 70% { transform: translateX(-3px); }
+  40%, 60% { transform: translateX(3px); }
+}
+@layer utilities {
+  .animate-shake {
+    animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
 }

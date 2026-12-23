@@ -136,7 +136,8 @@ export function ItemDialog({ open, editing, saving, onClose, onSubmit }: ItemDia
           <Button
             type="submit"
             disabled={saving || !name.trim()}
-            className="order-1 min-h-[44px] w-full bg-primary text-on-primary shadow-sm hover:bg-on-primary-container hover:text-on-primary-container focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98] md:order-2 md:w-auto md:min-h-0"
+            variant="action"
+            className="order-1 min-h-[44px] w-full focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98] md:order-2 md:w-auto md:min-h-0"
           >
             {saving ? "Enregistrement..." : "Enregistrer"}
           </Button>

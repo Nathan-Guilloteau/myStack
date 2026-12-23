@@ -12,7 +12,7 @@
 // Capacitor sans fenêtre redimensionnable.
 // ============================================================
 
-import { BookOpen, Layers, Loader2, Moon, Plus, Search, Sun } from "lucide-react";
+import { BookOpen, Layers, Loader2, LogOut, Moon, Plus, Search, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,10 +29,15 @@ interface AppBarProps {
   onAdd: () => void;
   addDisabled?: boolean;
   addBusy?: boolean;
+  // Bouton discret de déconnexion (retour à l'écran de connexion)
+  onLogout: () => void;
+  /** Prénom de l'utilisateur connecté (tooltip du bouton logout). */
+  userName?: string;
 }
 
-export function AppBar({ search, onSearchChange, searchDisabled, onAdd, addDisabled, addBusy }: AppBarProps) {
+export function AppBar({ search, onSearchChange, searchDisabled, onAdd, addDisabled, addBusy, onLogout, userName }: AppBarProps) {
   const [theme, toggleTheme] = useTheme();
+  const isDark = theme === "dark";
 
   return (
     <header className="sticky top-0 z-20 border-b border-outline-variant bg-surface-lowest">
@@ -45,7 +50,7 @@ export function AppBar({ search, onSearchChange, searchDisabled, onAdd, addDisab
         {/* --- Bloc marque (gauche) : logo + titre --- */}
         <div className="flex items-center gap-2 justify-self-start">
           <div
-            className="flex h-9 w-9 items-center justify-center rounded bg-primary text-on-primary shadow-sm"
+            className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-container text-primary shadow-sm ring-1 ring-primary/40"
             aria-hidden="true"
           >
             {/* Logo "stack" = 3 couches empilées (comme la maquette) */}
@@ -88,27 +93,37 @@ export function AppBar({ search, onSearchChange, searchDisabled, onAdd, addDisab
           />
         </div>
 
-        {/* --- Bloc actions (droite) : toggle thème + Ajouter --- */}
+        {/* --- Bloc actions (droite) : thème (icône) + logout discret + Ajouter --- */}
         <div className="flex items-center gap-2 justify-self-end">
-          {/* Bouton clair/sombre : aria-label explicite pour les lecteurs d'écran */}
-          <Button
+          {/* Toggle thème : petite icône ronde soleil/lune (maquettes Stitch) */}
+          <button
             type="button"
-            variant="ghost"
-            size="icon"
             onClick={toggleTheme}
-            aria-label={theme === "dark" ? "Passer en thème clair" : "Passer en thème sombre"}
-            title={theme === "dark" ? "Thème clair" : "Thème sombre"}
-            className="h-11 w-11 md:h-9 md:w-9 text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
+            aria-label={isDark ? "Passer au thème clair" : "Passer au thème sombre"}
+            title={isDark ? "Thème clair" : "Thème sombre"}
+            aria-pressed={isDark}
+            className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-full border border-outline-variant bg-surface-lowest text-on-surface-variant shadow-sm transition-colors hover:text-on-surface hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-          </Button>
+            {isDark ? <Sun className="h-[18px] w-[18px]" aria-hidden="true" /> : <Moon className="h-[18px] w-[18px]" aria-hidden="true" />}
+          </button>
+          {/* Logout discret : retour à l'écran de connexion (maquettes items) */}
+          <button
+            type="button"
+            onClick={onLogout}
+            aria-label={userName ? `Se déconnecter (${userName})` : "Se déconnecter"}
+            title={userName ? `Se déconnecter (${userName})` : "Se déconnecter"}
+            className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-full text-on-surface-variant/70 transition-colors hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <LogOut className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          </button>
           <Button
             type="button"
+            variant="action"
             onClick={onAdd}
             disabled={addDisabled}
             aria-disabled={addDisabled || undefined}
             aria-busy={addBusy || undefined}
-            className="min-h-[44px] md:min-h-0 bg-primary text-on-primary shadow-sm hover:bg-on-primary-container hover:text-on-primary-container focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98]"
+            className="min-h-[44px] md:min-h-0 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98]"
           >
             {addBusy ? (
               // État chargement : spinner à la place de l'icône + (maquette *-loading)
