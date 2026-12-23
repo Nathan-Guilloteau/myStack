@@ -43,7 +43,7 @@ npm run dev        # http://localhost:5173 (proxy /items → API :3000)
 - **Maquettes haute fidélité** : Google Stitch, projet web « myStack » →
   https://stitch.withgoogle.com/projects/8530405126153670929 (13 écrans light/dark ×
   desktop/mobile + états loading/erreur). Flux : **Miro (wireframes) → Stitch (haute fidélité) → code**
-  (ADR-001, ADR-003). Config MCP + piège V1/V2 dans [`vibe-agents/stitch-setup.md`](vibe-agents/stitch-setup.md).
+  (ADR-001, ADR-003). Config MCP + piège V1/V2 dans [`stitch-setup.md`](https://github.com/Nathan-Guilloteau/mySquad/blob/main/stitch-setup.md) (repo privé **mySquad** — la partie agents Vibe vit là-bas).
 - **IHM** : React 18 + Vite + TS + shadcn/ui, thèmes light/dark (dark par défaut via
   `prefers-color-scheme`, indigo dark `#818CF8`), desktop = table + modale `<dialog>` native,
   mobile = cartes + bottom sheet, skeletons shimmer, panneau d'erreur + « Réessayer ».
