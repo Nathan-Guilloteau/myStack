@@ -9,6 +9,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+        // Bouton d'action principal « Add » / « Enregistrer » (maquettes Stitch).
+        // Variant dédié : évite le conflit bg-primary vs bg-action dans le CSS.
+        action: "bg-action text-action-foreground shadow-sm hover:bg-action-hover",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline: "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",

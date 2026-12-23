@@ -25,3 +25,29 @@ model Item {
   createdAt   DateTime @default(now())                  // date de création, remplie auto
   updatedAt   DateTime @updatedAt                        // date de modif, mise à jour auto
 }
+
+// ============================================================
+// Auth (vraies sessions + vrais utilisateurs)
+// ============================================================
+
+// Un utilisateur = un profil sélectionnable sur l'écran de connexion.
+// Le PIN n'est JAMAIS stocké en clair : uniquement son hash scrypt
+// (format "scrypt$<salt hex>$<hash hex>", voir src/auth.ts).
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique                          // ex: "Nathan", "Mélanie"
+  pinHash   String                                     // hash scrypt du PIN
+  createdAt DateTime  @default(now())
+  sessions  Session[]
+}
+
+// Une session = un token bearer persistant en BDD.
+// Le front le stocke en localStorage et l'envoie en Authorization: Bearer.
+model Session {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique                           // 64 caractères hex (32 octets aléatoires)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime                                    // expiration (7 jours par défaut)
+}

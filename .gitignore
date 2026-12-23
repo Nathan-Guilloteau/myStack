@@ -21,3 +21,6 @@ archi/.structurizr/
 
 # Cache Vite (dev)
 .vite/
+
+# Exports HTML des maquettes Stitch (documents de travail, pas du code)
+stitch-maquettes/

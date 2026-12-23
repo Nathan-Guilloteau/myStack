@@ -12,6 +12,8 @@ import express from "express";
 import cors from "cors";
 import { PrismaClient } from "@prisma/client";
 import itemsRouter from "./routes/items";
+import authRouter from "./routes/auth";
+import { ensureSeedUsers, requireAuth } from "./auth";
 
 import { metricsMiddleware, renderMetrics, dbUp, frontPageViewsTotal, ciSmokeSuccess, ciLastRunTimestamp, ciRunsTotal } from "./metrics";
 
@@ -39,9 +41,13 @@ app.use(express.json());
 // manqueront les requêtes). Il alimente le endpoint /metrics scrapé par Grafana.
 app.use(metricsMiddleware);
 
-// On branche les routes /items (définies dans routes/items.ts)
-// Toutes les requêtes commençant par /items passeront par ce routeur
-app.use("/items", itemsRouter);
+// Routes d'authentification : /accounts, /auth/login, /auth/logout, /auth/me
+app.use(authRouter);
+
+// On branche les routes /items (définies dans routes/items.ts).
+// PROTÉGÉES par requireAuth : un token bearer de session valide est
+// exigé (Authorization: Bearer <token>) — vraies sessions utilisateur.
+app.use("/items", requireAuth, itemsRouter);
 
 // Route racine : simple message de bienvenue pour vérifier que l'API tourne
 app.get("/", (_req, res) => {
@@ -171,7 +177,12 @@ app.get("/metrics", async (req, res) => {
 // Port d'écoute : lu dans .env, 3000 par défaut
 const PORT = process.env.PORT || 3000;
 
-// Démarrage du serveur : il écoute les requêtes sur le port choisi
-app.listen(PORT, () => {
-  console.log(`myStack API démarrée sur http://localhost:${PORT}`);
-});
+// Démarrage du serveur : il écoute les requêtes sur le port choisi.
+// Au boot, on s'assure que les comptes par défaut existent (seed).
+ensureSeedUsers()
+  .catch((err) => console.error("Seed users échoué :", err))
+  .finally(() => {
+    app.listen(PORT, () => {
+      console.log(`myStack API démarrée sur http://localhost:${PORT}`);
+    });
+  });

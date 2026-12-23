@@ -43,11 +43,29 @@ jobs:
           echo "✅ API Railway OK"
 
       # --------------------------------------------------------
-      # 2. BDD Supabase répond (via l'API : GET /items)
+      # 2a. Login CI : /items est protégé par auth (sessions).
+      #     Le compte de test est celui du seed (Nathan, id 1).
+      #     Si le PIN de prod a changé, définir les secrets GitHub
+      #     SMOKE_ACCOUNT_ID et SMOKE_PIN (Settings → Secrets).
+      # --------------------------------------------------------
+      - name: 2a. Login CI (obtient un token de session)
+        env:
+          SMOKE_ACCOUNT_ID: ${{ secrets.SMOKE_ACCOUNT_ID || '1' }}
+          SMOKE_PIN: ${{ secrets.SMOKE_PIN || '0000' }}
+        run: |
+          login=$(curl -s -X POST "$API_URL/auth/login" -H "Content-Type: application/json" \
+            -d "{\"accountId\":${SMOKE_ACCOUNT_ID},\"pin\":\"${SMOKE_PIN}\"}")
+          echo "$login" | grep -q '"token"' || { echo "❌ Login CI échoué : $login"; exit 1; }
+          token=$(echo "$login" | grep -o '"token":"[^"]*"' | cut -d'"' -f4)
+          echo "TOKEN=$token" >> "$GITHUB_ENV"
+          echo "✅ Login CI OK (compte $SMOKE_ACCOUNT_ID)"
+
+      # --------------------------------------------------------
+      # 2. BDD Supabase répond (via l'API : GET /items, avec session)
       # --------------------------------------------------------
       - name: 2. BDD répond (GET /items)
         run: |
-          response=$(curl -s -w "\n%{http_code}" "$API_URL/items")
+          response=$(curl -s -w "\n%{http_code}" "$API_URL/items" -H "Authorization: Bearer $TOKEN")
           http_code=$(echo "$response" | tail -1)
           body=$(echo "$response" | head -n -1)
           echo "HTTP $http_code — $body"
@@ -60,20 +78,21 @@ jobs:
       # --------------------------------------------------------
       - name: 3. CRUD complet (POST → GET → DELETE)
         run: |
-          # POST : crée un item de test
+          # POST : crée un item de test (avec session)
           post=$(curl -s -X POST "$API_URL/items" -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $TOKEN" \
             -d '{"name":"smoke-test","description":"item auto de test CI"}')
           echo "POST → $post"
           id=$(echo "$post" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
           [ -n "$id" ] || { echo "❌ POST a échoué"; exit 1; }
 
           # GET : vérifie qu'il est bien là
-          get=$(curl -s "$API_URL/items/$id")
+          get=$(curl -s "$API_URL/items/$id" -H "Authorization: Bearer $TOKEN")
           echo "GET → $get"
           echo "$get" | grep -q '"smoke-test"' || { echo "❌ item non retrouvé"; exit 1; }
 
           # DELETE : nettoie
-          del_code=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE "$API_URL/items/$id")
+          del_code=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE "$API_URL/items/$id" -H "Authorization: Bearer $TOKEN")
           echo "DELETE → HTTP $del_code"
           [ "$del_code" = "204" ] || { echo "❌ DELETE a échoué (HTTP $del_code)"; exit 1; }
           echo "✅ CRUD complet OK (item $id créé, lu, supprimé)"

@@ -46,6 +46,20 @@ export default {
         scrim: "rgb(var(--scrim) / <alpha-value>)",
         "error-container": "rgb(var(--error-container) / <alpha-value>)",
         "on-error-container": "rgb(var(--on-error-container) / <alpha-value>)",
+        success: { DEFAULT: "rgb(var(--success) / <alpha-value>)", foreground: "rgb(var(--on-success) / <alpha-value>)" },
+        "success-container": "rgb(var(--success-container) / <alpha-value>)",
+        "on-success-container": "rgb(var(--on-success-container) / <alpha-value>)",
+        // Accents par profil (maquettes login : Nathan = azure/cyan, Mélanie = coral/pink)
+        "accent-nathan": "rgb(var(--accent-nathan) / <alpha-value>)",
+        "accent-nathan-soft": "rgb(var(--accent-nathan-soft) / <alpha-value>)",
+        "accent-melanie": "rgb(var(--accent-melanie) / <alpha-value>)",
+        "accent-melanie-soft": "rgb(var(--accent-melanie-soft) / <alpha-value>)",
+        // Bouton d'action principal « Add » (maquettes items v2)
+        action: {
+          DEFAULT: "rgb(var(--action) / <alpha-value>)",
+          foreground: "rgb(var(--on-action) / <alpha-value>)",
+          hover: "rgb(var(--action-hover) / <alpha-value>)",
+        },
         // Pilules de catégorie (une paire fond/texte par catégorie)
         "badge-teal": "rgb(var(--badge-teal) / <alpha-value>)",
         "on-badge-teal": "rgb(var(--on-badge-teal) / <alpha-value>)",

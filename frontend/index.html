@@ -10,20 +10,19 @@
       // ============================================================
       // Thème clair/sombre : appliqué AVANT le premier rendu pour
       // éviter tout flash de mauvais thème (FOUC).
-      // Règle : préférence stockée dans localStorage ("mystack-theme"),
-      // sinon thème système (prefers-color-scheme), sombre par défaut
-      // si le système est sombre. Le toggle manuel réécrit le choix
-      // dans localStorage (voir src/lib/theme.ts).
+      // Règle (validée 16/12, voir vibe-agents/stitch-setup.md) :
+      // SOMBRE PAR DÉFAUT, comme les maquettes Stitch "Connexion Web (Sombre)".
+      // - préférence stockée dans localStorage ("mystack-theme") si présente
+      // - sinon dark par défaut (le toggle manuel réécrit le choix,
+      //   voir src/lib/theme.ts)
       // ============================================================
       (function () {
         try {
           var stored = localStorage.getItem("mystack-theme");
-          var dark = stored
-            ? stored === "dark"
-            : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var dark = stored ? stored === "dark" : true;
           if (dark) document.documentElement.classList.add("dark");
         } catch (e) {
-          // localStorage indisponible (navigation privée, etc.) : on ignore
+          document.documentElement.classList.add("dark");
         }
       })();
     </script>
@@ -33,7 +32,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
   </head>
