@@ -4,13 +4,19 @@
 
 ## API (backend, racine du repo)
 
+- `src\auth.ts` — Authentification : hash PIN scrypt+salt, sessions BDD (token 32 octets, expiration 7j), requireAuth, ensureSeedUsers, asyncHandler
 - `src\index.ts` — src/index.ts
 - `src\metrics.ts` — src/metrics.ts
 - `src\routes/`
-  - `src\routes\items.ts` — src/routes/items.ts
+  - `src\routes\auth.ts` — Routes auth : GET /accounts, POST /auth/login, POST /auth/logout, GET /auth/me
+  - `src\routes\items.ts` — src/routes/items.ts (protégées par requireAuth)
 - `src\services/`
   - `src\services\itemService.ts` — src/services/itemService.ts
 - `src\swagger.ts` — src/swagger.ts
+
+## Scripts
+
+- `scripts\set-pin.ts` — Change le PIN d'un utilisateur en BDD (hash scrypt) : `npx ts-node scripts/set-pin.ts <nom> <pin>`
 
 ## Front (frontend/)
 
@@ -23,6 +29,7 @@
   - `src\components\ItemActions.tsx` — frontend/src/components/ItemActions.tsx
   - `src\components\ItemDialog.tsx` — frontend/src/components/ItemDialog.tsx
   - `src\components\ItemsCards.tsx` — frontend/src/components/ItemsCards.tsx
+  - `src\components\LoginPage.tsx` — Écran de connexion fidèle aux maquettes Stitch : profils Nathan/Mélanie, pavé PIN 3×4, dots colorés, auto-submit, clavier physique, thème clair/sombre
   - `src\components\ItemsTable.tsx` — frontend/src/components/ItemsTable.tsx
   - `src\components\SearchBar.tsx` — frontend/src/components/SearchBar.tsx
   - `src\components\States.tsx` — frontend/src/components/States.tsx

@@ -17,22 +17,27 @@ workspace "myStack" "Architecture technique du code myStack" {
 
             // --- Conteneurs (niveau C2) ---
             frontend = container "Frontend SPA" "IHM React — Vite + TypeScript + shadcn/ui, calquée sur les maquettes Stitch (ADR-003)" "React 18, Vite, shadcn/ui, Tailwind" {
-                appComponent = component "App.tsx" "Composant racine : état loading/error/ready, recherche, CRUD" "React Component"
-                apiClient = component "api.ts" "Client HTTP vers l'API (/items)" "fetch + VITE_API_URL"
-                views = component "components/ (AppBar, ItemsTable/ItemsCards, ItemDialog, States...)" "Vues desktop (table+modale) / mobile (cartes+bottom sheet), skeletons, état erreur+retry" "React Components"
-                theme = component "lib/theme.ts + index.css" "Design tokens Stitch light/dark (DESIGN.md), dark par défaut via prefers-color-scheme" "CSS variables + Tailwind"
-                uiKit = component "components/ui/*" "Composants UI shadcn (button, input, skeleton) + <dialog> natif" "Tailwind + CVA + dialog HTML natif"
+                appComponent = component "App.tsx" "Composant racine : authStatus (checking/anonymous/authenticated), recherche, CRUD, login/logout" "React Component"
+                apiClient = component "api.ts" "Client HTTP vers l'API (/items, /auth) + gestion token Bearer localStorage + 401 auto-logout" "fetch + VITE_API_URL"
+                loginPage = component "components/LoginPage.tsx" "Écran de connexion Stitch : profils Nathan/Mélanie, pavé PIN 3×4, dots colorés, auto-submit, clavier physique (ADR-006)" "React Component"
+                views = component "components/ (AppBar, ItemsTable/ItemsCards, ItemDialog, States...)" "Vues desktop (table+modale) / mobile (cartes+bottom sheet), skeletons, état erreur+retry, logout 🚪" "React Components"
+                theme = component "lib/theme.ts + index.css" "Design tokens Stitch light/dark (Corail & Azur / Charbon & Néon), dark par défaut" "CSS variables + Tailwind"
+                uiKit = component "components/ui/*" "Composants UI shadcn (button variant action, input, skeleton) + <dialog> natif" "Tailwind + CVA + dialog HTML natif"
             }
 
             api = container "API REST" "Serveur Express — Node.js + TypeScript" "Express, TypeScript" {
-                bootstrap = component "index.ts" "Bootstrap : démarre Express, CORS, branche les routes" "Express app"
-                itemsRoute = component "routes/items.ts" "Routes CRUD /items (GET, POST, PUT, DELETE)" "Express Router"
+                bootstrap = component "index.ts" "Bootstrap : démarre Express, CORS, seed users au boot, branche les routes, middleware erreur global" "Express app"
+                authModule = component "auth.ts" "Hash PIN scrypt+salt, sessions BDD (token 32 octets, exp 7j), requireAuth, ensureSeedUsers, asyncHandler (ADR-006)" "Module auth"
+                authRoute = component "routes/auth.ts" "Routes auth : GET /accounts, POST /auth/login, POST /auth/logout, GET /auth/me" "Express Router"
+                itemsRoute = component "routes/items.ts" "Routes CRUD /items (GET, POST, PUT, DELETE) — protégées par requireAuth" "Express Router"
                 itemService = component "services/itemService.ts" "Logique métier items (validation, appels Prisma)" "Service"
-                prisma = component "Prisma Client" "ORM — génère le client TS depuis schema.prisma" "Prisma"
+                prisma = component "Prisma Client" "ORM — génère le client TS depuis schema.prisma (Item, User, Session)" "Prisma"
             }
 
-            db = container "Base de données" "PostgreSQL — table items" "PostgreSQL 16" {
+            db = container "Base de données" "PostgreSQL — tables items, User, Session" "PostgreSQL 16" {
                 itemsTable = component "Table items" "id, name, description, createdAt, updatedAt" "Table SQL"
+                usersTable = component "Table User" "id, name, pinHash (scrypt$salt$hash), createdAt (ADR-006)" "Table SQL"
+                sessionsTable = component "Table Session" "id, token (32 octets hex), userId, expiresAt (7j), createdAt (ADR-006)" "Table SQL"
             }
 
             cicd = container "CI/CD" "Pipeline GitHub Actions — build + tests + déploiement auto" "GitHub Actions" {
@@ -67,26 +72,36 @@ workspace "myStack" "Architecture technique du code myStack" {
         user -> frontend "Utilise l'IHM" "HTTPS (Vercel)"
 
         // --- Relations système ---
-        frontend -> api "Appelle l'API REST (JSON)" "HTTPS /items"
-        api -> db "Lit/écrit les items" "Prisma (SQL)"
+        frontend -> api "Appelle l'API REST (JSON) — /items + /auth avec Bearer token" "HTTPS"
+        api -> db "Lit/écrit items, users, sessions" "Prisma (SQL)"
         cicd -> frontend "Déploie le frontend" "Vercel CLI"
         cicd -> api "Déploie l'API" "Railway"
-        cicd -> db "Vérifie la BDD (smoke tests)" "Prisma migrate status"
+        cicd -> db "Vérifie la BDD (smoke tests avec login CI)" "HTTPS + Prisma"
         grafana -> api "Scrape GET /metrics (Bearer METRICS_TOKEN) toutes les 30s" "HTTPS"
         grafana -> db "Requêtes read-only (rôle grafana_ro, pooler 6543 + policy RLS)" "PostgreSQL"
 
         // --- Relations internes API ---
-        bootstrap -> itemsRoute "Monte le router /items" "Express use()"
+        bootstrap -> authModule "Seed users au boot (ensureSeedUsers)" "Appel de fonction"
+        bootstrap -> authRoute "Monte le router /auth + /accounts" "Express use()"
+        bootstrap -> itemsRoute "Monte le router /items (derrière requireAuth)" "Express use()"
+        authRoute -> authModule "Login/logout/me : verifyPin, createSession, deleteSession, userForToken" "Appels de fonctions"
+        authRoute -> prisma "Lecture User (comptes, login)" "Prisma Client"
+        authModule -> prisma "CRC sessions, lecture User pour requireAuth" "Prisma Client"
+        itemsRoute -> authModule "requireAuth sur chaque route /items" "Middleware"
         itemsRoute -> itemService "Délègue la logique métier" "Appels de fonctions"
         itemService -> prisma "Requêtes CRUD" "Prisma Client"
         prisma -> itemsTable "SQL" "Prisma"
+        prisma -> usersTable "SQL" "Prisma"
+        prisma -> sessionsTable "SQL" "Prisma"
 
         // --- Relations internes frontend ---
-        appComponent -> apiClient "Appelle fetchItems/createItem/..." "fetch"
-        appComponent -> views "Affiche liste/table/cartes, modale, états" "React"
+        appComponent -> apiClient "Appelle fetchAccounts/login/logout/me + fetchItems/createItem/..." "fetch"
+        appComponent -> loginPage "Affiche l'écran de connexion si anonymous" "React"
+        appComponent -> views "Affiche liste/table/cartes, modale, états (si authenticated)" "React"
         appComponent -> theme "Applique le thème light/dark" "classe .dark"
         appComponent -> uiKit "Utilise les composants UI" "React"
-        apiClient -> api "HTTP" "JSON"
+        loginPage -> apiClient "Soumet le PIN (login)" "fetch"
+        apiClient -> api "HTTP + Authorization: Bearer <token>" "JSON"
     }
 
     views {

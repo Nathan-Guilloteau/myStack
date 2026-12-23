@@ -1,4 +1,4 @@
-# myStack — API CRUD + PostgreSQL (MYS-10)
+# myStack — API CRUD + PostgreSQL + Auth (MYS-10, MYS-24)
 
 ## Prérequis
 
@@ -26,11 +26,26 @@ npm run dev
 
 | Méthode | URL | Description |
 |---------|-----|-------------|
-| GET | http://localhost:3000/items | Liste tous les items |
-| GET | http://localhost:3000/items/:id | Détail d'un item |
-| POST | http://localhost:3000/items | Crée un item `{name, description}` |
-| PUT | http://localhost:3000/items/:id | Modifie un item |
-| DELETE | http://localhost:3000/items/:id | Supprime un item |
+| GET | http://localhost:3000/accounts | Profils sélectionnables (écran de connexion) |
+| POST | http://localhost:3000/auth/login | Login `{accountId, pin}` → `{token, user}` (401 si PIN faux) |
+| POST | http://localhost:3000/auth/logout | Logout (Bearer) → 204 |
+| GET | http://localhost:3000/auth/me | Utilisateur courant (Bearer) |
+| GET | http://localhost:3000/items | Liste tous les items 🔒 (Bearer requis) |
+| GET | http://localhost:3000/items/:id | Détail d'un item 🔒 |
+| POST | http://localhost:3000/items | Crée un item `{name, description}` 🔒 |
+| PUT | http://localhost:3000/items/:id | Modifie un item 🔒 |
+| DELETE | http://localhost:3000/items/:id | Supprime un item 🔒 |
+
+## Authentification (MYS-24)
+
+Vrais utilisateurs en BDD + sessions persistantes :
+
+- **Modèles Prisma** : `User` (PIN hashé **scrypt+salt**, format `scrypt$<salt>$<hash>`) et `Session` (token 32 octets hex, expiration 7 jours).
+- **Seed auto** au boot : comptes Nathan / Mélanie créés si table vide (PIN via env `SEED_PIN`, défaut `0000`).
+- **Changer un PIN** : `npx ts-node scripts/set-pin.ts <nom> <pin>` (ex : `Nathan 9654`).
+- **Frontend** : token en `localStorage` (`mystack-token`) + header `Authorization: Bearer` ; session restaurée via `GET /auth/me` au montage ; retour auto au login sur 401 ; logout API.
+- **Écran de connexion** fidèle aux maquettes Stitch : profils côte à côte avec couleur par profil, pavé 3×4, dots colorés, auto-submit au 4ème chiffre, clavier physique, bascule clair/sombre. Détails : [`archi/ADR-006`](archi/ADR-006-authentification-sessions.md).
+- **Prod** : migration appliquée manuellement via Supabase SQL Editor (le pooler PgBouncer 6543 est incompatible avec `prisma migrate deploy`, voir ADR-004).
 
 ## 🖥️ Frontend & maquettes
 
