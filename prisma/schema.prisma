@@ -51,3 +51,15 @@ model Session {
   createdAt DateTime @default(now())
   expiresAt DateTime                                    // expiration (7 jours par défaut)
 }
+
+// ============================================================
+// CI (MYS-16) : dernier résultat des smoke tests, persisté en BDD.
+// Les métriques Prometheus sont en mémoire → remises à 0 à chaque
+// redémarrage Railway. Cette table (ligne unique id=1) permet de
+// restaurer les jauges CI au boot (voir src/index.ts).
+// ============================================================
+model CiResult {
+  id      Int      @id @default(1)   // ligne unique : seul le dernier run compte
+  success Boolean                    // true si le dernier smoke test a réussi
+  ranAt   DateTime @default(now())   // timestamp du run
+}

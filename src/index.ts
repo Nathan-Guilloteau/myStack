@@ -131,17 +131,40 @@ app.post("/p/v", (_req, res) => {
  *       204: { description: Résultat enregistré }
  *       401: { description: Token CI invalide }
  */
-app.post("/ops/ci-result", (req, res) => {
+app.post("/ops/ci-result", asyncHandler(async (req, res) => {
   if (process.env.CI_TOKEN && req.headers["x-ci-token"] !== process.env.CI_TOKEN) {
     res.status(401).json({ error: "Token CI invalide" });
     return;
   }
   const success = req.body?.success === true;
+  const ranAt = new Date();
+  // Persister en BDD (ligne unique id=1) : survit aux redémarrages Railway,
+  // contrairement aux compteurs prom-client qui sont en mémoire.
+  await prisma.ciResult.upsert({
+    where: { id: 1 },
+    update: { success, ranAt },
+    create: { id: 1, success, ranAt },
+  });
   ciSmokeSuccess.set(success ? 1 : 0);
-  ciLastRunTimestamp.set(Math.floor(Date.now() / 1000));
+  ciLastRunTimestamp.set(Math.floor(ranAt.getTime() / 1000));
   ciRunsTotal.inc({ result: success ? "success" : "failure" });
   res.status(204).end();
-});
+}));
+
+// Restaure les jauges CI depuis la BDD au boot (sinon elles restent à 0
+// après un redémarrage Railway → dashboard Grafana affichait "ÉCHEC" + 1970).
+async function restoreCiMetrics(): Promise<void> {
+  try {
+    const last = await prisma.ciResult.findUnique({ where: { id: 1 } });
+    if (last) {
+      ciSmokeSuccess.set(last.success ? 1 : 0);
+      ciLastRunTimestamp.set(Math.floor(last.ranAt.getTime() / 1000));
+      console.log(`Métriques CI restaurées : success=${last.success} ranAt=${last.ranAt.toISOString()}`);
+    }
+  } catch (err) {
+    console.error("Restauration métriques CI échouée :", err);
+  }
+}
 
 // MYS-16 : endpoint scrapé par Prometheus/Grafana (format texte Prometheus).
 // Contient uniquement des compteurs de requêtes + métriques process :
@@ -187,11 +210,14 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
 const PORT = process.env.PORT || 3000;
 
 // Démarrage du serveur : il écoute les requêtes sur le port choisi.
-// Au boot, on s'assure que les comptes par défaut existent (seed).
+// Au boot, on s'assure que les comptes par défaut existent (seed)
+// et on restaure les jauges CI depuis la BDD (survit aux redémarrages).
 ensureSeedUsers()
   .catch((err) => console.error("Seed users échoué :", err))
   .finally(() => {
-    app.listen(PORT, () => {
-      console.log(`myStack API démarrée sur http://localhost:${PORT}`);
+    restoreCiMetrics().finally(() => {
+      app.listen(PORT, () => {
+        console.log(`myStack API démarrée sur http://localhost:${PORT}`);
+      });
     });
   });

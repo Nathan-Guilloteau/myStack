@@ -1,0 +1,8 @@
+-- CreateTable
+CREATE TABLE "CiResult" (
+    "id" INTEGER NOT NULL DEFAULT 1,
+    "success" BOOLEAN NOT NULL,
+    "ranAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "CiResult_pkey" PRIMARY KEY ("id")
+);
