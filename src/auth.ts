@@ -108,6 +108,20 @@ export interface AuthedRequest extends Request {
   user?: { id: number; name: string };
 }
 
+/**
+ * Wrapper pour les handlers async Express 4 : sans lui, une promesse
+ * rejetée (ex: erreur Prisma) n'est PAS catchée par Express et fait
+ * CRASHER tout le process Node. Avec lui, l'erreur part dans next()
+ * → middleware d'erreur global → réponse 500 propre, pas de crash.
+ */
+export function asyncHandler(
+  fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>
+) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    fn(req, res, next).catch(next);
+  };
+}
+
 export async function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";

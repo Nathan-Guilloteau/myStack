@@ -14,7 +14,7 @@
 import { Router } from "express";
 import { PrismaClient } from "@prisma/client";
 
-import { createSession, deleteSession, userForToken, verifyPin } from "../auth";
+import { asyncHandler, createSession, deleteSession, userForToken, verifyPin } from "../auth";
 
 const prisma = new PrismaClient();
 const router = Router();
@@ -22,18 +22,18 @@ const router = Router();
 // ------------------------------------------------------------
 // GET /accounts — profils sélectionnables (écran de connexion)
 // ------------------------------------------------------------
-router.get("/accounts", async (_req, res) => {
+router.get("/accounts", asyncHandler(async (_req, res) => {
   const users = await prisma.user.findMany({
     orderBy: { id: "asc" },
     select: { id: true, name: true }, // jamais le pinHash
   });
   res.json(users);
-});
+}));
 
 // ------------------------------------------------------------
 // POST /auth/login — vérifie le PIN et ouvre une session
 // ------------------------------------------------------------
-router.post("/auth/login", async (req, res) => {
+router.post("/auth/login", asyncHandler(async (req, res) => {
   const { accountId, pin } = req.body ?? {};
   if (typeof accountId !== "number" || typeof pin !== "string" || !/^\d{4}$/.test(pin)) {
     res.status(400).json({ error: "Requête invalide (accountId + PIN 4 chiffres attendus)" });
@@ -48,22 +48,22 @@ router.post("/auth/login", async (req, res) => {
 
   const token = await createSession(user.id);
   res.json({ token, user: { id: user.id, name: user.name } });
-});
+}));
 
 // ------------------------------------------------------------
 // POST /auth/logout — ferme la session courante
 // ------------------------------------------------------------
-router.post("/auth/logout", async (req, res) => {
+router.post("/auth/logout", asyncHandler(async (req, res) => {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   if (token) await deleteSession(token);
   res.status(204).end();
-});
+}));
 
 // ------------------------------------------------------------
 // GET /auth/me — utilisateur de la session courante
 // ------------------------------------------------------------
-router.get("/auth/me", async (req, res) => {
+router.get("/auth/me", asyncHandler(async (req, res) => {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   const user = token ? await userForToken(token) : null;
@@ -72,6 +72,6 @@ router.get("/auth/me", async (req, res) => {
     return;
   }
   res.json({ user: { id: user.id, name: user.name } });
-});
+}));
 
 export default router;

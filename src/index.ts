@@ -13,7 +13,7 @@ import cors from "cors";
 import { PrismaClient } from "@prisma/client";
 import itemsRouter from "./routes/items";
 import authRouter from "./routes/auth";
-import { ensureSeedUsers, requireAuth } from "./auth";
+import { asyncHandler, ensureSeedUsers, requireAuth } from "./auth";
 
 import { metricsMiddleware, renderMetrics, dbUp, frontPageViewsTotal, ciSmokeSuccess, ciLastRunTimestamp, ciRunsTotal } from "./metrics";
 
@@ -47,7 +47,7 @@ app.use(authRouter);
 // On branche les routes /items (définies dans routes/items.ts).
 // PROTÉGÉES par requireAuth : un token bearer de session valide est
 // exigé (Authorization: Bearer <token>) — vraies sessions utilisateur.
-app.use("/items", requireAuth, itemsRouter);
+app.use("/items", asyncHandler(requireAuth), itemsRouter);
 
 // Route racine : simple message de bienvenue pour vérifier que l'API tourne
 app.get("/", (_req, res) => {
@@ -172,6 +172,15 @@ app.get("/metrics", async (req, res) => {
   }
   res.set("Content-Type", "text/plain; version=0.0.4; charset=utf-8");
   res.send(await renderMetrics());
+});
+
+// Middleware d'erreur GLOBAL (doit être déclaré APRÈS toutes les routes) :
+// récupère les erreurs transmises via next(err) par asyncHandler et renvoie
+// une réponse 500 JSON propre AU LIEU de laisser crasher le process Node.
+app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error("Erreur route :", err);
+  if (res.headersSent) return;
+  res.status(500).json({ error: "Erreur interne du serveur" });
 });
 
 // Port d'écoute : lu dans .env, 3000 par défaut

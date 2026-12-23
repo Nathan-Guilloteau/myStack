@@ -16,6 +16,7 @@
 
 import { Router, Request, Response } from "express";
 import * as itemService from "../services/itemService";
+import { asyncHandler } from "../auth";
 
 // Création du routeur Express (mini-application branchée sur /items)
 const router = Router();
@@ -36,10 +37,10 @@ const router = Router();
  *               type: array
  *               items: { $ref: '#/components/schemas/Item' }
  */
-router.get("/", async (_req: Request, res: Response) => {
+router.get("/", asyncHandler(async (_req: Request, res: Response) => {
   const items = await itemService.listItems();
   res.json(items); // 200 OK + tableau JSON
-});
+}));
 
 // GET /items/:id — Détail d'un item
 // ":id" est un paramètre d'URL, lu via req.params.id
@@ -66,7 +67,7 @@ router.get("/", async (_req: Request, res: Response) => {
  *           application/json:
  *             schema: { $ref: '#/components/schemas/Error' }
  */
-router.get("/:id", async (req: Request, res: Response) => {
+router.get("/:id", asyncHandler(async (req: Request, res: Response) => {
   const id = Number(req.params.id); // conversion string → number
   const item = await itemService.getItem(id);
   if (!item) {
@@ -74,7 +75,7 @@ router.get("/:id", async (req: Request, res: Response) => {
     return;
   }
   res.json(item); // 200 OK
-});
+}));
 
 // POST /items — Création d'un item
 // Le corps de la requête (JSON) est dans req.body grâce au middleware express.json()
@@ -101,7 +102,7 @@ router.get("/:id", async (req: Request, res: Response) => {
  *           application/json:
  *             schema: { $ref: '#/components/schemas/Error' }
  */
-router.post("/", async (req: Request, res: Response) => {
+router.post("/", asyncHandler(async (req: Request, res: Response) => {
   const { name, description } = req.body;
   // Validation minimale : le nom est obligatoire
   if (!name || typeof name !== "string") {
@@ -110,7 +111,7 @@ router.post("/", async (req: Request, res: Response) => {
   }
   const item = await itemService.createItem({ name, description });
   res.status(201).json(item); // 201 Created (convention REST pour une création)
-});
+}));
 
 // PUT /items/:id — Modification complète d'un item
 /**
@@ -141,7 +142,7 @@ router.post("/", async (req: Request, res: Response) => {
  *           application/json:
  *             schema: { $ref: '#/components/schemas/Error' }
  */
-router.put("/:id", async (req: Request, res: Response) => {
+router.put("/:id", asyncHandler(async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   const { name, description } = req.body;
   const item = await itemService.updateItem(id, { name, description });
@@ -150,7 +151,7 @@ router.put("/:id", async (req: Request, res: Response) => {
     return;
   }
   res.json(item); // 200 OK
-});
+}));
 
 // DELETE /items/:id — Suppression d'un item
 /**
@@ -172,7 +173,7 @@ router.put("/:id", async (req: Request, res: Response) => {
  *           application/json:
  *             schema: { $ref: '#/components/schemas/Error' }
  */
-router.delete("/:id", async (req: Request, res: Response) => {
+router.delete("/:id", asyncHandler(async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   const deleted = await itemService.deleteItem(id);
   if (!deleted) {
@@ -180,6 +181,6 @@ router.delete("/:id", async (req: Request, res: Response) => {
     return;
   }
   res.status(204).send(); // 204 No Content (convention REST pour une suppression)
-});
+}));
 
 export default router;
