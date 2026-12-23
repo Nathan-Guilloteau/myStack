@@ -34,10 +34,11 @@ workspace "myStack" "Architecture technique du code myStack" {
                 prisma = component "Prisma Client" "ORM — génère le client TS depuis schema.prisma (Item, User, Session)" "Prisma"
             }
 
-            db = container "Base de données" "PostgreSQL — tables items, User, Session" "PostgreSQL 16" {
+            db = container "Base de données" "PostgreSQL — tables items, User, Session, CiResult" "PostgreSQL 16" {
                 itemsTable = component "Table items" "id, name, description, createdAt, updatedAt" "Table SQL"
                 usersTable = component "Table User" "id, name, pinHash (scrypt$salt$hash), createdAt (ADR-006)" "Table SQL"
                 sessionsTable = component "Table Session" "id, token (32 octets hex), userId, expiresAt (7j), createdAt (ADR-006)" "Table SQL"
+                ciResultTable = component "Table CiResult" "Ligne unique id=1 : success, ranAt — persiste le dernier résultat smoke test CI pour restaurer les jauges Grafana au boot (survit aux redémarrages Railway)" "Table SQL"
             }
 
             cicd = container "CI/CD" "Pipeline GitHub Actions — build + tests + déploiement auto" "GitHub Actions" {
@@ -93,6 +94,7 @@ workspace "myStack" "Architecture technique du code myStack" {
         prisma -> itemsTable "SQL" "Prisma"
         prisma -> usersTable "SQL" "Prisma"
         prisma -> sessionsTable "SQL" "Prisma"
+        prisma -> ciResultTable "SQL (upsert résultat CI + restauration au boot)" "Prisma"
 
         // --- Relations internes frontend ---
         appComponent -> apiClient "Appelle fetchAccounts/login/logout/me + fetchItems/createItem/..." "fetch"
