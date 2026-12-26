@@ -1,39 +1,42 @@
-// ============================================================
-// frontend/src/weekend/useParticipantColors.ts — Hook des couleurs uniques.
+// frontend/src/weekend/useParticipantColors.ts — Couleurs uniques contrôlées par l'état partagé.
 //
-// Le hook réconcilie les participants dérivation avec la table persistée,
-// puis la sauvegarde dès qu'une nouvelle attribution est nécessaire.
+// Le hook ne lit ni n'écrit localStorage : la table reçue via props fait partie
+// de WeekendData et sera donc sauvegardée avec le reste de l'état via l'API.
 // ============================================================
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import {
   areParticipantColorMapsEqual,
-  loadParticipantColorAssignments,
   reconcileParticipantColors,
-  saveParticipantColorAssignments,
   type ParticipantColorMap,
 } from "./personColor";
 
-/** Retourne la table effective et la persiste après chaque nouvelle attribution. */
-export function useParticipantColors(participants: readonly string[]): ParticipantColorMap {
-  const [storedAssignments, setStoredAssignments] = useState<ParticipantColorMap>(
-    loadParticipantColorAssignments,
-  );
-
-  // Le calcul effectif est fait pendant le rendu : un nouveau badge reçoit
-  // immédiatement sa couleur, sans attendre un second rendu React.
+/**
+ * Réconcilie les participants avec les couleurs déjà présentes dans WeekendData.
+ * `onChange` remonte uniquement les nouvelles attributions vers le state partagé.
+ */
+export function useParticipantColors(
+  participants: readonly string[],
+  storedAssignments: ParticipantColorMap,
+  onChange: (assignments: ParticipantColorMap) => void,
+): ParticipantColorMap {
   const assignments = useMemo(
     () => reconcileParticipantColors(participants, storedAssignments),
     [participants, storedAssignments],
   );
+  const onChangeRef = useRef(onChange);
+
+  // Évite de dépendre de l'identité d'une callback inline à chaque rendu.
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
-    setStoredAssignments((previous) =>
-      areParticipantColorMapsEqual(previous, assignments) ? previous : assignments,
-    );
-    saveParticipantColorAssignments(assignments);
-  }, [assignments]);
+    if (!areParticipantColorMapsEqual(storedAssignments, assignments)) {
+      onChangeRef.current(assignments);
+    }
+  }, [assignments, storedAssignments]);
 
   return assignments;
 }

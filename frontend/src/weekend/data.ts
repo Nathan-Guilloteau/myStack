@@ -1,9 +1,9 @@
 // ============================================================
-// frontend/src/weekend/data.ts — Données initiales et persistance locale.
+// frontend/src/weekend/data.ts — Données initiales et migrations du week-end.
 //
-// Le séjour est pré-rempli avec les lits de l'annonce Airbnb. La fonction
-// loadWeekendData relit une version précédente si elle existe ; à défaut,
-// elle renvoie une nouvelle copie des données initiales.
+// La page utilise useWeekendRemoteData pour lire/écrire l'API Supabase.
+// loadWeekendData et saveWeekendData restent uniquement des helpers legacy
+// pour une éventuelle import localStorage ; ils ne sont plus utilisés par la page.
 // ============================================================
 
 import type {
@@ -86,7 +86,7 @@ export const ACTIVITY_MOMENTS: Array<{ id: ActivityMoment; label: string }> = [
   { id: "evening", label: "Soirée" },
 ];
 
-/** Vérifie une valeur lue dans localStorage avant de la conserver. */
+/** Vérifie une valeur lue depuis le stockage ou l'API avant de la conserver. */
 export function isActivityMoment(value: unknown): value is ActivityMoment {
   return value === "morning" || value === "afternoon" || value === "evening";
 }
@@ -100,7 +100,7 @@ export const MATERIAL_CATEGORIES: Array<{ id: MaterialCategory; label: string }>
   { id: "autres", label: "Autres" },
 ];
 
-/** Vérifie une catégorie lue dans localStorage. */
+/** Vérifie une catégorie lue depuis le stockage ou l'API. */
 export function isMaterialCategory(value: unknown): value is MaterialCategory {
   return MATERIAL_CATEGORIES.some((category) => category.id === value);
 }
@@ -334,6 +334,7 @@ export function createInitialData(): WeekendData {
     materials: [],
     notes: "",
     notesAuthor: "",
+    participantColors: {},
     // Les données neuves contiennent déjà ces lits : les migrations sont terminées.
     migrations: {
       room2BabyBed: true,
@@ -345,6 +346,36 @@ export function createInitialData(): WeekendData {
       removeStandaloneRooms: true,
       salonTvConversion: true,
     },
+  };
+}
+
+/**
+ * Normalise un état JSON reçu de l'API sans modifier les migrations locales.
+ * Les tableaux absents retombent sur des valeurs sûres et les couleurs sur {}.
+ */
+export function normalizeWeekendData(value: unknown): WeekendData {
+  const initial = createInitialData();
+  if (!value || typeof value !== "object" || Array.isArray(value)) return initial;
+  const candidate = value as Partial<WeekendData>;
+  const colors = candidate.participantColors;
+  const migrations = candidate.migrations;
+
+  return {
+    ...initial,
+    ...candidate,
+    rooms: Array.isArray(candidate.rooms) ? candidate.rooms : initial.rooms,
+    meals: Array.isArray(candidate.meals) ? candidate.meals : [],
+    activities: Array.isArray(candidate.activities) ? candidate.activities : [],
+    cars: Array.isArray(candidate.cars) ? candidate.cars : [],
+    materials: Array.isArray(candidate.materials) ? candidate.materials : [],
+    notes: typeof candidate.notes === "string" ? candidate.notes : initial.notes,
+    notesAuthor: typeof candidate.notesAuthor === "string" ? candidate.notesAuthor : initial.notesAuthor,
+    participantColors:
+      colors && typeof colors === "object" && !Array.isArray(colors) ? colors : {},
+    migrations:
+      migrations && typeof migrations === "object" && !Array.isArray(migrations)
+        ? migrations
+        : initial.migrations,
   };
 }
 
@@ -473,6 +504,12 @@ export function loadWeekendData(): WeekendData {
         : initial.materials,
       notes: typeof parsed.notes === "string" ? parsed.notes : initial.notes,
       notesAuthor: typeof parsed.notesAuthor === "string" ? parsed.notesAuthor : "",
+      participantColors:
+        parsed.participantColors &&
+        typeof parsed.participantColors === "object" &&
+        !Array.isArray(parsed.participantColors)
+          ? parsed.participantColors
+          : {},
       // Ces marqueurs sont enregistrés avec les données : une suppression ultérieure
       // d'un lit ne déclenchera pas une nouvelle migration au rechargement.
       migrations: {

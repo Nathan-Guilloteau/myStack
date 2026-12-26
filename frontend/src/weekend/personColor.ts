@@ -20,8 +20,6 @@ export interface ParticipantColor {
 /** Table persistée : nom normalisé → index de couleur. */
 export type ParticipantColorMap = Record<string, number>;
 
-export const PARTICIPANT_COLORS_STORAGE_KEY = "mystack-participant-colors-v1";
-
 /**
  * Palette de base sobre et lisible. Les classes sont en dur pour que Tailwind
  * les détecte et génère bien les styles, y compris les variantes `dark:`.
@@ -157,28 +155,4 @@ export function reconcileParticipantColors(
   }
 
   return areParticipantColorMapsEqual(next, previous) ? previous : next;
-}
-
-/** Lit la table de couleurs locale sans faire planter la page si elle est invalide. */
-export function loadParticipantColorAssignments(): ParticipantColorMap {
-  try {
-    const raw = localStorage.getItem(PARTICIPANT_COLORS_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as unknown;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      return parsed as ParticipantColorMap;
-    }
-  } catch {
-    // Le stockage peut être indisponible en navigation privée.
-  }
-  return {};
-}
-
-/** Persiste la table ; l'application reste utilisable si localStorage échoue. */
-export function saveParticipantColorAssignments(assignments: ParticipantColorMap): void {
-  try {
-    localStorage.setItem(PARTICIPANT_COLORS_STORAGE_KEY, JSON.stringify(assignments));
-  } catch {
-    // L'attribution reste présente dans l'état React pour la session en cours.
-  }
 }

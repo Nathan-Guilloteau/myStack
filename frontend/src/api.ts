@@ -50,7 +50,8 @@ function authHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-function apiUrl(path: string): string {
+/** Construit une URL avec la même configuration que les routes API existantes. */
+export function apiUrl(path: string): string {
   return `${API_URL}${path}`;
 }
 

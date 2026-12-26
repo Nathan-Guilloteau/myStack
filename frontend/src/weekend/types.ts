@@ -1,12 +1,12 @@
 // ============================================================
 // frontend/src/weekend/types.ts — Modèles de la page collaborative.
 //
-// Ces types décrivent uniquement des données locales : aucun appel API
-// n'est nécessaire. Les tableaux sont volontairement simples afin de
-// pouvoir être sérialisés dans localStorage sans couche backend.
+// Ces types décrivent l'état JSON partagé par l'API Supabase.
+// Les tableaux restent simples afin d'être sérialisables dans une seule ligne JSONB.
 // ============================================================
 
 import type { Dispatch, SetStateAction } from "react";
+import type { ParticipantColorMap } from "./personColor";
 
 /** Identifiants stables des trois journées du séjour. */
 export type DayId = "friday" | "saturday" | "sunday";
@@ -101,6 +101,8 @@ export interface WeekendData {
   materials: Material[];
   notes: string;
   notesAuthor: string;
+  /** Couleurs uniques persistées dans le même objet JSON que les inscriptions. */
+  participantColors: ParticipantColorMap;
   /** Marqueurs persistés des migrations one-shot, pour ne pas ressusciter des suppressions. */
   migrations?: {
     room2BabyBed?: boolean;

@@ -8,11 +8,13 @@
 // MYS-10 : serveur minimal pour servir le CRUD /items
 // ============================================================
 
+import "./env";
 import express from "express";
 import cors from "cors";
 import { PrismaClient } from "@prisma/client";
 import itemsRouter from "./routes/items";
 import authRouter from "./routes/auth";
+import weekendRouter from "./routes/weekend";
 import { asyncHandler, ensureSeedUsers, requireAuth } from "./auth";
 
 import { metricsMiddleware, renderMetrics, dbUp, frontPageViewsTotal, ciSmokeSuccess, ciLastRunTimestamp, ciRunsTotal } from "./metrics";
@@ -34,12 +36,16 @@ const app = express();
 const FRONTEND_URL = process.env.FRONTEND_URL || "*";
 app.use(cors({ origin: FRONTEND_URL }));
 
-// Middleware JSON
-app.use(express.json());
-
 // MYS-16 : middleware de métriques AVANT les routes (sinon les compteurs
 // manqueront les requêtes). Il alimente le endpoint /metrics scrapé par Grafana.
 app.use(metricsMiddleware);
+
+// Routes publiques du week-end : parseur JSON spécifique (~1 Mo), montées
+// AVANT l'authentification et avant le parseur JSON des routes existantes.
+app.use("/api/weekend", express.json({ limit: "1mb" }), weekendRouter);
+
+// Middleware JSON des routes existantes (items, auth, etc.).
+app.use(express.json());
 
 // Routes d'authentification : /accounts, /auth/login, /auth/logout, /auth/me
 app.use(authRouter);
@@ -201,8 +207,13 @@ app.get("/metrics", async (req, res) => {
 // récupère les erreurs transmises via next(err) par asyncHandler et renvoie
 // une réponse 500 JSON propre AU LIEU de laisser crasher le process Node.
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  console.error("Erreur route :", err);
   if (res.headersSent) return;
+  const errorWithType = err as { type?: string };
+  if (errorWithType.type === "entity.too.large") {
+    res.status(413).json({ error: "Corps JSON trop volumineux (1 Mo maximum)" });
+    return;
+  }
+  console.error("Erreur route :", err);
   res.status(500).json({ error: "Erreur interne du serveur" });
 });
 

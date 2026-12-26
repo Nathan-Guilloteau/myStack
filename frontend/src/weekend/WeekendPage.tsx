@@ -3,21 +3,21 @@
 //
 // Cette page est montée séparément depuis main.tsx sur la route /weekend.
 // Elle ne charge jamais l'application authentifiée items : chaque participant
-// utilise simplement son nom, et toutes les données restent dans localStorage.
-// Les participants sont recalculés depuis les inscriptions, sans liste séparée.
+// utilise simplement son nom. L'état complet, couleurs comprises, est partagé
+// via l'API /api/weekend. Les participants sont recalculés depuis les inscriptions.
 // ============================================================
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { ArrowLeft, Home, MapPin, Moon, Sun, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/lib/theme";
 
-import { getParticipants, loadWeekendData, saveWeekendData } from "./data";
+import { getParticipants } from "./data";
 import { ParticipantColorProvider } from "./ParticipantColorContext";
 import { useParticipantColors } from "./useParticipantColors";
-import type { WeekendData } from "./types";
+import { useWeekendRemoteData } from "./useWeekendRemoteData";
 import { CarpoolSection } from "./components/CarpoolSection";
 import { MaterialSection } from "./components/MaterialSection";
 import { NotesSection } from "./components/NotesSection";
@@ -28,21 +28,17 @@ import { RoomsSection } from "./components/RoomsSection";
 
 /** Page autonome du séjour, accessible sans connexion. */
 export default function WeekendPage() {
-  // useState avec une fonction d'initialisation : localStorage n'est lu qu'une
-  // fois au montage, puis React gère toutes les mises à jour de l'état.
-  const [data, setData] = useState<WeekendData>(loadWeekendData);
+  const { data, setData, isReady, error: syncError } = useWeekendRemoteData();
   const [theme, toggleTheme] = useTheme();
-
-  // useEffect réagit à chaque changement d'état et persiste le JSON localement.
-  // Aucun backend, aucune API et aucune session ne sont nécessaires.
-  useEffect(() => {
-    saveWeekendData(data);
-  }, [data]);
 
   // useMemo recalcule les participants uniquement quand une inscription change.
   // Les suggestions des champs « Ton nom » utilisent exactement cette liste.
   const participants = useMemo(() => getParticipants(data), [data]);
-  const colorAssignments = useParticipantColors(participants);
+  const colorAssignments = useParticipantColors(
+    participants,
+    data.participantColors,
+    (colors) => setData((previous) => ({ ...previous, participantColors: colors })),
+  );
   const sectionProps = { data, setData, names: participants };
 
   return (
@@ -127,6 +123,16 @@ export default function WeekendPage() {
       </header>
 
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        {!isReady && (
+          <p role="status" className="rounded-lg border border-outline-variant bg-surface-lowest p-3 text-sm text-on-surface-variant">
+            Connexion à la base partagée… La page reste utilisable.
+          </p>
+        )}
+        {syncError && (
+          <p role="alert" className="rounded-lg border border-outline-variant bg-surface-lowest p-3 text-sm text-error">
+            {syncError} Une nouvelle tentative sera faite automatiquement.
+          </p>
+        )}
         <ParticipantsSection participants={participants} />
         <NotesSection {...sectionProps} />
         <RoomsSection {...sectionProps} />
@@ -137,7 +143,7 @@ export default function WeekendPage() {
       </main>
 
       <footer className="border-t border-outline-variant px-4 py-6 text-center text-xs text-on-surface-variant">
-        Week-end au gîte · données locales au navigateur · myStack
+        Week-end au gîte · état partagé via Supabase · myStack
       </footer>
     </div>
     </ParticipantColorProvider>
