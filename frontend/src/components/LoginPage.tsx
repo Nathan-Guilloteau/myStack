@@ -350,6 +350,13 @@ export function LoginPage({ accounts = DEFAULT_ACCOUNTS, onLogin }: LoginPagePro
           </section>
         </div>
       </main>
+      {/* Accès direct à la page collaborative, volontairement sans connexion. */}
+      <a
+        href="/weekend"
+        className="mx-auto mb-6 rounded-md px-3 py-2 text-center text-sm font-medium text-on-surface-variant underline-offset-4 transition-colors hover:text-on-surface hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        Week-end au gîte — sans connexion
+      </a>
     </div>
   );
 }

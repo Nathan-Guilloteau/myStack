@@ -13,11 +13,16 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import WeekendPage from "./weekend/WeekendPage";
 import "./index.css";
+
+// La route /weekend est choisie AVANT le montage de App : ainsi, aucun appel
+// de session ou d'API n'est déclenché et la page collaborative reste sans login.
+const isWeekendRoute = /^\/weekend\/?$/.test(window.location.pathname);
 
 // createRoot(...).render(...) : monte l'app React dans le DOM
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    {isWeekendRoute ? <WeekendPage /> : <App />}
   </React.StrictMode>
 );

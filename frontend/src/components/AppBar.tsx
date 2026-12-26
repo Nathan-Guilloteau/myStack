@@ -12,7 +12,7 @@
 // Capacitor sans fenêtre redimensionnable.
 // ============================================================
 
-import { BookOpen, Layers, Loader2, LogOut, Moon, Plus, Search, Sun } from "lucide-react";
+import { BookOpen, CalendarDays, Layers, Loader2, LogOut, Moon, Plus, Search, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,6 +68,15 @@ export function AppBar({ search, onSearchChange, searchDisabled, onAdd, addDisab
             className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded text-on-surface-variant/60 transition-colors hover:bg-surface-container hover:text-on-surface"
           >
             <BookOpen className="h-4 w-4" strokeWidth={1.75} />
+          </a>
+          {/* Lien additionnel vers la page collaborative autonome, sans login. */}
+          <a
+            href="/weekend"
+            title="Week-end au gîte"
+            aria-label="Ouvrir la page Week-end au gîte"
+            className="ml-1 inline-flex h-6 w-6 items-center justify-center rounded text-on-surface-variant/60 transition-colors hover:bg-surface-container hover:text-on-surface"
+          >
+            <CalendarDays className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </a>
         </div>
 
