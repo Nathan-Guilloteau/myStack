@@ -11,11 +11,9 @@
 // prisma/schema.prisma (commande : npx prisma generate)
 // ============================================================
 
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../db";
 
-// Instance unique du client Prisma (réutilisée pour toutes les requêtes)
-// C'est lui qui traduit nos appels TypeScript en requêtes SQL
-const prisma = new PrismaClient();
+// Instance Prisma unique partagée avec toutes les routes du backend.
 
 // Type Item tel que défini dans schema.prisma (généré par Prisma)
 export type Item = {

@@ -1,23 +1,18 @@
 // src/routes/weekend.ts — État partagé public de la page « Week-end au gîte ».
 //
 // Une seule ligne JSONB contient tout l'état collaboratif, couleurs comprises.
-// Ces routes sont monteées AVANT l'authentification : aucun compte n'est requis.
+// Les routes sont montées AVANT l'authentification : aucun compte n'est requis.
+// Les requêtes utilisent l'instance Prisma unique de src/db.ts, comme les autres
+// routes du backend, afin de réutiliser sa connexion PostgreSQL existante.
 // ============================================================
 
 import { Router } from "express";
-import { Pool } from "pg";
 
 import { asyncHandler } from "../auth";
+import { prisma } from "../db";
 
 const router = Router();
 const WEEKEND_ROW_ID = "main";
-
-// Le pooler Supabase utilisé par myStack accepte une connexion unique.
-// La connexion n'est ouverte qu'au premier appel à la base.
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  max: 1,
-});
 
 interface WeekendRow {
   data: unknown;
@@ -26,18 +21,25 @@ interface WeekendRow {
 
 /** GET /api/weekend — retourne l'état courant ou 404 s'il n'existe pas encore. */
 router.get("/", asyncHandler(async (_req, res) => {
-  const result = await pool.query<WeekendRow>(
-    "SELECT data, updated_at FROM weekend_state WHERE id = $1",
-    [WEEKEND_ROW_ID],
-  );
+  try {
+    const rows = await prisma.$queryRaw<WeekendRow[]>`
+      SELECT data, updated_at
+      FROM weekend_state
+      WHERE id = ${WEEKEND_ROW_ID}
+    `;
 
-  if (result.rows.length === 0) {
-    res.status(404).json({ error: "État du week-end introuvable" });
-    return;
+    if (rows.length === 0) {
+      res.status(404).json({ error: "État du week-end introuvable" });
+      return;
+    }
+
+    const row = rows[0];
+    res.json({ data: row.data, updated_at: row.updated_at });
+  } catch (error) {
+    // Railway doit afficher la cause Prisma réelle, pas seulement un 500 générique.
+    console.error("GET /api/weekend — erreur Prisma :", error);
+    if (!res.headersSent) res.status(500).json({ error: "Erreur interne du serveur" });
   }
-
-  const row = result.rows[0];
-  res.json({ data: row.data, updated_at: row.updated_at });
 }));
 
 /** PUT /api/weekend — upsert last-write-wins de l'objet JSON complet. */
@@ -48,17 +50,22 @@ router.put("/", asyncHandler(async (req, res) => {
     return;
   }
 
-  const result = await pool.query<WeekendRow>(
-    `INSERT INTO weekend_state (id, data, updated_at)
-     VALUES ($1, $2::jsonb, now())
-     ON CONFLICT (id) DO UPDATE
-       SET data = EXCLUDED.data, updated_at = now()
-     RETURNING data, updated_at`,
-    [WEEKEND_ROW_ID, JSON.stringify(data)],
-  );
+  try {
+    const rows = await prisma.$queryRaw<WeekendRow[]>`
+      INSERT INTO weekend_state (id, data, updated_at)
+      VALUES (${WEEKEND_ROW_ID}, CAST(${JSON.stringify(data)} AS jsonb), now())
+      ON CONFLICT (id) DO UPDATE
+        SET data = EXCLUDED.data, updated_at = now()
+      RETURNING data, updated_at
+    `;
 
-  const row = result.rows[0];
-  res.json({ data: row.data, updated_at: row.updated_at });
+    const row = rows[0];
+    if (!row) throw new Error("Aucun état retourné après la sauvegarde Prisma");
+    res.json({ data: row.data, updated_at: row.updated_at });
+  } catch (error) {
+    console.error("PUT /api/weekend — erreur Prisma :", error);
+    if (!res.headersSent) res.status(500).json({ error: "Erreur interne du serveur" });
+  }
 }));
 
 export default router;

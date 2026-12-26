@@ -12,11 +12,8 @@
 // ============================================================
 
 import { Router } from "express";
-import { PrismaClient } from "@prisma/client";
-
 import { asyncHandler, createSession, deleteSession, userForToken, verifyPin } from "../auth";
-
-const prisma = new PrismaClient();
+import { prisma } from "../db";
 const router = Router();
 
 // ------------------------------------------------------------

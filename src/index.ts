@@ -11,7 +11,7 @@
 import "./env";
 import express from "express";
 import cors from "cors";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "./db";
 import itemsRouter from "./routes/items";
 import authRouter from "./routes/auth";
 import weekendRouter from "./routes/weekend";
@@ -22,8 +22,6 @@ import { metricsMiddleware, renderMetrics, dbUp, frontPageViewsTotal, ciSmokeSuc
 import swaggerUi from "swagger-ui-express";
 
 import { openApiSpec } from "./swagger";
-
-const prisma = new PrismaClient();
 
 // Création de l'application Express
 const app = express();

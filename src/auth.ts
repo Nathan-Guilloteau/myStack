@@ -18,9 +18,7 @@
 
 import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import type { Request, Response, NextFunction } from "express";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { prisma } from "./db";
 
 /** Durée de vie d'une session : 7 jours (ms). */
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
