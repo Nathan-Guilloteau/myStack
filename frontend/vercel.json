@@ -4,6 +4,10 @@
     {
       "source": "/p/v",
       "destination": "https://mystack-production-1fb2f452.up.railway.app/p/v"
+    },
+    {
+      "source": "/weekend",
+      "destination": "/index.html"
     }
   ]
 }
