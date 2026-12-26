@@ -38,7 +38,7 @@ router.get("/", asyncHandler(async (_req, res) => {
   } catch (error) {
     // Railway doit afficher la cause Prisma réelle, pas seulement un 500 générique.
     console.error("GET /api/weekend — erreur Prisma :", error);
-    if (!res.headersSent) res.status(500).json({ error: "Erreur interne du serveur", detail: error instanceof Error ? error.message : String(error) });
+    if (!res.headersSent) res.status(500).json({ error: "Erreur interne du serveur" });
   }
 }));
 
@@ -64,7 +64,7 @@ router.put("/", asyncHandler(async (req, res) => {
     res.json({ data: row.data, updated_at: row.updated_at });
   } catch (error) {
     console.error("PUT /api/weekend — erreur Prisma :", error);
-    if (!res.headersSent) res.status(500).json({ error: "Erreur interne du serveur", detail: error instanceof Error ? error.message : String(error) });
+    if (!res.headersSent) res.status(500).json({ error: "Erreur interne du serveur" });
   }
 }));
 
