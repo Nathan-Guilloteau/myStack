@@ -43,6 +43,18 @@ const ACTIVITY_GROUPS: Array<{ id: DayId | null; label: string }> = [
 /** Clé React utilisée pour identifier la colonne qui reçoit le glisser-déposer. */
 type ActivityGroupKey = DayId | "undated";
 
+/** Ordre d'affichage des moments dans une colonne de jour. */
+function momentRank(moment: ActivityMoment | null): number {
+  if (!moment) return ACTIVITY_MOMENTS.length;
+  const index = ACTIVITY_MOMENTS.findIndex((item) => item.id === moment);
+  return index === -1 ? ACTIVITY_MOMENTS.length : index;
+}
+
+/** Trie les activités datées sans modifier le tableau source de l'état. */
+function compareActivitiesByMoment(a: Activity, b: Activity): number {
+  return momentRank(a.moment) - momentRank(b.moment);
+}
+
 interface ActivityFormValues {
   day: DayId | null;
   moment: ActivityMoment | null;
@@ -287,7 +299,7 @@ function ActivityDetailDialog({
         )}
 
         <div>
-          <Label>Proposants</Label>
+          <Label>Organisateurs / proposants</Label>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {proposers.map((name) => (
               <PersonBadge key={normalizeParticipantName(name)} name={name} onRemove={() => onRemoveProposer(name)} removeLabel={`Retirer ${name} des proposants`} />
@@ -300,12 +312,13 @@ function ActivityDetailDialog({
         </div>
 
         <div>
-          <Label>Ça m'intéresse</Label>
+          <Label>Personnes intéressées ({interested.length})</Label>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {interested.map((name) => (
               <PersonBadge key={normalizeParticipantName(name)} name={name} onRemove={() => onRemoveInterested(name)} removeLabel={`Retirer ${name} des personnes intéressées`} />
             ))}
           </div>
+          {interested.length === 0 && <p className="mt-2 text-sm text-on-surface-variant">Aucune personne intéressée pour le moment.</p>}
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
             <NameField value={interestedName} onChange={setInterestedName} names={names} className="flex-1" />
             <Button type="button" variant="secondary" size="sm" className="shrink-0" onClick={handleAddInterested}><Heart aria-hidden="true" /> Ça m'intéresse</Button>
@@ -332,10 +345,9 @@ interface ActivityCardProps {
   onDragStart: () => void;
   onDragEnd: () => void;
   onRemoveProposer: (name: string) => void;
-  onRemoveInterested: (name: string) => void;
 }
 
-/** Résumé cliquable et draggable d'une activité, sans compteurs. */
+/** Résumé cliquable et draggable avec proposants et compteur d'intérêts. */
 function ActivityCard({
   activity,
   isDragging,
@@ -343,7 +355,6 @@ function ActivityCard({
   onDragStart,
   onDragEnd,
   onRemoveProposer,
-  onRemoveInterested,
 }: ActivityCardProps) {
   const isUndated = !activity.day || !activity.moment;
   const momentLabel = activity.moment ? ACTIVITY_MOMENTS.find((moment) => moment.id === activity.moment)?.label ?? activity.moment : "Moment à préciser";
@@ -396,18 +407,22 @@ function ActivityCard({
           <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary"><Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Modifier</span>
         </span>
       </button>
-      <div className="mt-2 flex flex-wrap gap-1.5" onClick={(event) => event.stopPropagation()}>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5" onClick={(event) => event.stopPropagation()}>
         {isUndated ? <Badge variant="secondary">À dater</Badge> : <Badge variant="secondary">{momentLabel}</Badge>}
+        <Badge
+          variant="outline"
+          className="inline-flex items-center gap-1"
+          title={`${activity.interested.length} personne(s) « ça m'intéresse »`}
+          aria-label={`${activity.interested.length} personne(s) « ça m'intéresse »`}
+        >
+          <Heart className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+          <span>{activity.interested.length}</span>
+        </Badge>
       </div>
       <div className="mt-2 flex flex-col gap-2" onClick={(event) => event.stopPropagation()}>
         {activity.proposers.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {activity.proposers.map((name) => <PersonBadge key={normalizeParticipantName(name)} name={name} onRemove={() => onRemoveProposer(name)} removeLabel={`Retirer ${name} des proposants`} />)}
-          </div>
-        )}
-        {activity.interested.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {activity.interested.map((name) => <PersonBadge key={normalizeParticipantName(name)} name={name} onRemove={() => onRemoveInterested(name)} removeLabel={`Retirer ${name} des personnes intéressées`} />)}
           </div>
         )}
         {activity.proposers.length === 0 && activity.interested.length === 0 && <span className="text-xs text-on-surface-variant">Aucune personne inscrite</span>}
@@ -567,7 +582,9 @@ export function ActivitiesSection({ data, setData, names }: WeekendSectionProps)
           const isDragOver = dragOverGroup === groupKey;
           const groupActivities = group.id === null
             ? data.activities.filter((activity) => !activity.day || !activity.moment)
-            : data.activities.filter((activity) => activity.day === group.id && activity.moment !== null);
+            : data.activities
+                .filter((activity) => activity.day === group.id && activity.moment !== null)
+                .sort(compareActivitiesByMoment);
           return (
             <Card
               key={groupKey}
@@ -607,7 +624,6 @@ export function ActivitiesSection({ data, setData, names }: WeekendSectionProps)
                     onDragStart={() => setDraggedActivityId(activity.id)}
                     onDragEnd={finishDrag}
                     onRemoveProposer={(name) => removeProposer(activity.id, name)}
-                    onRemoveInterested={(name) => removeInterested(activity.id, name)}
                   />
                 ))}
                 {groupActivities.length === 0 && <p className="text-sm text-on-surface-variant">{group.id === null ? "Aucune activité à dater." : "Aucune activité pour ce jour."}</p>}
