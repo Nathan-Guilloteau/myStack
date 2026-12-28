@@ -212,9 +212,10 @@ function MealDetailDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      className="max-h-[90vh] w-[calc(100%-2rem)] max-w-3xl overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-0 text-on-surface shadow-xl"
+      className="z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-3xl overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-0 text-on-surface shadow-xl max-sm:inset-0 max-sm:m-0 max-sm:h-full max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0"
     >
-      <form onSubmit={handleSave} className="flex max-h-[90vh] flex-col gap-5 overflow-y-auto p-5 sm:p-6">
+      <form onSubmit={handleSave} className="flex h-full min-h-0 flex-col sm:h-auto sm:max-h-[90vh]">
+        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5 sm:p-6">
         <div>
           <h2 className="text-lg font-semibold">{title.trim() ? "Modifier le repas" : displayTitle}</h2>
           <p className="mt-1 text-sm text-on-surface-variant">Les inscriptions sont mises à jour immédiatement. Valide pour enregistrer la note et les informations.</p>
@@ -270,8 +271,9 @@ function MealDetailDialog({
           />
         </div>
 
+        </div>
         {error && <p className="text-sm text-error" role="alert">{error}</p>}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-outline-variant bg-surface-lowest p-4">
           <Button type="button" variant="destructive" onClick={onDelete}>
             <Trash2 aria-hidden="true" /> Supprimer
           </Button>

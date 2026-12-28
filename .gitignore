@@ -24,3 +24,4 @@ archi/.structurizr/
 
 # Exports HTML des maquettes Stitch (documents de travail, pas du code)
 stitch-maquettes/
+.chrome-weekend-test/
