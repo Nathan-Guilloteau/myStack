@@ -270,10 +270,11 @@ interface BedPlaceFieldProps {
   placeIndex: number;
   names: string[];
   onAssign: (name: string) => void;
+  className?: string;
 }
 
 /** Champ local d'une place libre, validé sans interrompre la frappe du nom. */
-function BedPlaceField({ capacity, placeIndex, names, onAssign }: BedPlaceFieldProps) {
+function BedPlaceField({ capacity, placeIndex, names, onAssign, className }: BedPlaceFieldProps) {
   const [draft, setDraft] = useState("");
 
   function commitName(value: string) {
@@ -293,6 +294,7 @@ function BedPlaceField({ capacity, placeIndex, names, onAssign }: BedPlaceFieldP
       onCommit={commitName}
       names={names}
       label={capacity > 1 ? `Ton nom — place ${placeIndex + 1}` : "Ton nom"}
+      className={className}
     />
   );
 }
@@ -536,12 +538,18 @@ export function RoomsSection({ data, setData, names }: WeekendSectionProps) {
                       </Button>
                     </div>
                   </div>
-                  <div className={`mt-3 grid gap-3 ${bed.capacity > 1 ? "sm:grid-cols-2" : ""}`}>
+                  <div className={`mt-3 flex flex-wrap gap-3 sm:grid ${bed.capacity > 1 ? "sm:grid-cols-2" : ""}`}>
                     {Array.from({ length: bed.capacity }, (_, placeIndex) => {
                       const assignedName = bed.assignedTo[placeIndex] ?? "";
                       const isAssigned = assignedName.trim().length > 0;
                       return isAssigned ? (
-                        <div key={placeIndex} className="flex min-h-9 items-center">
+                        <div
+                          key={placeIndex}
+                          className={cn(
+                            "order-1 flex min-h-9 min-w-0 items-center sm:order-0 sm:w-auto",
+                            bed.capacity === 1 ? "w-full" : "w-[calc(50%-0.375rem)]",
+                          )}
+                        >
                           <PersonBadge
                             name={assignedName}
                             onRemove={() => assignBed(room.id, bed.id, placeIndex, "")}
@@ -551,6 +559,7 @@ export function RoomsSection({ data, setData, names }: WeekendSectionProps) {
                       ) : (
                         <BedPlaceField
                           key={placeIndex}
+                          className="order-2 w-full sm:order-0 sm:w-auto"
                           capacity={bed.capacity}
                           placeIndex={placeIndex}
                           names={names}
