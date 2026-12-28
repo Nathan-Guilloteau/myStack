@@ -28,7 +28,7 @@ import { createId, DAYS } from "../data";
 import { normalizeParticipantName } from "../personColor";
 import { addNameToList, removeNameFromList } from "../personList";
 import type { DayId, Meal, MealType, WeekendSectionProps } from "../types";
-import { getMealTypeLabel, MEAL_TYPES, normalizeMealType } from "../mealType";
+import { getMealTypeLabel, getMealTypeRank, MEAL_TYPES, normalizeMealType } from "../mealType";
 import { DaySelect, selectClassName } from "./DaySelect";
 import { NameField } from "./NameField";
 import { PersonBadge } from "./PersonBadge";
@@ -412,7 +412,10 @@ export function MealsSection({ data, setData, names }: WeekendSectionProps) {
 
       <div className="grid items-start gap-4 lg:grid-cols-3">
         {DAYS.map((day) => {
-          const dayMeals = data.meals.filter((meal) => meal.day === day.id);
+          const dayMeals = data.meals
+            .filter((meal) => meal.day === day.id)
+            // `filter` crée un nouveau tableau : ce tri n'altère pas l'état partagé.
+            .sort((first, second) => getMealTypeRank(first.type) - getMealTypeRank(second.type));
           return (
             <Card key={day.id} className="border-outline-variant bg-surface-lowest shadow-sm">
               <CardHeader className="flex-row items-center justify-between space-y-0 p-4 pb-3">

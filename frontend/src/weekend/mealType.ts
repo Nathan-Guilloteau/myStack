@@ -9,6 +9,7 @@ import type { Meal, MealType } from "./types";
 export const MEAL_TYPES: Array<{ id: MealType; label: string }> = [
   { id: "petit-dejeuner", label: "Petit-déjeuner" },
   { id: "midi", label: "Midi" },
+  { id: "gouter", label: "Goûter" },
   { id: "soir", label: "Soir" },
   { id: "autre", label: "Autre" },
 ];
@@ -26,6 +27,12 @@ export function getMealTypeLabel(value: unknown): string {
 /** Normalise un type absent ou invalide en « autre ». */
 export function normalizeMealType(value: unknown): MealType {
   return isMealType(value) ? value : "autre";
+}
+
+/** Position d'un type dans l'ordre d'affichage, avec repli sur « Autre ». */
+export function getMealTypeRank(value: unknown): number {
+  const normalizedType = normalizeMealType(value);
+  return MEAL_TYPES.findIndex((item) => item.id === normalizedType);
 }
 
 /** Ajoute le type « autre » aux repas existants qui en sont dépourvus. */

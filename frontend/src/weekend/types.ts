@@ -38,7 +38,7 @@ export interface Room {
 }
 
 /** Types de repas disponibles dans le formulaire et les résumés. */
-export type MealType = "petit-dejeuner" | "midi" | "soir" | "autre";
+export type MealType = "petit-dejeuner" | "midi" | "gouter" | "soir" | "autre";
 
 /** Un repas rattaché à une journée, avec plusieurs inscrits possible. */
 export interface Meal {
