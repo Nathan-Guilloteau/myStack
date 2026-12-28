@@ -55,6 +55,16 @@ function MealTypeSelect({ id, value, onChange }: MealTypeSelectProps) {
   );
 }
 
+/** Construit le titre visible d'un repas, sans modifier son nom enregistré. */
+function getMealDisplayTitle(meal: Pick<Meal, "title" | "type" | "day">): string {
+  // Un nom saisi par un participant reste prioritaire, y compris après rechargement.
+  const existingTitle = meal.title?.trim() ?? "";
+  if (existingTitle) return existingTitle;
+  // À défaut de nom, le type et le jour suffisent à identifier le repas à l'écran.
+  const dayLabel = DAYS.find((day) => day.id === meal.day)?.label ?? "Jour à définir";
+  return `${getMealTypeLabel(meal.type)} — ${dayLabel}`;
+}
+
 interface MealFormValues {
   day: DayId;
   type: MealType;
@@ -80,7 +90,6 @@ function AddMealDialog({ open, defaultDay, names, onClose, onSave }: AddMealDial
   const [title, setTitle] = useState("");
   const [cookToAdd, setCookToAdd] = useState("");
   const [item, setItem] = useState("");
-  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -89,15 +98,11 @@ function AddMealDialog({ open, defaultDay, names, onClose, onSave }: AddMealDial
     setTitle("");
     setCookToAdd("");
     setItem("");
-    setError("");
   }, [open, defaultDay]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!title.trim()) {
-      setError("Renseigne le nom du repas.");
-      return;
-    }
+    // Le nom est facultatif : un repas sans titre reste enregistrable.
     onSave({ day, type, title: title.trim(), cookToAdd: cookToAdd.trim(), item: item.trim() });
   }
 
@@ -131,7 +136,6 @@ function AddMealDialog({ open, defaultDay, names, onClose, onSave }: AddMealDial
           <Label htmlFor="meal-item">Qu'est-ce que tu ramènes ?</Label>
           <Input id="meal-item" value={item} onChange={(event) => setItem(event.target.value)} placeholder="Ex. Des pâtes et une salade" />
         </div>
-        {error && <p className="text-sm text-error" role="alert">{error}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
           <Button type="submit">Ajouter le repas</Button>
@@ -171,6 +175,8 @@ function MealDetailDialog({
   const [error, setError] = useState("");
   const mealId = meal?.id;
   const cooks = meal?.cooks ?? [];
+  // Ce libellé suit les choix du formulaire et sert de titre si le nom est vide.
+  const displayTitle = getMealDisplayTitle({ title, day, type });
 
   useEffect(() => {
     if (!open || !meal) return;
@@ -186,10 +192,7 @@ function MealDetailDialog({
 
   function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!title.trim()) {
-      setError("Renseigne le nom du repas.");
-      return;
-    }
+    // Un titre vide est valide : l'affichage utilisera le type et le jour.
     onSave({ day, type, title: title.trim(), item: item.trim() });
     onClose();
   }
@@ -212,7 +215,7 @@ function MealDetailDialog({
     >
       <form onSubmit={handleSave} className="flex max-h-[90vh] flex-col gap-5 overflow-y-auto p-5 sm:p-6">
         <div>
-          <h2 className="text-lg font-semibold">Modifier le repas</h2>
+          <h2 className="text-lg font-semibold">{title.trim() ? "Modifier le repas" : displayTitle}</h2>
           <p className="mt-1 text-sm text-on-surface-variant">Les inscriptions sont mises à jour immédiatement. Valide pour enregistrer la note et les informations.</p>
         </div>
 
@@ -289,6 +292,7 @@ interface MealCardProps {
 
 /** Résumé d'un repas avec les noms des inscrits, sans compteur ni note. */
 function MealCard({ meal, onOpen, onRemoveCook }: MealCardProps) {
+  const displayTitle = getMealDisplayTitle(meal);
   return (
     <div className="cursor-pointer rounded-lg border border-outline-variant bg-background p-3" onClick={onOpen}>
       <button
@@ -297,13 +301,13 @@ function MealCard({ meal, onOpen, onRemoveCook }: MealCardProps) {
           event.stopPropagation();
           onOpen();
         }}
-        aria-label={`Ouvrir ${meal.title}`}
+        aria-label={`Ouvrir ${displayTitle}`}
         className="block w-full rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="flex items-start gap-2">
           <Utensils className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1">
-            <span className="block font-medium">{meal.title}</span>
+            <span className="block font-medium">{displayTitle}</span>
           </span>
           <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary">
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Modifier
@@ -391,7 +395,7 @@ export function MealsSection({ data, setData, names }: WeekendSectionProps) {
   }
 
   function deleteMeal(meal: Meal) {
-    if (!window.confirm(`Supprimer le repas « ${meal.title} » ?`)) return;
+    if (!window.confirm(`Supprimer le repas « ${getMealDisplayTitle(meal)} » ?`)) return;
     setData((previous) => ({ ...previous, meals: previous.meals.filter((item) => item.id !== meal.id) }));
     setDetailMealId(null);
   }
