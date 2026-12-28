@@ -92,14 +92,14 @@ export function MobileBottomNav() {
               onClick={(event) => handleNavigate(event, item.id)}
               aria-current={isActive ? "location" : undefined}
               className={cn(
-                "flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                "flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-1 text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:text-[11px]",
                 isActive
                   ? "bg-primary/10 text-primary"
                   : "text-on-surface-variant hover:bg-accent hover:text-on-surface",
               )}
             >
               <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span className="max-w-full truncate text-center leading-tight">{item.label}</span>
+              <span className="max-w-full text-center leading-tight break-words">{item.label}</span>
             </a>
           );
         })}
