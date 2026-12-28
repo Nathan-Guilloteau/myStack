@@ -109,9 +109,10 @@ function AddMealDialog({ open, defaultDay, names, onClose, onSave }: AddMealDial
     <Dialog
       open={open}
       onClose={onClose}
-      className="w-[calc(100%-2rem)] max-w-lg rounded-xl border border-outline-variant bg-surface-lowest p-0 text-on-surface shadow-xl"
+      className="z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest p-0 text-on-surface shadow-xl max-sm:inset-0 max-sm:m-0 max-sm:h-full max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0"
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-5 sm:p-6">
+      <form onSubmit={handleSubmit} className="flex h-full min-h-0 flex-col sm:h-auto sm:max-h-[90vh]">
+        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-5 sm:p-6">
         <div>
           <h2 className="text-lg font-semibold">Ajouter un repas</h2>
           <p className="mt-1 text-sm text-on-surface-variant">Le nom ajouté ici sera le premier inscrit, sans remplacer personne.</p>
@@ -127,15 +128,16 @@ function AddMealDialog({ open, defaultDay, names, onClose, onSave }: AddMealDial
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="meal-title">Repas</Label>
-            <Input id="meal-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ex. Dîner" autoFocus />
+            <Input id="meal-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ex. Plat ou dessert" autoFocus />
           </div>
         </div>
         <NameField value={cookToAdd} onChange={setCookToAdd} names={names} label="Ton nom (cuisinier)" />
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="meal-item">Qu'est-ce que tu ramènes ?</Label>
+          <Label htmlFor="meal-item">Détail du plat ou du dessert</Label>
           <Input id="meal-item" value={item} onChange={(event) => setItem(event.target.value)} placeholder="Ex. Des pâtes et une salade" />
         </div>
-        <div className="flex justify-end gap-2">
+        </div>
+        <div className="flex shrink-0 justify-end gap-2 border-t border-outline-variant bg-surface-lowest p-4">
           <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
           <Button type="submit">Ajouter le repas</Button>
         </div>
@@ -258,7 +260,7 @@ function MealDetailDialog({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="meal-detail-item">Ce que tu ramènes</Label>
+          <Label htmlFor="meal-detail-item">Détail du plat ou du dessert</Label>
           <Textarea
             id="meal-detail-item"
             value={item}
