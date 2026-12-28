@@ -130,16 +130,40 @@ function DrinkRow({
 
   return (
     <div>
-      {/* Mobile : uniquement le nom, cliquable pour ouvrir la modale des détails. */}
-      <button
-        type="button"
+      {/* Mobile : nom cliquable + badges responsables compacts, sans input. */}
+      <div
+        className="flex w-full items-center gap-1 px-0 py-1 text-left text-xs font-medium sm:hidden"
         onClick={onOpenMobile}
-        className="flex w-full items-center px-0 py-1 text-left text-xs font-medium sm:hidden"
-        title={`Ouvrir les détails de ${drink.name}`}
-        aria-label={`Ouvrir les détails de ${drink.name}`}
       >
-        <span className="min-w-0 flex-1 truncate">{drink.name}</span>
-      </button>
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpenMobile();
+          }}
+          className="min-w-0 flex-1 truncate text-left"
+          title={`Ouvrir les détails de ${drink.name}`}
+          aria-label={`Ouvrir les détails de ${drink.name}`}
+        >
+          {drink.name}
+        </button>
+        {drink.responsibles.length > 0 && (
+          <div
+            className="flex max-w-[65%] min-w-0 flex-wrap items-center justify-end gap-1"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {drink.responsibles.map((name) => (
+              <PersonBadge
+                key={normalizeParticipantName(name)}
+                name={name}
+                onRemove={() => onRemoveResponsible(name)}
+                removeLabel={`Retirer ${name} de cette boisson`}
+                className="max-w-16 shrink-0 gap-0.5 px-1 py-0 text-[10px] [&>button]:p-1"
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Web : la ligne complète ouvre la modale, sauf depuis ses contrôles. */}
       <div

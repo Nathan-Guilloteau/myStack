@@ -132,16 +132,40 @@ function MaterialRow({
 
   return (
     <div>
-      {/* Mobile : uniquement le nom, cliquable pour ouvrir la modale des détails. */}
-      <button
-        type="button"
+      {/* Mobile : nom cliquable + badges responsables compacts, sans input. */}
+      <div
+        className="flex w-full items-center gap-1 px-0 py-1 text-left text-xs font-medium sm:hidden"
         onClick={onOpenMobile}
-        className="flex w-full items-center px-0 py-1 text-left text-xs font-medium sm:hidden"
-        title={`Ouvrir les détails de ${material.name}`}
-        aria-label={`Ouvrir les détails de ${material.name}`}
       >
-        <span className="min-w-0 flex-1 truncate">{material.name}</span>
-      </button>
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpenMobile();
+          }}
+          className="min-w-0 flex-1 truncate text-left"
+          title={`Ouvrir les détails de ${material.name}`}
+          aria-label={`Ouvrir les détails de ${material.name}`}
+        >
+          {material.name}
+        </button>
+        {material.responsibles.length > 0 && (
+          <div
+            className="flex max-w-[65%] min-w-0 flex-wrap items-center justify-end gap-1"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {material.responsibles.map((name) => (
+              <PersonBadge
+                key={normalizeParticipantName(name)}
+                name={name}
+                onRemove={() => onRemoveResponsible(name)}
+                removeLabel={`Retirer ${name} de ce matériel`}
+                className="max-w-16 shrink-0 gap-0.5 px-1 py-0 text-[10px] [&>button]:p-1"
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Web : le rendu complet est masqué sur mobile, donc aucun badge ou input. */}
       <div className="hidden items-center gap-1 py-1 sm:flex sm:gap-2 sm:py-2">
