@@ -367,8 +367,8 @@ function CarCard({ car, onOpen, onRemoveDriver, onRemovePassenger }: CarCardProp
         : "Aucun trajet";
 
   return (
-    <div className="cursor-pointer rounded-lg border border-outline-variant bg-surface-lowest p-4" onClick={onOpen}>
-      <div className="flex items-start gap-3">
+    <div className="cursor-pointer w-full min-w-0 max-w-full rounded-lg border border-outline-variant bg-surface-lowest p-4" onClick={onOpen}>
+      <div className="flex min-w-0 items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-container text-primary"><Car className="h-5 w-5" aria-hidden="true" /></span>
         <div className="min-w-0 flex-1" onClick={(event) => event.stopPropagation()}>
           <div className="flex flex-wrap items-center gap-2">
@@ -377,7 +377,7 @@ function CarCard({ car, onOpen, onRemoveDriver, onRemovePassenger }: CarCardProp
           </div>
           <p className="mt-1 text-xs text-on-surface-variant">{car.seats} place(s)</p>
         </div>
-        <Button type="button" variant="ghost" size="sm" onClick={(event) => { event.stopPropagation(); onOpen(); }}><Pencil aria-hidden="true" /> Modifier</Button>
+        <Button type="button" variant="ghost" size="sm" className="shrink-0" onClick={(event) => { event.stopPropagation(); onOpen(); }}><Pencil aria-hidden="true" /> Modifier</Button>
       </div>
       <div className="mt-3 flex flex-col gap-2" onClick={(event) => event.stopPropagation()}>
         {car.offersOutbound && (
@@ -450,11 +450,13 @@ export function CarpoolSection({ data, setData, names }: WeekendSectionProps) {
       ...previous,
       cars: previous.cars.map((car) => {
         if (car.id !== carId) return car;
+        // La modale peut réactiver un trajet avant « Valider » : son état local
+        // est alors plus récent que la voiture persistée dans le parent.
+        // Le formulaire n’affiche le volet que s’il est actif, donc ces gardes
+        // seraient injustes et bloqueraient l’ajout du passager.
         if (direction === "outbound") {
-          if (!car.offersOutbound) return car;
           return { ...car, passengers: addNameToList(car.passengers, name) };
         }
-        if (!car.offersReturn) return car;
         return { ...car, returnPassengers: addNameToList(car.returnPassengers, name) };
       }),
     }));
