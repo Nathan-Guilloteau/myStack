@@ -405,7 +405,6 @@ export function MealsSection({ data, setData, names }: WeekendSectionProps) {
           <Utensils className="h-5 w-5 text-primary" aria-hidden="true" />
           <h2 id="meals-title" className="text-xl font-semibold tracking-tight">Repas &amp; cuisine</h2>
         </div>
-        <p className="mt-1 text-sm text-on-surface-variant">Clique sur un repas pour ouvrir sa grande modale d'édition.</p>
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-3">

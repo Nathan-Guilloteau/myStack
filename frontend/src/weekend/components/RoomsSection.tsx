@@ -470,9 +470,6 @@ export function RoomsSection({ data, setData, names }: WeekendSectionProps) {
             <BedDouble className="h-5 w-5 text-primary" aria-hidden="true" />
             <h2 id="rooms-title" className="text-xl font-semibold tracking-tight">Chambres &amp; lits</h2>
           </div>
-          <p className="mt-1 text-sm text-on-surface-variant">
-            Attribue chaque place en inscrivant ton nom. Les lits apportés sont aussi possibles.
-          </p>
         </div>
         <Button type="button" onClick={openAddRoom}>
           <Plus aria-hidden="true" /> Ajouter une chambre

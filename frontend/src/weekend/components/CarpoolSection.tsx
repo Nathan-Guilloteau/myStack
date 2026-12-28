@@ -482,7 +482,6 @@ export function CarpoolSection({ data, setData, names }: WeekendSectionProps) {
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2"><Car className="h-5 w-5 text-primary" aria-hidden="true" /><h2 id="carpool-title" className="text-xl font-semibold tracking-tight">Covoiturage</h2></div>
-          <p className="mt-1 text-sm text-on-surface-variant">Clique sur une voiture pour la modifier dans une grande modale.</p>
         </div>
         <Button type="button" onClick={() => setAddDialogOpen(true)}><Plus aria-hidden="true" /> Ajouter une voiture</Button>
       </div>

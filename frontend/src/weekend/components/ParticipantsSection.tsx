@@ -30,9 +30,6 @@ export function ParticipantsSection({ participants }: ParticipantsSectionProps) 
             <h2 id="participants-title" className="text-xl font-semibold tracking-tight">Participants</h2>
             <Badge variant="secondary">{participants.length}</Badge>
           </div>
-          <p className="mt-1 text-sm text-on-surface-variant">
-            La liste se met à jour automatiquement dès qu'un nom est inscrit.
-          </p>
         </div>
       </div>
 

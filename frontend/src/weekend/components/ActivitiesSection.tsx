@@ -570,7 +570,6 @@ export function ActivitiesSection({ data, setData, names }: WeekendSectionProps)
             <CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" />
             <h2 id="activities-title" className="text-xl font-semibold tracking-tight">Activités</h2>
           </div>
-          <p className="mt-1 text-sm text-on-surface-variant">Clique pour modifier. Sur desktop, glisse une carte vers une autre colonne ; sur mobile, passe par la modale.</p>
         </div>
         <Button type="button" onClick={() => openAddActivity()}><Plus aria-hidden="true" /> Proposer une activité</Button>
       </div>

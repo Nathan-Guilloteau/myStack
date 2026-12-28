@@ -19,6 +19,7 @@ import { ParticipantColorProvider } from "./ParticipantColorContext";
 import { useParticipantColors } from "./useParticipantColors";
 import { useWeekendRemoteData } from "./useWeekendRemoteData";
 import { CarpoolSection } from "./components/CarpoolSection";
+import { DesktopSideNav } from "./components/DesktopSideNav";
 import { MaterialSection } from "./components/MaterialSection";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { ParticipantsSection } from "./components/ParticipantsSection";
@@ -44,7 +45,7 @@ export default function WeekendPage() {
 
   return (
     <ParticipantColorProvider assignments={colorAssignments}>
-    <div className="min-h-screen bg-background pb-24 text-foreground md:pb-0">
+    <div className="min-h-screen bg-background pb-24 text-foreground md:pb-0 md:pl-48">
       <header className="border-b border-outline-variant bg-surface-lowest">
         <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-3">
@@ -102,25 +103,6 @@ export default function WeekendPage() {
             </div>
           </div>
 
-          <nav aria-label="Sections du week-end" className="mt-6 hidden flex-wrap gap-2 md:flex">
-            {[
-              ["#participants", "Participants"],
-              ["#chambres", "Chambres & lits"],
-              ["#repas", "Repas & cuisine"],
-              ["#boissons", "Boissons"],
-              ["#activites", "Activités"],
-              ["#covoiturage", "Covoiturage"],
-              ["#materiel", "Matériel"],
-            ].map(([href, label]) => (
-              <a
-                key={href}
-                href={href}
-                className="rounded-full border border-outline-variant bg-background px-3 py-1.5 text-xs font-medium text-on-surface-variant transition-colors hover:border-primary/50 hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
         </div>
       </header>
 
@@ -147,6 +129,7 @@ export default function WeekendPage() {
       <footer className="border-t border-outline-variant px-4 py-6 text-center text-xs text-on-surface-variant">
         Week-end au gîte · état partagé via Supabase · myStack
       </footer>
+      <DesktopSideNav />
       <MobileBottomNav />
     </div>
     </ParticipantColorProvider>

@@ -427,7 +427,6 @@ export function DrinksSection({ data, setData, names }: WeekendSectionProps) {
             <GlassWater className="h-5 w-5 text-primary" aria-hidden="true" />
             <h2 id="drinks-title" className="text-lg font-semibold tracking-tight sm:text-xl">Boissons</h2>
           </div>
-          <p className="mt-0.5 text-xs text-on-surface-variant sm:mt-1 sm:text-sm">Classe les boissons par jour et ajoute un responsable en un clic.</p>
         </div>
         <Button type="button" onClick={() => setDialogOpen(true)}>
           <Plus aria-hidden="true" /> Ajouter une boisson
