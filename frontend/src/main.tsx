@@ -20,6 +20,9 @@ import "./index.css";
 // de session ou d'API n'est déclenché et la page collaborative reste sans login.
 const isWeekendRoute = /^\/weekend\/?$/.test(window.location.pathname);
 
+// Titre de l'onglet propre à chaque route.
+document.title = isWeekendRoute ? "WeekendPotos" : "myStack — Gestion des items";
+
 // createRoot(...).render(...) : monte l'app React dans le DOM
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

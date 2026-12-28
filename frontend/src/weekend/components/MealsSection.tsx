@@ -10,6 +10,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Pencil, Plus, Trash2, Utensils } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -26,19 +27,43 @@ import { Textarea } from "@/components/ui/textarea";
 import { createId, DAYS } from "../data";
 import { normalizeParticipantName } from "../personColor";
 import { addNameToList, removeNameFromList } from "../personList";
-import type { DayId, Meal, WeekendSectionProps } from "../types";
-import { DaySelect } from "./DaySelect";
+import type { DayId, Meal, MealType, WeekendSectionProps } from "../types";
+import { getMealTypeLabel, MEAL_TYPES, normalizeMealType } from "../mealType";
+import { DaySelect, selectClassName } from "./DaySelect";
 import { NameField } from "./NameField";
 import { PersonBadge } from "./PersonBadge";
 
+interface MealTypeSelectProps {
+  id: string;
+  value: MealType;
+  onChange: (type: MealType) => void;
+}
+
+/** Select partagé par les modales de création et d'édition d'un repas. */
+function MealTypeSelect({ id, value, onChange }: MealTypeSelectProps) {
+  return (
+    <select
+      id={id}
+      value={value}
+      onChange={(event) => onChange(normalizeMealType(event.target.value))}
+      className={selectClassName}
+    >
+      {MEAL_TYPES.map((item) => (
+        <option key={item.id} value={item.id}>{item.label}</option>
+      ))}
+    </select>
+  );
+}
+
 interface MealFormValues {
   day: DayId;
+  type: MealType;
   title: string;
   cookToAdd: string;
   item: string;
 }
 
-type MealDetailsValues = Pick<Meal, "day" | "title" | "item">;
+type MealDetailsValues = Pick<Meal, "day" | "type" | "title" | "item">;
 
 interface AddMealDialogProps {
   open: boolean;
@@ -51,6 +76,7 @@ interface AddMealDialogProps {
 /** Formulaire pour créer un nouveau repas, avec un premier inscrit optionnel. */
 function AddMealDialog({ open, defaultDay, names, onClose, onSave }: AddMealDialogProps) {
   const [day, setDay] = useState<DayId>(defaultDay);
+  const [type, setType] = useState<MealType>("autre");
   const [title, setTitle] = useState("");
   const [cookToAdd, setCookToAdd] = useState("");
   const [item, setItem] = useState("");
@@ -59,6 +85,7 @@ function AddMealDialog({ open, defaultDay, names, onClose, onSave }: AddMealDial
   useEffect(() => {
     if (!open) return;
     setDay(defaultDay);
+    setType("autre");
     setTitle("");
     setCookToAdd("");
     setItem("");
@@ -71,7 +98,7 @@ function AddMealDialog({ open, defaultDay, names, onClose, onSave }: AddMealDial
       setError("Renseigne le nom du repas.");
       return;
     }
-    onSave({ day, title: title.trim(), cookToAdd: cookToAdd.trim(), item: item.trim() });
+    onSave({ day, type, title: title.trim(), cookToAdd: cookToAdd.trim(), item: item.trim() });
   }
 
   return (
@@ -85,10 +112,14 @@ function AddMealDialog({ open, defaultDay, names, onClose, onSave }: AddMealDial
           <h2 className="text-lg font-semibold">Ajouter un repas</h2>
           <p className="mt-1 text-sm text-on-surface-variant">Le nom ajouté ici sera le premier inscrit, sans remplacer personne.</p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="meal-day">Journée</Label>
             <DaySelect id="meal-day" value={day} onChange={setDay} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="meal-type">Type de repas</Label>
+            <MealTypeSelect id="meal-type" value={type} onChange={setType} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="meal-title">Repas</Label>
@@ -134,6 +165,7 @@ function MealDetailDialog({
 }: MealDetailDialogProps) {
   const [title, setTitle] = useState("");
   const [day, setDay] = useState<DayId>("friday");
+  const [type, setType] = useState<MealType>("autre");
   const [item, setItem] = useState("");
   const [cookToAdd, setCookToAdd] = useState("");
   const [error, setError] = useState("");
@@ -144,6 +176,7 @@ function MealDetailDialog({
     if (!open || !meal) return;
     setTitle(meal.title);
     setDay(meal.day);
+    setType(normalizeMealType(meal.type));
     setItem(meal.item);
     setCookToAdd("");
     setError("");
@@ -157,7 +190,7 @@ function MealDetailDialog({
       setError("Renseigne le nom du repas.");
       return;
     }
-    onSave({ day, title: title.trim(), item: item.trim() });
+    onSave({ day, type, title: title.trim(), item: item.trim() });
     onClose();
   }
 
@@ -183,14 +216,18 @@ function MealDetailDialog({
           <p className="mt-1 text-sm text-on-surface-variant">Les inscriptions sont mises à jour immédiatement. Valide pour enregistrer la note et les informations.</p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="meal-detail-title">Repas</Label>
-            <Input id="meal-detail-title" value={title} onChange={(event) => setTitle(event.target.value)} />
-          </div>
+        <div className="grid gap-4 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="meal-detail-day">Journée</Label>
             <DaySelect id="meal-detail-day" value={day} onChange={setDay} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="meal-detail-type">Type de repas</Label>
+            <MealTypeSelect id="meal-detail-type" value={type} onChange={setType} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="meal-detail-title">Repas</Label>
+            <Input id="meal-detail-title" value={title} onChange={(event) => setTitle(event.target.value)} />
           </div>
         </div>
 
@@ -274,6 +311,7 @@ function MealCard({ meal, onOpen, onRemoveCook }: MealCardProps) {
         </span>
       </button>
       <div className="mt-2 flex flex-wrap gap-1.5" onClick={(event) => event.stopPropagation()}>
+        <Badge variant="secondary">{getMealTypeLabel(meal.type)}</Badge>
         {meal.cooks.length > 0 ? (
           meal.cooks.map((name) => (
             <PersonBadge
@@ -311,6 +349,7 @@ export function MealsSection({ data, setData, names }: WeekendSectionProps) {
         {
           id: createId("meal"),
           day: values.day,
+          type: values.type,
           title: values.title,
           item: values.item,
           cooks: addNameToList([], values.cookToAdd),
@@ -326,7 +365,7 @@ export function MealsSection({ data, setData, names }: WeekendSectionProps) {
       ...previous,
       meals: previous.meals.map((meal) =>
         meal.id === detailMealId
-          ? { ...meal, day: values.day, title: values.title, item: values.item }
+          ? { ...meal, ...values }
           : meal,
       ),
     }));

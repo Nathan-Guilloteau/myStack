@@ -37,10 +37,14 @@ export interface Room {
   beds: Bed[];
 }
 
+/** Types de repas disponibles dans le formulaire et les résumés. */
+export type MealType = "petit-dejeuner" | "midi" | "soir" | "autre";
+
 /** Un repas rattaché à une journée, avec plusieurs inscrits possible. */
 export interface Meal {
   id: string;
   day: DayId;
+  type: MealType;
   title: string;
   /** Tous les cuisinier(ère)s/inscrits du repas, sans remplacement. */
   cooks: string[];

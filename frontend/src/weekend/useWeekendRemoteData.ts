@@ -19,6 +19,7 @@ import {
 
 import { getWeekendState, putWeekendState, type WeekendResponse } from "./api";
 import { createInitialData, normalizeWeekendData } from "./data";
+import { normalizeMeals } from "./mealType";
 import type { WeekendData } from "./types";
 
 const SAVE_DELAY_MS = 500;
@@ -65,11 +66,17 @@ export function useWeekendRemoteData(): WeekendRemoteData {
 
     /** Applique une version distante sans la marker comme une modification locale. */
     function applyRemote(remote: WeekendResponse) {
-      const normalized = normalizeWeekendData(remote.data);
+      const normalizedData = normalizeWeekendData(remote.data);
+      const normalized = {
+        ...normalizedData,
+        meals: normalizeMeals(normalizedData.meals),
+      };
       dataRef.current = normalized;
       setDataState(normalized);
       remoteUpdatedAtRef.current = Date.parse(remote.updated_at);
-      dirtyRef.current = false;
+      // Si la normalisation change le JSON (ex. type absent → autre), on la sauvegarde.
+      dirtyRef.current = JSON.stringify(normalized) !== JSON.stringify(remote.data);
+      if (dirtyRef.current) scheduleSave();
     }
 
     /** Programme un PUT unique ; les appels pendant un PUT sont regroupés. */
