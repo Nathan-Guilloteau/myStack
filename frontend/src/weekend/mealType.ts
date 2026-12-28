@@ -7,7 +7,7 @@
 import type { Meal, MealType } from "./types";
 
 export const MEAL_TYPES: Array<{ id: MealType; label: string }> = [
-  { id: "petit-dejeuner", label: "Petit-déjeuner" },
+  { id: "petit-dejeuner", label: "P'ti Dej" },
   { id: "midi", label: "Midi" },
   { id: "gouter", label: "Goûter" },
   { id: "soir", label: "Soir" },
