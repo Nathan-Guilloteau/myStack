@@ -58,9 +58,10 @@ function MealTypeSelect({ id, value, onChange }: MealTypeSelectProps) {
 function getMealDisplayTitle(meal: Pick<Meal, "title" | "type" | "day">): string {
   // Un nom saisi par un participant reste prioritaire, y compris après rechargement.
   const existingTitle = meal.title?.trim() ?? "";
-  if (existingTitle) return existingTitle;
-  // À défaut de nom, on affiche juste le type : le jour est déjà visible dans la colonne.
-  return getMealTypeLabel(meal.type);
+  const typeLabel = getMealTypeLabel(meal.type);
+  // Le titre concatène le type du repas et le nom saisi, si présent.
+  if (existingTitle) return `${typeLabel} — ${existingTitle}`;
+  return typeLabel;
 }
 
 interface MealFormValues {
