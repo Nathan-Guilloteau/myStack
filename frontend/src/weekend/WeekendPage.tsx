@@ -102,7 +102,7 @@ export default function WeekendPage() {
             </div>
           </div>
 
-          <nav aria-label="Sections du week-end" className="mt-6 flex flex-wrap gap-2">
+          <nav aria-label="Sections du week-end" className="mt-6 hidden flex-wrap gap-2 md:flex">
             {[
               ["#participants", "Participants"],
               ["#chambres", "Chambres & lits"],
