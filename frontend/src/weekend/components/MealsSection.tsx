@@ -10,7 +10,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Pencil, Plus, Trash2, Utensils } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -315,7 +314,6 @@ function MealCard({ meal, onOpen, onRemoveCook }: MealCardProps) {
         </span>
       </button>
       <div className="mt-2 flex flex-wrap gap-1.5" onClick={(event) => event.stopPropagation()}>
-        <Badge variant="secondary">{getMealTypeLabel(meal.type)}</Badge>
         {meal.cooks.length > 0 ? (
           meal.cooks.map((name) => (
             <PersonBadge
