@@ -119,8 +119,8 @@ export function isMaterialCategory(value: unknown): value is MaterialCategory {
 
 /** Les deux sections disponibles pour classer les boissons. */
 export const DRINK_CATEGORIES: Array<{ id: DrinkCategory; label: string }> = [
-  { id: "friday", label: "Premier jour (vendredi)" },
-  { id: "other-days", label: "Autres jours (samedi & dimanche)" },
+  { id: "friday", label: "Soirée du 31" },
+  { id: "other-days", label: "Autres jours (vendredi, samedi, dimanche)" },
 ];
 
 /** Vérifie une catégorie de boisson lue depuis une donnée persistée. */
