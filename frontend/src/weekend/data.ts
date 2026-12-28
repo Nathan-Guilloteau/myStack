@@ -356,7 +356,10 @@ export function createInitialData(): WeekendData {
 export function normalizeWeekendData(value: unknown): WeekendData {
   const initial = createInitialData();
   if (!value || typeof value !== "object" || Array.isArray(value)) return initial;
-  const candidate = value as Partial<WeekendData>;
+  const candidate = { ...(value as Partial<WeekendData> & { drinks?: unknown }) };
+  // La fonctionnalité Boissons est annulée : ne pas propager sa clé via le spread.
+  // Cette suppression est détectée par le hook puis sauvegardée dans Supabase.
+  delete candidate.drinks;
   const colors = candidate.participantColors;
   const migrations = candidate.migrations;
 
