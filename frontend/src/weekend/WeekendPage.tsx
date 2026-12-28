@@ -24,6 +24,7 @@ import { NotesSection } from "./components/NotesSection";
 import { ParticipantsSection } from "./components/ParticipantsSection";
 import { ActivitiesSection } from "./components/ActivitiesSection";
 import { MealsSection } from "./components/MealsSection";
+import { DrinksSection } from "./components/DrinksSection";
 import { RoomsSection } from "./components/RoomsSection";
 
 /** Page autonome du séjour, accessible sans connexion. */
@@ -106,6 +107,7 @@ export default function WeekendPage() {
               ["#notes", "Notes générales"],
               ["#chambres", "Chambres & lits"],
               ["#repas", "Repas & cuisine"],
+              ["#boissons", "Boissons"],
               ["#activites", "Activités"],
               ["#covoiturage", "Covoiturage"],
               ["#materiel", "Matériel"],
@@ -137,6 +139,7 @@ export default function WeekendPage() {
         <NotesSection {...sectionProps} />
         <RoomsSection {...sectionProps} />
         <MealsSection {...sectionProps} />
+        <DrinksSection {...sectionProps} />
         <ActivitiesSection {...sectionProps} />
         <CarpoolSection {...sectionProps} />
         <MaterialSection {...sectionProps} />

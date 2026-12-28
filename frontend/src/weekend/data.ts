@@ -11,6 +11,8 @@ import type {
   ActivityMoment,
   Bed,
   DayId,
+  Drink,
+  DrinkCategory,
   Meal,
   Material,
   MaterialCategory,
@@ -66,8 +68,19 @@ const ROOM_5_ORIGINAL_BEDS = [
 /** Ancien format de repas : un seul `cook` texte au lieu du tableau `cooks`. */
 type StoredMeal = Meal & { cook?: string };
 
-/** Ancien format de matériel : un seul responsable texte. */
-type StoredMaterial = Material & { responsible?: string };
+/** Format toléré pour les matériaux : ancienne catégorie et responsable unique possibles. */
+type StoredMaterial = Omit<Material, "category" | "responsibles"> & {
+  category?: MaterialCategory | "boissons";
+  responsibles?: string[];
+  responsible?: string;
+};
+
+/** Format toléré pour les boissons, notamment lors de la lecture d'anciennes données. */
+type StoredDrink = Omit<Drink, "category" | "responsibles"> & {
+  category?: DrinkCategory;
+  responsibles?: string[];
+  responsible?: string;
+};
 
 /** Ancien format d'activité : un seul proposant texte. */
 type StoredActivity = Activity & { proposer?: string };
@@ -96,7 +109,6 @@ export const MATERIAL_CATEGORIES: Array<{ id: MaterialCategory; label: string }>
   { id: "cuisine", label: "Matériel de cuisine" },
   { id: "mobilier", label: "Mobilier" },
   { id: "jeux", label: "Jeux" },
-  { id: "boissons", label: "Boissons" },
   { id: "autres", label: "Autres" },
 ];
 
@@ -105,14 +117,58 @@ export function isMaterialCategory(value: unknown): value is MaterialCategory {
   return MATERIAL_CATEGORIES.some((category) => category.id === value);
 }
 
+/** Les deux sections disponibles pour classer les boissons. */
+export const DRINK_CATEGORIES: Array<{ id: DrinkCategory; label: string }> = [
+  { id: "friday", label: "Premier jour (vendredi)" },
+  { id: "other-days", label: "Autres jours (samedi & dimanche)" },
+];
+
+/** Vérifie une catégorie de boisson lue depuis une donnée persistée. */
+export function isDrinkCategory(value: unknown): value is DrinkCategory {
+  return DRINK_CATEGORIES.some((category) => category.id === value);
+}
+
 /** Devine une catégorie pour les objets enregistrés avant l'ajout des sections. */
 function inferMaterialCategory(name: string): MaterialCategory {
   const normalizedName = name.toLocaleLowerCase("fr");
   if (normalizedName.includes("cuisine") || normalizedName.includes("ustensile")) return "cuisine";
   if (normalizedName.includes("chaise") || normalizedName.includes("table")) return "mobilier";
   if (normalizedName.includes("jeu") || normalizedName.includes("carte")) return "jeux";
-  if (normalizedName.includes("boisson") || normalizedName.includes("eau")) return "boissons";
   return "autres";
+}
+
+/** Normalise un matériel et migre l'ancienne catégorie « boissons » vers « autres ». */
+function normalizeStoredMaterial(material: StoredMaterial): Material {
+  const { responsible, ...materialWithoutLegacyResponsible } = material;
+  const category: MaterialCategory =
+    material.category === "boissons"
+      ? "autres"
+      : isMaterialCategory(material.category)
+        ? material.category
+        : inferMaterialCategory(material.name);
+  return {
+    ...materialWithoutLegacyResponsible,
+    category,
+    responsibles: Array.isArray(material.responsibles)
+      ? material.responsibles
+      : responsible?.trim()
+        ? [responsible]
+        : [],
+  };
+}
+
+/** Normalise une boisson sans perdre ses responsables existants. */
+function normalizeStoredDrink(drink: StoredDrink): Drink {
+  const { responsible, ...drinkWithoutLegacyResponsible } = drink;
+  return {
+    ...drinkWithoutLegacyResponsible,
+    category: isDrinkCategory(drink.category) ? drink.category : "friday",
+    responsibles: Array.isArray(drink.responsibles)
+      ? drink.responsibles
+      : responsible?.trim()
+        ? [responsible]
+        : [],
+  };
 }
 
 /** Crée un identifiant lisible, avec un repli pour les navigateurs anciens. */
@@ -329,6 +385,7 @@ export function createInitialData(): WeekendData {
     ],
     // Version production : seules la structure des chambres et des lits est préremplie.
     meals: [],
+    drinks: [],
     activities: [],
     cars: [],
     materials: [],
@@ -356,10 +413,7 @@ export function createInitialData(): WeekendData {
 export function normalizeWeekendData(value: unknown): WeekendData {
   const initial = createInitialData();
   if (!value || typeof value !== "object" || Array.isArray(value)) return initial;
-  const candidate = { ...(value as Partial<WeekendData> & { drinks?: unknown }) };
-  // La fonctionnalité Boissons est annulée : ne pas propager sa clé via le spread.
-  // Cette suppression est détectée par le hook puis sauvegardée dans Supabase.
-  delete candidate.drinks;
+  const candidate = value as Partial<WeekendData>;
   const colors = candidate.participantColors;
   const migrations = candidate.migrations;
 
@@ -368,9 +422,15 @@ export function normalizeWeekendData(value: unknown): WeekendData {
     ...candidate,
     rooms: Array.isArray(candidate.rooms) ? candidate.rooms : initial.rooms,
     meals: Array.isArray(candidate.meals) ? candidate.meals : [],
+    drinks: Array.isArray(candidate.drinks)
+      ? (candidate.drinks as StoredDrink[]).map(normalizeStoredDrink)
+      : [],
     activities: Array.isArray(candidate.activities) ? candidate.activities : [],
     cars: Array.isArray(candidate.cars) ? candidate.cars : [],
-    materials: Array.isArray(candidate.materials) ? candidate.materials : [],
+    // La normalisation migre aussi l'ancienne catégorie « boissons » du matériel.
+    materials: Array.isArray(candidate.materials)
+      ? (candidate.materials as StoredMaterial[]).map(normalizeStoredMaterial)
+      : [],
     notes: typeof candidate.notes === "string" ? candidate.notes : initial.notes,
     notesAuthor: typeof candidate.notesAuthor === "string" ? candidate.notesAuthor : initial.notesAuthor,
     participantColors:
@@ -452,6 +512,9 @@ export function loadWeekendData(): WeekendData {
             };
           })
         : initial.meals,
+      drinks: Array.isArray(parsed.drinks)
+        ? (parsed.drinks as StoredDrink[]).map(normalizeStoredDrink)
+        : initial.drinks,
       activities: Array.isArray(parsed.activities)
         ? (parsed.activities as StoredActivity[]).map((activity) => {
             const { proposer, ...activityWithoutLegacyProposer } = activity;
@@ -490,20 +553,7 @@ export function loadWeekendData(): WeekendData {
           }))
         : initial.cars,
       materials: Array.isArray(parsed.materials)
-        ? (parsed.materials as StoredMaterial[]).map((material) => {
-            const { responsible, ...materialWithoutLegacyResponsible } = material;
-            return {
-              ...materialWithoutLegacyResponsible,
-              category: isMaterialCategory(material.category)
-                ? material.category
-                : inferMaterialCategory(material.name),
-              responsibles: Array.isArray(material.responsibles)
-                ? material.responsibles
-                : responsible?.trim()
-                  ? [responsible]
-                  : [],
-            };
-          })
+        ? (parsed.materials as StoredMaterial[]).map(normalizeStoredMaterial)
         : initial.materials,
       notes: typeof parsed.notes === "string" ? parsed.notes : initial.notes,
       notesAuthor: typeof parsed.notesAuthor === "string" ? parsed.notesAuthor : "",
@@ -560,6 +610,9 @@ export function getParticipants(data: WeekendData): string[] {
 
   // Tous les cuisinier(ère)s/inscrits de chaque repas.
   data.meals.forEach((meal) => meal.cooks.forEach(addName));
+
+  // Tous les responsables de chaque boisson.
+  data.drinks.forEach((drink) => drink.responsibles.forEach(addName));
 
   // Proposants et personnes intéressées par les activités.
   data.activities.forEach((activity) => {

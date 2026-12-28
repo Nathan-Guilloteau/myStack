@@ -85,7 +85,7 @@ export interface Car {
 }
 
 /** Sections disponibles pour classer le matériel à amener. */
-export type MaterialCategory = "cuisine" | "mobilier" | "jeux" | "boissons" | "autres";
+export type MaterialCategory = "cuisine" | "mobilier" | "jeux" | "autres";
 
 /** Un objet à transporter, sa catégorie et ses responsables. */
 export interface Material {
@@ -96,10 +96,23 @@ export interface Material {
   responsibles: string[];
 }
 
+/** Les deux moments de consommation proposés pour les boissons. */
+export type DrinkCategory = "friday" | "other-days";
+
+/** Une boisson à amener, sa catégorie et ses responsables. */
+export interface Drink {
+  id: string;
+  name: string;
+  category: DrinkCategory;
+  /** Un ou plusieurs responsables, avec badges retirables. */
+  responsibles: string[];
+}
+
 /** État complet persisté par la page « Week-end au gîte ». */
 export interface WeekendData {
   rooms: Room[];
   meals: Meal[];
+  drinks: Drink[];
   activities: Activity[];
   cars: Car[];
   materials: Material[];
