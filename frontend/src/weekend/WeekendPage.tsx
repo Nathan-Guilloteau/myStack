@@ -55,16 +55,6 @@ export default function WeekendPage() {
               <Home className="h-4 w-4" aria-hidden="true" />
               myStack
             </a>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Passer au thème clair" : "Passer au thème sombre"}
-              title={theme === "dark" ? "Thème clair" : "Thème sombre"}
-            >
-              {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-            </Button>
           </div>
 
           <div className="mt-6 flex flex-col gap-5 sm:mt-8 sm:flex-row sm:items-end sm:justify-between">
@@ -83,10 +73,21 @@ export default function WeekendPage() {
                 </span>
               </p>
             </div>
-            <div className="flex items-center justify-end gap-3 self-end">
+            <div className="flex flex-wrap items-center justify-end gap-2 self-end sm:gap-3">
               <p className="max-w-sm text-sm leading-relaxed text-on-surface-variant">
                 Un seul espace pour organiser les couchages, les repas, les trajets et le matériel.
               </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="shrink-0"
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? "Passer au thème clair" : "Passer au thème sombre"}
+                title={theme === "dark" ? "Thème clair" : "Thème sombre"}
+              >
+                {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+              </Button>
               <a
                 href="https://www.airbnb.com/l/u8qLSDsP"
                 target="_blank"

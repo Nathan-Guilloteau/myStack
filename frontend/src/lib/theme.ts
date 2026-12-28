@@ -2,8 +2,8 @@
 // frontend/src/lib/theme.ts — Gestion du thème clair / sombre.
 //
 // Principe :
-//  - au chargement, index.html pose (ou non) la classe .dark sur
-//    <html> selon localStorage puis prefers-color-scheme ;
+//  - au chargement, index.html pose la classe .dark selon le choix stocké ;
+//    la première visite de /weekend utilise le mode clair par défaut ;
 //  - ce hook lit l'état actuel du DOM et expose un toggle qui
 //    met à jour la classe .dark ET mémorise le choix dans
 //    localStorage ("mystack-theme") pour la prochaine visite.

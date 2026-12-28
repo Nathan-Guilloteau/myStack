@@ -10,19 +10,21 @@
       // ============================================================
       // Thème clair/sombre : appliqué AVANT le premier rendu pour
       // éviter tout flash de mauvais thème (FOUC).
-      // Règle (validée 16/12, voir vibe-agents/stitch-setup.md) :
-      // SOMBRE PAR DÉFAUT, comme les maquettes Stitch "Connexion Web (Sombre)".
-      // - préférence stockée dans localStorage ("mystack-theme") si présente
-      // - sinon dark par défaut (le toggle manuel réécrit le choix,
-      //   voir src/lib/theme.ts)
+      // - un choix valide stocké dans localStorage est toujours prioritaire ;
+      // - la première visite de /weekend utilise le mode CLAIR, sans suivre
+      //   prefers-color-scheme ;
+      // - les autres routes conservent leur comportement existant.
       // ============================================================
       (function () {
+        var isWeekendRoute = /^\/weekend\/?$/.test(window.location.pathname);
         try {
           var stored = localStorage.getItem("mystack-theme");
-          var dark = stored ? stored === "dark" : true;
-          if (dark) document.documentElement.classList.add("dark");
+          var hasStoredChoice = stored === "light" || stored === "dark";
+          var dark = hasStoredChoice ? stored === "dark" : !isWeekendRoute;
+          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
         } catch (e) {
-          document.documentElement.classList.add("dark");
+          document.documentElement.classList.toggle("dark", !isWeekendRoute);
         }
       })();
     </script>
