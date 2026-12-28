@@ -116,8 +116,6 @@ export interface WeekendData {
   activities: Activity[];
   cars: Car[];
   materials: Material[];
-  notes: string;
-  notesAuthor: string;
   /** Couleurs uniques persistées dans le même objet JSON que les inscriptions. */
   participantColors: ParticipantColorMap;
   /** Marqueurs persistés des migrations one-shot, pour ne pas ressusciter des suppressions. */

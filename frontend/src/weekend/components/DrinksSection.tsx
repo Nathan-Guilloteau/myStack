@@ -141,10 +141,17 @@ function DrinkRow({
         <span className="min-w-0 flex-1 truncate">{drink.name}</span>
       </button>
 
-      {/* Web : le rendu complet est masqué sur mobile, donc aucun badge ou input. */}
-      <div className="hidden items-center gap-1 py-1 sm:flex sm:gap-2 sm:py-2">
+      {/* Web : la ligne complète ouvre la modale, sauf depuis ses contrôles. */}
+      <div
+        className="hidden cursor-pointer items-center gap-1 py-1 sm:flex sm:gap-2 sm:py-2"
+        onClick={onOpenMobile}
+        title={`Ouvrir les détails de ${drink.name}`}
+      >
         <p className="min-w-0 flex-1 truncate text-xs font-medium sm:text-sm" title={drink.name}>{drink.name}</p>
-        <div className="flex min-w-0 shrink-0 flex-nowrap items-center justify-end gap-1 sm:shrink sm:flex-wrap sm:justify-start sm:gap-1.5">
+        <div
+          className="flex min-w-0 shrink-0 flex-nowrap items-center justify-end gap-1 sm:shrink sm:flex-wrap sm:justify-start sm:gap-1.5"
+          onClick={(event) => event.stopPropagation()}
+        >
           {drink.responsibles.map((name) => (
             <PersonBadge
               key={normalizeParticipantName(name)}
@@ -201,7 +208,7 @@ interface MobileDrinkDialogProps {
   onDelete: () => void;
 }
 
-/** Petite modale mobile avec les détails masqués dans la ligne courte. */
+/** Modale de détails des boissons, réutilisée sur mobile et sur web. */
 function MobileDrinkDialog({
   drink,
   names,
@@ -347,7 +354,7 @@ export function DrinksSection({ data, setData, names }: WeekendSectionProps) {
     setDialogOpen(false);
   }
 
-  /** Met à jour le nom ou la catégorie depuis la modale mobile. */
+  /** Met à jour le nom ou la catégorie depuis la modale de détails. */
   function updateDrink(drinkId: string, values: DrinkDetailsValues) {
     setData((previous) => ({
       ...previous,

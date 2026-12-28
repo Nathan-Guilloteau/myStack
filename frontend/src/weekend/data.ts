@@ -389,8 +389,6 @@ export function createInitialData(): WeekendData {
     activities: [],
     cars: [],
     materials: [],
-    notes: "",
-    notesAuthor: "",
     participantColors: {},
     // Les données neuves contiennent déjà ces lits : les migrations sont terminées.
     migrations: {
@@ -413,7 +411,11 @@ export function createInitialData(): WeekendData {
 export function normalizeWeekendData(value: unknown): WeekendData {
   const initial = createInitialData();
   if (!value || typeof value !== "object" || Array.isArray(value)) return initial;
-  const candidate = value as Partial<WeekendData>;
+  const candidate = { ...(value as Partial<WeekendData> & { notes?: unknown; notesAuthor?: unknown }) };
+  // Les notes sont retirées : ne pas les propager via le spread de l'état distant.
+  // La différence détectée par le hook déclenche la sauvegarde Supabase.
+  delete candidate.notes;
+  delete candidate.notesAuthor;
   const colors = candidate.participantColors;
   const migrations = candidate.migrations;
 
@@ -431,8 +433,6 @@ export function normalizeWeekendData(value: unknown): WeekendData {
     materials: Array.isArray(candidate.materials)
       ? (candidate.materials as StoredMaterial[]).map(normalizeStoredMaterial)
       : [],
-    notes: typeof candidate.notes === "string" ? candidate.notes : initial.notes,
-    notesAuthor: typeof candidate.notesAuthor === "string" ? candidate.notesAuthor : initial.notesAuthor,
     participantColors:
       colors && typeof colors === "object" && !Array.isArray(colors) ? colors : {},
     migrations:
@@ -555,8 +555,6 @@ export function loadWeekendData(): WeekendData {
       materials: Array.isArray(parsed.materials)
         ? (parsed.materials as StoredMaterial[]).map(normalizeStoredMaterial)
         : initial.materials,
-      notes: typeof parsed.notes === "string" ? parsed.notes : initial.notes,
-      notesAuthor: typeof parsed.notesAuthor === "string" ? parsed.notesAuthor : "",
       participantColors:
         parsed.participantColors &&
         typeof parsed.participantColors === "object" &&
@@ -629,9 +627,6 @@ export function getParticipants(data: WeekendData): string[] {
 
   // Tous les responsables de chaque objet de matériel.
   data.materials.forEach((material) => material.responsibles.forEach(addName));
-
-  // L'auteur des notes est également une inscription du groupe.
-  addName(data.notesAuthor);
 
   return participants.sort((a, b) => a.localeCompare(b, "fr"));
 }

@@ -2,7 +2,7 @@
 // frontend/src/weekend/components/ParticipantsSection.tsx — Participants.
 //
 // Cette section est en lecture seule : elle affiche les personnes actuellement
-// inscrites dans les lits, repas, activités, voitures, matériel et notes.
+// inscrites dans les lits, repas, boissons, activités, voitures et matériel.
 // La liste est calculée par WeekendPage à partir des données, sans gestion
 // séparée des participants. Chaque nom utilise son badge couleur stable.
 // ============================================================

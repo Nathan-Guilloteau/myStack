@@ -20,7 +20,6 @@ import { useParticipantColors } from "./useParticipantColors";
 import { useWeekendRemoteData } from "./useWeekendRemoteData";
 import { CarpoolSection } from "./components/CarpoolSection";
 import { MaterialSection } from "./components/MaterialSection";
-import { NotesSection } from "./components/NotesSection";
 import { ParticipantsSection } from "./components/ParticipantsSection";
 import { ActivitiesSection } from "./components/ActivitiesSection";
 import { MealsSection } from "./components/MealsSection";
@@ -104,7 +103,6 @@ export default function WeekendPage() {
           <nav aria-label="Sections du week-end" className="mt-6 flex flex-wrap gap-2">
             {[
               ["#participants", "Participants"],
-              ["#notes", "Notes générales"],
               ["#chambres", "Chambres & lits"],
               ["#repas", "Repas & cuisine"],
               ["#boissons", "Boissons"],
@@ -136,7 +134,6 @@ export default function WeekendPage() {
           </p>
         )}
         <ParticipantsSection participants={participants} />
-        <NotesSection {...sectionProps} />
         <RoomsSection {...sectionProps} />
         <MealsSection {...sectionProps} />
         <DrinksSection {...sectionProps} />
