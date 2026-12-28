@@ -5,6 +5,7 @@
 // chevron à droite. Le chevron ouvre une liste déroulante avec TOUS les
 // participants dérivation ; cliquer un nom remplit le champ texte.
 // L'option `showBadge` ajoute une étiquette colorée SOUS l'input.
+// L'option `onCommit` valide le nom à la sortie du champ ou après un choix.
 // ============================================================
 
 import { useEffect, useId, useRef, useState } from "react";
@@ -18,6 +19,8 @@ import { PersonBadge } from "./PersonBadge";
 interface NameFieldProps {
   value: string;
   onChange: (value: string) => void;
+  /** Valide le nom à la sortie du champ ou après un choix dans la liste. */
+  onCommit?: (value: string) => void;
   names: string[];
   label?: string;
   placeholder?: string;
@@ -36,6 +39,7 @@ interface NameFieldProps {
 export function NameField({
   value,
   onChange,
+  onCommit,
   names,
   label = "Ton nom",
   placeholder = "Ton nom",
@@ -76,6 +80,7 @@ export function NameField({
 
   function selectName(name: string) {
     onChange(name);
+    onCommit?.(name);
     setDropdownOpen(false);
   }
 
@@ -88,6 +93,18 @@ export function NameField({
           list={listId}
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          onBlur={(event) => {
+            // Un clic dans la liste sera validé par selectName, pas par le blur.
+            const nextTarget = event.relatedTarget as Node | null;
+            if (nextTarget && containerRef.current?.contains(nextTarget)) return;
+            onCommit?.(event.currentTarget.value);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && onCommit) {
+              event.preventDefault();
+              onCommit(event.currentTarget.value);
+            }
+          }}
           placeholder={placeholder}
           required={required}
           autoComplete="off"

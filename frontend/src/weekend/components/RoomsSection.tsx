@@ -2,7 +2,8 @@
 // frontend/src/weekend/components/RoomsSection.tsx — Chambres et lits.
 //
 // Cette section gère le CRUD des chambres et des lits. Un lit peut contenir
-// plusieurs places : chaque place possède son propre champ « Ton nom ».
+// plusieurs places : une place libre a un champ « Ton nom », une place occupée
+// affiche seulement son badge. La modale du lit permet aussi de corriger les noms.
 // Les formulaires utilisent la modale native shadcn déjà présente dans myStack.
 // Une bordure et un ring verts signalent les chambres complètement remplies.
 // ============================================================
@@ -26,6 +27,7 @@ import { Label } from "@/components/ui/label";
 import { createId, resizeAssignments } from "../data";
 import type { Bed, Room, RoomKind, WeekendSectionProps } from "../types";
 import { NameField } from "./NameField";
+import { PersonBadge } from "./PersonBadge";
 
 interface RoomFormDialogProps {
   open: boolean;
@@ -106,28 +108,54 @@ function RoomFormDialog({ open, room, onClose, onSave }: RoomFormDialogProps) {
   );
 }
 
+interface BedFormValues {
+  name: string;
+  type: string;
+  capacity: number;
+  assignedTo: string[];
+}
+
 interface BedFormDialogProps {
   open: boolean;
   room: Room | null;
   bed: Bed | null;
+  names: string[];
   onClose: () => void;
-  onSave: (name: string, type: string, capacity: number) => void;
+  onSave: (values: BedFormValues) => void;
+  onDelete?: () => void;
 }
 
 /** Formulaire d'ajout ou de modification d'un lit dans une chambre. */
-function BedFormDialog({ open, room, bed, onClose, onSave }: BedFormDialogProps) {
+function BedFormDialog({ open, room, bed, names, onClose, onSave, onDelete }: BedFormDialogProps) {
   const [name, setName] = useState("");
   const [type, setType] = useState("");
   const [capacity, setCapacity] = useState("1");
+  const [assignedTo, setAssignedTo] = useState<string[]>([]);
   const [error, setError] = useState("");
+  const bedId = bed?.id;
+  const parsedCapacity = Number(capacity);
+  const visibleCapacity =
+    Number.isInteger(parsedCapacity) && parsedCapacity >= 1 && parsedCapacity <= 13
+      ? parsedCapacity
+      : 1;
 
   useEffect(() => {
     if (!open) return;
     setName(bed?.name ?? "");
     setType(bed?.type ?? "Lit simple");
     setCapacity(String(bed?.capacity ?? 1));
+    setAssignedTo([...(bed?.assignedTo ?? [])]);
     setError("");
-  }, [open, bed]);
+    // Ne réinitialise pas une saisie en cours si l'objet distant change.
+  }, [open, bedId]);
+
+  function updateAssignedName(placeIndex: number, value: string) {
+    setAssignedTo((current) => {
+      const next = [...current];
+      next[placeIndex] = value;
+      return next;
+    });
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -142,7 +170,12 @@ function BedFormDialog({ open, room, bed, onClose, onSave }: BedFormDialogProps)
       setError("Le nombre de places doit être un entier entre 1 et 13.");
       return;
     }
-    onSave(cleanName, cleanType, numberOfPlaces);
+    onSave({
+      name: cleanName,
+      type: cleanType,
+      capacity: numberOfPlaces,
+      assignedTo: resizeAssignments(assignedTo, numberOfPlaces),
+    });
   }
 
   return (
@@ -191,16 +224,76 @@ function BedFormDialog({ open, room, bed, onClose, onSave }: BedFormDialogProps)
             onChange={(event) => setCapacity(event.target.value)}
           />
           <p className="text-xs text-on-surface-variant">
-            Chaque place aura son champ pour inscrire un nom.
+            En modification, tu peux aussi corriger les noms attribués.
           </p>
         </div>
+        {bed && (
+          <div className="flex flex-col gap-3 border-t border-outline-variant pt-4">
+            <div>
+              <Label>Participants attribués</Label>
+              <p className="mt-1 text-xs text-on-surface-variant">
+                Modifie un nom pour corriger son étiquette, ou laisse le champ vide pour libérer la place.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {Array.from({ length: visibleCapacity }, (_, placeIndex) => (
+                <NameField
+                  key={placeIndex}
+                  label={`Place ${placeIndex + 1}`}
+                  value={assignedTo[placeIndex] ?? ""}
+                  onChange={(value) => updateAssignedName(placeIndex, value)}
+                  names={names}
+                />
+              ))}
+            </div>
+          </div>
+        )}
         {error && <p className="text-sm text-error" role="alert">{error}</p>}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-          <Button type="submit">{bed ? "Enregistrer" : "Ajouter le lit"}</Button>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {bed && onDelete && (
+            <Button type="button" variant="destructive" onClick={onDelete}>
+              <Trash2 aria-hidden="true" /> Supprimer
+            </Button>
+          )}
+          <div className="ml-auto flex gap-2">
+            <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
+            <Button type="submit">{bed ? "Enregistrer" : "Ajouter le lit"}</Button>
+          </div>
         </div>
       </form>
     </Dialog>
+  );
+}
+
+interface BedPlaceFieldProps {
+  capacity: number;
+  placeIndex: number;
+  names: string[];
+  onAssign: (name: string) => void;
+}
+
+/** Champ local d'une place libre, validé sans interrompre la frappe du nom. */
+function BedPlaceField({ capacity, placeIndex, names, onAssign }: BedPlaceFieldProps) {
+  const [draft, setDraft] = useState("");
+
+  function commitName(value: string) {
+    const cleanName = value.trim().replace(/\s+/g, " ");
+    if (!cleanName) {
+      setDraft("");
+      return;
+    }
+    onAssign(cleanName);
+    setDraft("");
+  }
+
+  return (
+    <NameField
+      value={draft}
+      onChange={setDraft}
+      onCommit={commitName}
+      names={names}
+      label={capacity > 1 ? `Ton nom — place ${placeIndex + 1}` : "Ton nom"}
+    />
   );
 }
 
@@ -277,7 +370,7 @@ export function RoomsSection({ data, setData, names }: WeekendSectionProps) {
     setBedDialogOpen(true);
   }
 
-  function saveBed(name: string, type: string, capacity: number) {
+  function saveBed({ name, type, capacity, assignedTo }: BedFormValues) {
     if (!bedRoomId) return;
     setData((previous) => ({
       ...previous,
@@ -293,8 +386,8 @@ export function RoomsSection({ data, setData, names }: WeekendSectionProps) {
                     name,
                     type,
                     capacity,
-                    // Conserve les noms déjà attribués aux places restantes.
-                    assignedTo: resizeAssignments(bed.assignedTo, capacity),
+                    // Enregistre les corrections de noms et adapte le nombre de places.
+                    assignedTo: resizeAssignments(assignedTo, capacity),
                   }
                 : bed,
             ),
@@ -338,6 +431,9 @@ export function RoomsSection({ data, setData, names }: WeekendSectionProps) {
           : room,
       ),
     }));
+    setBedDialogOpen(false);
+    setBedRoomId(null);
+    setEditingBedId(null);
   }
 
   /** Attribue ou libère une place sans recharge ni appel réseau. */
@@ -432,7 +528,7 @@ export function RoomsSection({ data, setData, names }: WeekendSectionProps) {
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
-                      <Button type="button" variant="ghost" size="icon" onClick={() => openEditBed(room, bed)} aria-label={`Modifier ${bed.name}`} title="Modifier le lit">
+                      <Button type="button" variant="ghost" size="icon" onClick={() => openEditBed(room, bed)} aria-label={`Modifier ${bed.name}`} title="Modifier le lit et les participants">
                         <Pencil aria-hidden="true" />
                       </Button>
                       <Button type="button" variant="ghost" size="icon" onClick={() => deleteBed(room.id, bed)} aria-label={`Supprimer ${bed.name}`} title="Supprimer le lit">
@@ -441,18 +537,27 @@ export function RoomsSection({ data, setData, names }: WeekendSectionProps) {
                     </div>
                   </div>
                   <div className={`mt-3 grid gap-3 ${bed.capacity > 1 ? "sm:grid-cols-2" : ""}`}>
-                    {Array.from({ length: bed.capacity }, (_, placeIndex) => (
-                      <NameField
-                        key={placeIndex}
-                        label={bed.capacity > 1 ? `Ton nom — place ${placeIndex + 1}` : "Ton nom"}
-                        value={bed.assignedTo[placeIndex] ?? ""}
-                        onChange={(name) => assignBed(room.id, bed.id, placeIndex, name)}
-                        names={names}
-                        showBadge
-                        onRemoveBadge={() => assignBed(room.id, bed.id, placeIndex, "")}
-                        badgeRemoveLabel={`Retirer ${bed.assignedTo[placeIndex] ?? ""} de ce lit`}
-                      />
-                    ))}
+                    {Array.from({ length: bed.capacity }, (_, placeIndex) => {
+                      const assignedName = bed.assignedTo[placeIndex] ?? "";
+                      const isAssigned = assignedName.trim().length > 0;
+                      return isAssigned ? (
+                        <div key={placeIndex} className="flex min-h-9 items-center">
+                          <PersonBadge
+                            name={assignedName}
+                            onRemove={() => assignBed(room.id, bed.id, placeIndex, "")}
+                            removeLabel={`Retirer ${assignedName} de ce lit`}
+                          />
+                        </div>
+                      ) : (
+                        <BedPlaceField
+                          key={placeIndex}
+                          capacity={bed.capacity}
+                          placeIndex={placeIndex}
+                          names={names}
+                          onAssign={(name) => assignBed(room.id, bed.id, placeIndex, name)}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
               ))}
@@ -477,12 +582,16 @@ export function RoomsSection({ data, setData, names }: WeekendSectionProps) {
         open={bedDialogOpen}
         room={bedRoom}
         bed={editingBed}
+        names={names}
         onClose={() => {
           setBedDialogOpen(false);
           setBedRoomId(null);
           setEditingBedId(null);
         }}
         onSave={saveBed}
+        onDelete={() => {
+          if (bedRoom && editingBed) deleteBed(bedRoom.id, editingBed);
+        }}
       />
     </section>
   );
