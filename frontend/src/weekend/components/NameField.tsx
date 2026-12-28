@@ -2,8 +2,9 @@
 // frontend/src/weekend/components/NameField.tsx — Champ « Ton nom ».
 //
 // Ce composant réutilisable conserve le datalist natif et ajoute un bouton
-// chevron à droite. Le chevron ouvre une liste déroulante avec TOUS les
-// participants dérivation ; cliquer un nom remplit le champ texte.
+// chevron à droite sur desktop. Sur mobile, un select natif compact ouvre le
+// picker système, non clippé par une Dialog parente. Tous les participants
+// sont proposés et la sélection remplit le champ texte.
 // L'option `showBadge` ajoute une étiquette colorée SOUS l'input.
 // L'option `onCommit` valide le nom à la sortie du champ ou après un choix.
 // ============================================================
@@ -118,7 +119,7 @@ export function NameField({
           aria-expanded={dropdownOpen}
           aria-haspopup="listbox"
           aria-controls={dropdownOpen ? dropdownId : undefined}
-          className={`inline-flex shrink-0 items-center justify-center rounded-md border border-input bg-surface-lowest text-on-surface-variant transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${compact ? "h-7 w-7 sm:h-8 sm:w-8" : "h-9 w-9"}`}
+          className={`hidden shrink-0 items-center justify-center rounded-md border border-input bg-surface-lowest text-on-surface-variant transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:inline-flex ${compact ? "h-7 w-7 sm:h-8 sm:w-8" : "h-9 w-9"}`}
         >
           <ChevronDown
             className={`h-4 w-4 transition-transform ${dropdownOpen ? "rotate-180" : ""}`}
@@ -126,12 +127,29 @@ export function NameField({
           />
         </button>
 
+        {/* Mobile : le picker natif échappe au clipping de la Dialog parente. */}
+        <select
+          aria-label={`Choisir un participant pour ${label}`}
+          title="Choisir un participant"
+          value={names.includes(value) ? value : ""}
+          onChange={(event) => {
+            const name = event.target.value;
+            if (name) selectName(name);
+          }}
+          className="h-9 w-9 shrink-0 cursor-pointer rounded-md border border-input bg-surface-lowest px-1 text-sm text-on-surface-variant shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:hidden"
+        >
+          <option value="">{names.length > 0 ? "…" : "Aucun participant"}</option>
+          {names.map((name) => (
+            <option key={name} value={name}>{name}</option>
+          ))}
+        </select>
+
         {dropdownOpen && (
           <div
             id={dropdownId}
             role="listbox"
             aria-label="Participants existants"
-            className="absolute right-0 top-full z-50 mt-1 max-h-56 w-56 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-outline-variant bg-surface-lowest p-1 shadow-lg"
+            className="absolute right-0 top-full z-50 mt-1 hidden max-h-56 w-56 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-outline-variant bg-surface-lowest p-1 shadow-lg sm:block"
           >
             {names.length > 0 ? (
               names.map((name) => (
