@@ -20,6 +20,7 @@ import { useParticipantColors } from "./useParticipantColors";
 import { useWeekendRemoteData } from "./useWeekendRemoteData";
 import { CarpoolSection } from "./components/CarpoolSection";
 import { MaterialSection } from "./components/MaterialSection";
+import { MobileBottomNav } from "./components/MobileBottomNav";
 import { ParticipantsSection } from "./components/ParticipantsSection";
 import { ActivitiesSection } from "./components/ActivitiesSection";
 import { MealsSection } from "./components/MealsSection";
@@ -43,7 +44,7 @@ export default function WeekendPage() {
 
   return (
     <ParticipantColorProvider assignments={colorAssignments}>
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background pb-24 text-foreground md:pb-0">
       <header className="border-b border-outline-variant bg-surface-lowest">
         <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-3">
@@ -146,6 +147,7 @@ export default function WeekendPage() {
       <footer className="border-t border-outline-variant px-4 py-6 text-center text-xs text-on-surface-variant">
         Week-end au gîte · état partagé via Supabase · myStack
       </footer>
+      <MobileBottomNav />
     </div>
     </ParticipantColorProvider>
   );
