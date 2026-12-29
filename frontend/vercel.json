@@ -8,6 +8,14 @@
     {
       "source": "/weekend",
       "destination": "/index.html"
+    },
+    {
+      "source": "/etangdesgrenouilles",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/étang-des-princesses",
+      "destination": "/index.html"
     }
   ]
 }

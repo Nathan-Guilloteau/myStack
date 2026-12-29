@@ -23,7 +23,7 @@ const isWeekendRoute = /^\/weekend\/?$/.test(window.location.pathname);
 
 // Route du jeu « L'étang des princesses » (pathname renvoyé percent-encodé par
 // le navigateur : /%C3%A9tang-des-princesses) : page autonome, sans login.
-const isEtangRoute = /^\/(%C3%A9tang-des-princesses|étang-des-princesses)\/?$/i.test(window.location.pathname);
+const isEtangRoute = /^\/(%C3%A9tang-des-princesses|étang-des-princesses|etangdesgrenouilles)\/?$/i.test(window.location.pathname);
 
 // Titre de l'onglet propre à chaque route.
 document.title = isEtangRoute
