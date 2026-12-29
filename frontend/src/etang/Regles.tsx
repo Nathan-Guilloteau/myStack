@@ -32,6 +32,12 @@ export function ReglesView({ config }: Props) {
       <h2 className="text-lg font-black">📖 Les règles de la mare</h2>
 
       <div className="mt-3 flex flex-col gap-3">
+        <Section title="🌿 Le contexte">
+          <p>Dans la mare, les grenouilles veillent sur la nature. Mais <strong>{n} princesses</strong>, avides et destructrices, s'infiltrent parmi elles pour polluer l'étang.</p>
+          <p>Chaque round : votez pour débusquer une princesse… Mais attention, une fois par round, les princesses peuvent embrasser conjointement une grenouille pour la transformer en prince à leur service. <strong>{seuil} baisers = 1 grenouille en moins</strong>.</p>
+          <p>Débusquez-les toutes avant dimanche car les princesses vont recevoir un poison qui polluera la mare entière. 💉</p>
+        </Section>
+
         <Section title="🎯 Le but du jeu">
           <p>Au lancement, <strong>{n} princesse{n > 1 ? "s" : ""}</strong> se cachent parmi les joueurs. Tout le monde prétend être une grenouille : personne ne connaît le rôle des autres.</p>
           <p>Chaque grenouille embrassée par le camp royal devient un <strong>prince</strong>.</p>
