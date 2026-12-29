@@ -1,12 +1,12 @@
 // ============================================================
-// frontend/src/etang/Regles.tsx — Vue « Les règles » : récapitulatif direct
-// des règles de la partie en cours (valeurs issues de la config choisie à la
-// création) + cas particuliers.
+// frontend/src/etang/Regles.tsx — Vue « Les règles » : récapitulatif clair
+// des règles de la partie en cours (valeurs issues de la config choisie à
+// la création).
 //
 // Vocabulaire du jeu :
-//  - princesse = joyeuse tirée au lancement ;
+//  - princesse = joueuse tirée au lancement ;
 //  - prince = grenouille transformée par embrassade ;
-//  - déchue = princesse ou prince désignée à l'assemblée (grenouille au cœur royal).
+//  - déchue = princesse ou prince désigné(e) à l'assemblée.
 // ============================================================
 
 import type { EtangConfig } from "./types";
@@ -26,62 +26,58 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export function ReglesView({ config }: Props) {
   const seuil = config.kissThreshold;
-  const n = config.princessCount; // nombre de princesses du lancement
+  const n = config.princessCount; // princesses tirées au lancement
   return (
     <div className="etang-card p-5">
       <h2 className="text-lg font-black">📖 Les règles de la mare</h2>
 
       <div className="mt-3 flex flex-col gap-3">
-        <Section title="🎯 Le but">
-          <p>Au lancement, <strong>{n} princesses</strong> sont cachées parmi les joueurs. Toute grenouille embrassée par assez du camp royal devient un <strong>prince</strong>.</p>
-          <p>Les <strong>grenouilles</strong> gagnent si les <strong>{n} princesses</strong> sont <strong>toutes débusquées</strong> — même si des princes existent encore. Fin immédiate de la partie.</p>
-          <p>Sinon, à la fin de la partie, <strong>les princesses et les princes gagnent ensemble</strong> (le vaccin arrive dans 3 jours…).</p>
-          <p>Personne ne connaît le rôle des autres : tout le monde se fait passer pour une grenouille.</p>
+        <Section title="🎯 Le but du jeu">
+          <p>Au lancement, <strong>{n} princesse{n > 1 ? "s" : ""}</strong> se cachent parmi les joueurs. Tout le monde prétend être une grenouille : personne ne connaît le rôle des autres.</p>
+          <p>Chaque grenouille embrassée par le camp royal devient un <strong>prince</strong>.</p>
+          <p><strong>Les grenouilles gagnent</strong> si les <strong>{n} princesses du lancement sont toutes débusquées</strong> : la partie s'arrête immédiatement, même s'il reste des princes en jeu.</p>
+          <p><strong>Le camp royal (princesses + princes) gagne</strong> si à la fin de la partie au moins une princesse n'a pas été débusquée (le vaccin arrive dans 3 jours… 💉).</p>
         </Section>
 
-        <Section title="🔁 Les rounds">
-          <p>La partie se joue en rounds (durée et horaires fixés par l'admin, ex. {config.roundDurationMinutes} min). On ne joue pas la nuit.</p>
-          <p>La partie se termine au plus tard à la fin du round <strong>{config.maxRounds}</strong> (ou immédiatement si toutes les princesses du lancement sont déchues).</p>
-          <p>À chaque round, chaque joueur vote une fois à l'assemblée.</p>
+        <Section title="🔁 Le déroulement">
+          <p>La partie avance en <strong>rounds</strong> (durée fixée par l'admin : {config.roundDurationMinutes} min par round ici), jusqu'à la fin du round <strong>{config.maxRounds}</strong> au plus tard.</p>
+          <p>À chaque round, chaque joueur fait <strong>deux choix</strong> : un vote à l'assemblée, et éventuellement une embrassade s'il est princesse.</p>
         </Section>
 
-        <Section title="🗳️ L'assemblée (tous les joueurs)">
-          <p>Vote à la majorité contre un joueur. Celui qui a le plus de voix est désigné.</p>
-          <p>Les princesses et les princes votent aussi — comme si elles/ils étaient des grenouilles (elles/ils peuvent trahir, mais c'est mal joué).</p>
+        <Section title="🗳️ Le vote à l'assemblée">
+          <p>Chaque joueur désigne <strong>un autre joueur</strong> (jamais soi-même). Celui qui récolte le plus de voix est « désigné » par l'assemblée.</p>
+          <p>En cas d'égalité, le <strong>Destin de la nature</strong> tranche au hasard parmi les ex-aequo.</p>
+          <p>Tout le monde vote, y compris princesses et princes — même s'ils peuvent trahir leur camp.</p>
         </Section>
 
-        <Section title="💋 L'embrassade (princesses du lancement uniquement)">
-          <p>Une <strong>princesse</strong> peut décider d'<strong>embrasser</strong> un joueur au lieu de simplement voter : son vote d'assemblée est alors affiché mais <strong>non comptabilisé</strong>. <strong>Un prince ne peut pas embrasser.</strong></p>
-          <p>On ne peut embrasser que des <strong>grenouilles pures</strong> (jamais une princesse, un prince ou une déchue, ni une immunisée).</p>
-          <p><strong>{seuil} princesses sur la même cible</strong> → cette cible devient un <strong>prince</strong>.</p>
-          <p>Règle d'équipe : au moins <strong>{seuil} princesses actives</strong> doivent voter « embrasser » à chaque round, sinon <strong>aucun</strong> vote du camp royal n'est comptabilisé (ni assemblée, ni embrassade).</p>
-          <p>Un prince n'est <strong>pas immunisé</strong> par sa transformation (elle lève toute immunité antérieure).</p>
+        <Section title="💋 L'embrassade (réservée aux princesses du lancement)">
+          <p>Une <strong>princesse active</strong> peut embrasser un joueur au lieu de voter normalement. Son vote d'assemblée est alors <strong>affiché mais non comptabilisé</strong>. Un prince ne peut jamais embrasser.</p>
+          <p>On ne peut embrasser qu'une <strong>grenouille pure</strong> : jamais une princesse, un prince, une déchue, ni une grenouille immunisée.</p>
+          <p>Quand <strong>{seuil} princesses embrassent la même cible</strong> dans un round, cette cible devient un <strong>prince</strong>. La transformation lève toute immunité antérieure (un prince n'est pas immunisé).</p>
+          <p><strong>Règle d'équipe :</strong> au moins <strong>{seuil} princesses actives</strong> doivent choisir « embrasser » au même round, sinon <strong>aucun</strong> vote du camp royal n'est comptabilisé ce round (ni assemblée, ni embrassade). S'il reste moins de {seuil} membres du camp royal, tous doivent viser la même cible pour transformer quelqu'un.</p>
+          <p>Si une grenouille est à la fois désignée à l'assemblée et embrassée dans le même round, <strong>l'embrassade prime</strong> : elle devient prince actif et n'est pas immunisée.</p>
         </Section>
 
-        <Section title="🐸👑 Les déchues (princesses & princes)">
-          <p>Si l'assemblée désigne une <strong>princesse</strong> ou un <strong>prince</strong>, il/elle devient <strong>déchu(e)</strong> : publiquement c'est une grenouille, mais il/elle garde son <strong>cœur de princesse</strong> ou <strong>cœur de prince</strong> et continue d'aider secrètement le camp royal.</p>
-          <p>Il/elle garde son vote d'assemblée, mais <strong>ne peut plus embrasser</strong>. Pendant <strong>{config.probationRounds} round(s)</strong>, ses votes sont affichés mais non comptabilisés.</p>
-          <p><strong>Aucune élimination définitive</strong> : si une déchue est désignée une nouvelle fois par l'assemblée, cela n'a <strong>aucun impact</strong> — elle reste dans la partie, pour que chacun garde une chance de gagner jusqu'au bout du week-end.</p>
-          <p>Quand un <strong>prince devient déchu</strong>, son identité est <strong>révélée publiquement</strong> : dans les résultats du round et dans l'enquête de tous les joueurs.</p>
+        <Section title="👑👎 Les déchues">
+          <p>Si l'assemblée désigne une <strong>princesse</strong> ou un <strong>prince</strong>, il/elle devient <strong>déchu(e)</strong> : publiquement, c'est une grenouille — mais il/elle garde son cœur royal et continue d'aider secrètement le camp royal.</p>
+          <p>Une déchue <strong>garde son vote</strong> à l'assemblée mais <strong>ne peut plus embrasser</strong>. Pendant <strong>{config.probationRounds} round(s)</strong> après sa déchéance, ses votes sont affichés mais non comptabilisés.</p>
+          <p>Quand un <strong>prince devient déchu</strong>, son identité est <strong>révélée publiquement</strong> (résultats du round + enquête de tous).</p>
+          <p><strong>Personne n'est jamais éliminé :</strong> désigner une nouvelle fois une déchue n'a aucun effet. Tout le monde reste en jeu jusqu'au bout, pour garder une chance de gagner.</p>
         </Section>
 
         <Section title="🛡️ L'immunité">
-          <p>Si l'assemblée désigne une grenouille par erreur, son rôle de grenouille est révélé et elle est <strong>immunisée {config.immunityRounds} round(s)</strong> : <strong>elle ne peut plus être embrassée</strong>.</p>
-          <p>On peut toujours voter contre elle à l'assemblée, mais ça n'a aucun effet tant qu'elle est immunisée (l'immunité n'est pas prolongée).</p>
+          <p>Si l'assemblée désigne une <strong>grenouille</strong> par erreur, son rôle de grenouille est révélé et elle devient <strong>immunisée pendant {config.immunityRounds} round(s)</strong> : elle ne peut plus être embrassée pendant ce temps.</p>
+          <p>On peut toujours voter contre une immunisée, mais le vote n'a <strong>aucun effet</strong> tant qu'elle l'est (l'immunité n'est pas prolongée).</p>
         </Section>
 
-        <Section title="📊 Les stats">
-          <p>Publiées au lancement (round 0) puis tous les <strong>{config.statsEvery} round(s)</strong> : grenouilles, princesses actives, princes actifs, princesses déchues, princes déchus et grenouilles immunisées. Jamais d'identités.</p>
+        <Section title="📊 Les statistiques publiques">
+          <p>Publiées au lancement (round 0), puis tous les <strong>{config.statsEvery} round(s)</strong> : nombre de grenouilles, princesses actives, princes actifs, déchus et immunisés. <strong>Jamais d'identités.</strong></p>
         </Section>
 
-        <Section title="⚠️ Cas particuliers">
-          <p>Ex-aequo à l'assemblée → le <strong>Destin de la nature</strong> tranche au hasard parmi les égalités.</p>
-          <p>S'il reste moins de {seuil} membres du camp royal, <strong>tous</strong> doivent embrasser la même cible pour transformer quelqu'un.</p>
-          <p>Si une grenouille est désignée ET embrassée dans le même round, <strong>l'embrassade prime</strong> : elle devient prince actif et n'est pas immunisée.</p>
-          <p>Embrasser un joueur immunisé : interdit. Voter contre un immunisé : autorisé, mais sans effet. On ne peut pas voter contre soi-même.</p>
-          <p>Les résultats d'un round ne montrent que qui a voté contre qui — jamais les embrassades.</p>
-          <p>« Mon enquête » est un carnet 100 % privé (stocké sur ton appareil uniquement).</p>
-          <p>Pour la victoire des grenouilles, seules les <strong>princesses du lancement</strong> comptent : les princes créés par embrassade ne les protègent pas.</p>
+        <Section title="🕵️ Ce qui reste secret">
+          <p>Les résultats d'un round montrent uniquement <strong>qui a voté contre qui</strong> — jamais les embrassades.</p>
+          <p>« Mon enquête » est un carnet <strong>100 % privé</strong>, stocké uniquement sur ton appareil.</p>
+          <p>Pour la victoire des grenouilles, seules comptent les <strong>princesses du lancement</strong> : les princes créés par embrassade ne les protègent pas.</p>
         </Section>
       </div>
     </div>

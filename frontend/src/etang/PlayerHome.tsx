@@ -336,7 +336,7 @@ function VotePanel({ round, state, profile, onChanged }: { round: PublicRound; s
 
 // Palette de couleurs : une couleur différente par nom visé.
 const TARGET_PALETTE = ["#f87171", "#fbbf24", "#a78bfa", "#60a5fa", "#34d399", "#f472b6", "#fb923c", "#22d3ee", "#e879f9", "#a3e635"];
-function colorForTarget(id: string | null): string | undefined {
+function colorForPlayer(id: string | null): string | undefined {
   if (!id) return undefined;
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
@@ -357,8 +357,8 @@ function ResultView({ round, players }: { round: PublicRound; players: { id: str
         {r.votes.length === 0 && <li>Aucun vote ce round.</li>}
         {r.votes.map((v) => (
           <li key={v.voterId}>
-            🗳️ <strong>{playerName(players, v.voterId)}</strong> a voté contre{" "}
-            <strong style={{ color: colorForTarget(v.targetId) }}>{playerName(players, v.targetId)}</strong>.
+            🗳️ <strong style={{ color: colorForPlayer(v.voterId) }}>{playerName(players, v.voterId)}</strong> a voté contre{" "}
+            <strong style={{ color: colorForPlayer(v.targetId) }}>{playerName(players, v.targetId)}</strong>.
           </li>
         ))}
       </ul>

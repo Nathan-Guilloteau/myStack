@@ -200,6 +200,13 @@ dialog[open] {
 /* Portée : classe .etang-scope sur le wrapper de la page.       */
 /* ============================================================ */
 
+/* Fond sombre aussi derrière <html> quand la page étang est montée :
+   couvre l'overscroll mobile (le haut de l'écran redevenait blanc
+   quand le thème stocké était clair). */
+html:has(.etang-scope) {
+  background: #07271f;
+}
+
 .etang-scope {
   --pond-ink: #04231c;        /* ombre/bordure dure */
   --pond-deep: #07271f;       /* fond de page */

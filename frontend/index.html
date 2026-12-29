@@ -10,21 +10,28 @@
       // ============================================================
       // Thème clair/sombre : appliqué AVANT le premier rendu pour
       // éviter tout flash de mauvais thème (FOUC).
-      // - un choix valide stocké dans localStorage est toujours prioritaire ;
+      // - la route du jeu de l'étang est TOUJOURS sombre (thème fixe de la mare,
+      //   prioritaire sur le choix stocké) ;
+      // - sinon, un choix valide stocké dans localStorage est prioritaire ;
       // - la première visite de /weekend utilise le mode CLAIR, sans suivre
       //   prefers-color-scheme ;
       // - les autres routes conservent leur comportement existant.
       // ============================================================
       (function () {
         var isWeekendRoute = /^\/weekend\/?$/.test(window.location.pathname);
+        var isEtangRoute = /^\/(%C3%A9tang-des-princesses|étang-des-princesses|etangdesgrenouilles)\/?$/i.test(window.location.pathname);
         try {
           var stored = localStorage.getItem("mystack-theme");
           var hasStoredChoice = stored === "light" || stored === "dark";
-          var dark = hasStoredChoice ? stored === "dark" : !isWeekendRoute;
+          var dark = isEtangRoute ? true : hasStoredChoice ? stored === "dark" : !isWeekendRoute;
           document.documentElement.classList.toggle("dark", dark);
           document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          // Fond sombre derrière la page étang : couvre le dépassement (overscroll)
+          // en haut de l'écran sur mobile, là où le fond de <body> sinon clair
+          // apparaissait.
+          if (isEtangRoute) document.documentElement.style.backgroundColor = "#07271f";
         } catch (e) {
-          document.documentElement.classList.toggle("dark", !isWeekendRoute);
+          document.documentElement.classList.toggle("dark", !isWeekendRoute || isEtangRoute);
         }
       })();
     </script>
