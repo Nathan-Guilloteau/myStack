@@ -91,6 +91,16 @@ export default function WeekendPage() {
                 {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
               </Button>
               <a
+                href="https://my-stack-nine.vercel.app/etangdesgrenouilles"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Ouvrir le jeu « L'étang des princesses »"
+                title="L'étang des princesses 🐸"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-outline-variant text-on-surface-variant transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="text-base leading-none" aria-hidden="true">🐸</span>
+              </a>
+              <a
                 href="https://www.airbnb.com/l/u8qLSDsP"
                 target="_blank"
                 rel="noopener noreferrer"
