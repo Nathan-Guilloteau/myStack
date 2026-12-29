@@ -16,6 +16,10 @@
     {
       "source": "/étang-des-princesses",
       "destination": "/index.html"
+    },
+    {
+      "source": "/%C3%A9tang-des-princesses",
+      "destination": "/index.html"
     }
   ]
 }
