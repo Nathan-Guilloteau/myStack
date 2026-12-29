@@ -9,10 +9,10 @@
 
 import { useState } from "react";
 
-import { addRound, closeRound, endGame, openRound } from "./api";
+import { addRound, closeRound, endGame, openRound, updateRound } from "./api";
 import type { EtangProfile } from "./profile";
 import type { EtangState } from "./types";
-import { Countdown, formatDayTime, nowLocalInputValue } from "./ui";
+import { Countdown, formatDayTime, nowLocalInputValue, toLocalInputValue } from "./ui";
 import { useNow } from "./useEtang";
 
 interface Props {
@@ -20,6 +20,46 @@ interface Props {
   profile: EtangProfile;
   onChanged: () => void;
   onReset: () => void; // « nouvelle partie » après la fin
+}
+
+/** Édition des horaires d'un round (ouvert ou planifié, jamais clôturé). */
+function RoundScheduleEditor({
+  token,
+  round,
+  disabled,
+  onSave,
+}: {
+  token: string;
+  round: { index: number; startTime: string; endTime: string };
+  disabled: boolean;
+  onSave: (label: string, fn: () => Promise<unknown>) => Promise<void>;
+}) {
+  const [start, setStart] = useState(() => toLocalInputValue(round.startTime));
+  const [end, setEnd] = useState(() => toLocalInputValue(round.endTime));
+  return (
+    <div className="mt-2 flex flex-col gap-2 border-t border-[var(--pond-ink)] pt-2 sm:flex-row sm:items-end">
+      <label className="flex flex-col gap-1 text-xs font-bold">
+        <span>Début</span>
+        <input type="datetime-local" className="etang-input" value={start} onChange={(e) => setStart(e.target.value)} />
+      </label>
+      <label className="flex flex-col gap-1 text-xs font-bold">
+        <span>Fin</span>
+        <input type="datetime-local" className="etang-input" value={end} onChange={(e) => setEnd(e.target.value)} />
+      </label>
+      <button
+        className="etang-btn etang-btn-ghost"
+        style={{ padding: "0.4rem 0.8rem", fontSize: "0.85rem" }}
+        disabled={disabled || !start || !end}
+        onClick={() =>
+          onSave(`edit-${round.index}`, () =>
+            updateRound(token, round.index, new Date(start).toISOString(), new Date(end).toISOString()),
+          )
+        }
+      >
+        💾 Enregistrer les horaires
+      </button>
+    </div>
+  );
 }
 
 export function AdminGame({ state, profile, onChanged, onReset }: Props) {
@@ -102,6 +142,15 @@ export function AdminGame({ state, profile, onChanged, onReset }: Props) {
                   </button>
                 )}
               </div>
+              {r.status !== "closed" && (
+                <RoundScheduleEditor
+                  key={`${r.index}-${r.startTime}-${r.endTime}`}
+                  token={token}
+                  round={r}
+                  disabled={!!busy}
+                  onSave={run}
+                />
+              )}
             </div>
           ))}
           {game.rounds.length === 0 && <p className="text-sm font-semibold" style={{ color: "var(--pond-muted)" }}>Aucun round pour l'instant.</p>}

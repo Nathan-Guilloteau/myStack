@@ -844,6 +844,44 @@ router.post(
   })
 );
 
+/** PATCH /api/etang/rounds/:index — admin : modifie les horaires d'un round ouvert ou planifié. */
+router.patch(
+  "/rounds/:index",
+  asyncHandler(async (req, res) => {
+    if (!requireAdmin(game, req, res)) return;
+    const g = game!;
+    const r = g.rounds.find((x) => x.index === Number(req.params.index));
+    if (!r) {
+      res.status(404).json({ error: "Round introuvable" });
+      return;
+    }
+    if (r.status === "closed") {
+      res.status(409).json({ error: "Round déjà clôturé, horaires non modifiables" });
+      return;
+    }
+    const newStart = req.body?.startTime !== undefined ? new Date(req.body.startTime) : null;
+    const newEnd = req.body?.endTime !== undefined ? new Date(req.body.endTime) : null;
+    if (newStart && isNaN(newStart.getTime())) {
+      res.status(400).json({ error: "startTime invalide" });
+      return;
+    }
+    if (newEnd && isNaN(newEnd.getTime())) {
+      res.status(400).json({ error: "endTime invalide" });
+      return;
+    }
+    const start = newStart ?? new Date(r.startTime);
+    const end = newEnd ?? new Date(r.endTime);
+    if (end <= start) {
+      res.status(400).json({ error: "endTime doit être après startTime" });
+      return;
+    }
+    r.startTime = start.toISOString();
+    r.endTime = end.toISOString();
+    if (maybeAdvance(g)) await persistGame(g);
+    await sendState(res, g, null, true);
+  })
+);
+
 /** POST /api/etang/vote — joueur : enregistre/met à jour son vote du round courant. */
 router.post(
   "/vote",

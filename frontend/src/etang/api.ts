@@ -89,6 +89,15 @@ export function closeRound(adminToken: string, index: number): Promise<EtangStat
   return request<EtangState>(`/api/etang/rounds/${index}/close`, { method: "POST" }, adminToken);
 }
 
+/** PATCH /api/etang/rounds/:index — admin : modifie les horaires d'un round ouvert ou planifié. */
+export function updateRound(adminToken: string, index: number, startTime: string, endTime: string): Promise<EtangState> {
+  return request<EtangState>(
+    `/api/etang/rounds/${index}`,
+    { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ startTime, endTime }) },
+    adminToken
+  );
+}
+
 /** POST /api/etang/vote — enregistre le vote du round courant. */
 export function submitVote(
   playerId: string,
