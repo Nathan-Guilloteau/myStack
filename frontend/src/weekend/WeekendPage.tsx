@@ -75,8 +75,8 @@ export default function WeekendPage() {
                 </span>
               </p>
             </div>
-            <div className="flex flex-wrap items-center justify-end gap-2 self-end sm:gap-3">
-              <p className="max-w-sm text-sm leading-relaxed text-on-surface-variant">
+            <div className="flex flex-wrap items-center justify-end gap-2 self-end sm:flex-nowrap sm:gap-3">
+              <p className="max-w-sm text-sm leading-relaxed text-on-surface-variant max-sm:basis-full sm:max-w-xs">
                 Un seul espace pour organiser les couchages, les repas, les trajets et le matériel.
               </p>
               <Button
