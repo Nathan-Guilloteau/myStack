@@ -14,18 +14,27 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import WeekendPage from "./weekend/WeekendPage";
+import EtangPage from "./etang/EtangPage";
 import "./index.css";
 
 // La route /weekend est choisie AVANT le montage de App : ainsi, aucun appel
 // de session ou d'API n'est déclenché et la page collaborative reste sans login.
 const isWeekendRoute = /^\/weekend\/?$/.test(window.location.pathname);
 
+// Route du jeu « L'étang des princesses » (pathname renvoyé percent-encodé par
+// le navigateur : /%C3%A9tang-des-princesses) : page autonome, sans login.
+const isEtangRoute = /^\/(%C3%A9tang-des-princesses|étang-des-princesses)\/?$/i.test(window.location.pathname);
+
 // Titre de l'onglet propre à chaque route.
-document.title = isWeekendRoute ? "WeekendPotos" : "myStack — Gestion des items";
+document.title = isEtangRoute
+  ? "L'étang des princesses"
+  : isWeekendRoute
+    ? "WeekendPotos"
+    : "myStack — Gestion des items";
 
 // createRoot(...).render(...) : monte l'app React dans le DOM
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    {isWeekendRoute ? <WeekendPage /> : <App />}
+    {isEtangRoute ? <EtangPage /> : isWeekendRoute ? <WeekendPage /> : <App />}
   </React.StrictMode>
 );

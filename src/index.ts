@@ -15,6 +15,7 @@ import { prisma } from "./db";
 import itemsRouter from "./routes/items";
 import authRouter from "./routes/auth";
 import weekendRouter from "./routes/weekend";
+import etangRouter, { initEtangPersistence } from "./routes/etang";
 import { asyncHandler, ensureSeedUsers, requireAuth } from "./auth";
 
 import { metricsMiddleware, renderMetrics, dbUp, frontPageViewsTotal, ciSmokeSuccess, ciLastRunTimestamp, ciRunsTotal } from "./metrics";
@@ -41,6 +42,10 @@ app.use(metricsMiddleware);
 // Routes publiques du week-end : parseur JSON spécifique (~1 Mo), montées
 // AVANT l'authentification et avant le parseur JSON des routes existantes.
 app.use("/api/weekend", express.json({ limit: "1mb" }), weekendRouter);
+
+// Routes publiques du jeu « L'étang des princesses » : état persisté dans
+// PostgreSQL/Supabase via Prisma, montées AVANT l'authentification.
+app.use("/api/etang", express.json({ limit: "1mb" }), etangRouter);
 
 // Middleware JSON des routes existantes (items, auth, etc.).
 app.use(express.json());
@@ -225,8 +230,11 @@ ensureSeedUsers()
   .catch((err) => console.error("Seed users échoué :", err))
   .finally(() => {
     restoreCiMetrics().finally(() => {
-      app.listen(PORT, () => {
-        console.log(`myStack API démarrée sur http://localhost:${PORT}`);
+      // Restaure la partie avant d'accepter des requêtes /api/etang.
+      initEtangPersistence().finally(() => {
+        app.listen(PORT, () => {
+          console.log(`myStack API démarrée sur http://localhost:${PORT}`);
+        });
       });
     });
   });

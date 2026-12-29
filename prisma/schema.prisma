@@ -63,3 +63,15 @@ model CiResult {
   success Boolean                    // true si le dernier smoke test a réussi
   ranAt   DateTime @default(now())   // timestamp du run
 }
+
+// ============================================================
+// L'étang des princesses : état complet de la partie persistante.
+// Une seule ligne singleton (id=1), lue au démarrage de l'API et
+// réécrite après chaque mutation. Les rôles et le token admin restent
+// côté serveur ; le frontend ne reçoit que les projections publiques.
+// ============================================================
+model EtangGameState {
+  id        Int      @id @default(1)
+  state     Json
+  updatedAt DateTime @updatedAt
+}

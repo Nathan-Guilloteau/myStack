@@ -192,3 +192,144 @@ dialog[open] {
     animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
   }
 }
+
+/* ============================================================ */
+/* Thème « L'étang des princesses » — mare sombre, version        */
+/* Arcade Pop (Stitch) : gros aplats, bordures épaisses noires-  */
+/* vert, ombres portées dures, coins très arrondis.              */
+/* Portée : classe .etang-scope sur le wrapper de la page.       */
+/* ============================================================ */
+
+.etang-scope {
+  --pond-ink: #04231c;        /* ombre/bordure dure */
+  --pond-deep: #07271f;       /* fond de page */
+  --pond-card: #0d3a2e;      /* carte */
+  --pond-card-2: #114634;     /* carte élevée */
+  --pond-cream: #f2f7ee;      /* texte principal */
+  --pond-muted: #9fc7b4;      /* texte secondaire */
+  --frog: #4ade80;            /* vert grenouille */
+  --frog-deep: #16a34a;
+  --princess: #f472b6;        /* rose princesse */
+  --gold: #facc15;            /* or (couronne, stats) */
+  color-scheme: dark;
+  min-height: 100vh;
+  color: var(--pond-cream);
+  background:
+    radial-gradient(1200px 500px at 80% -10%, rgb(74 222 128 / 0.14), transparent 60%),
+    radial-gradient(900px 420px at -10% 30%, rgb(244 114 182 / 0.10), transparent 60%),
+    radial-gradient(700px 700px at 50% 120%, rgb(250 204 21 / 0.07), transparent 60%),
+    var(--pond-deep);
+}
+
+/* Nénuphars décoratifs en arrière-plan */
+.etang-scope::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 18%, rgb(74 222 128 / 0.10) 0 46px, transparent 47px),
+    radial-gradient(circle at 88% 12%, rgb(74 222 128 / 0.08) 0 34px, transparent 35px),
+    radial-gradient(circle at 78% 82%, rgb(244 114 182 / 0.07) 0 52px, transparent 53px),
+    radial-gradient(circle at 22% 88%, rgb(74 222 128 / 0.06) 0 40px, transparent 41px);
+}
+
+.etang-card {
+  background: var(--pond-card);
+  border: 3px solid var(--pond-ink);
+  border-radius: 1.4rem;
+  box-shadow: 6px 6px 0 var(--pond-ink);
+}
+
+.etang-card-soft {
+  background: var(--pond-card-2);
+  border: 3px solid var(--pond-ink);
+  border-radius: 1.1rem;
+  box-shadow: 4px 4px 0 var(--pond-ink);
+}
+
+.etang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 3px solid var(--pond-ink);
+  border-radius: 0.9rem;
+  box-shadow: 4px 4px 0 var(--pond-ink);
+  font-weight: 800;
+  padding: 0.65rem 1.1rem;
+  transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
+  cursor: pointer;
+  user-select: none;
+}
+.etang-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.etang-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--pond-ink);
+}
+.etang-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.etang-btn-frog   { background: var(--frog);     color: var(--pond-ink); }
+.etang-btn-gold   { background: var(--gold);     color: var(--pond-ink); }
+.etang-btn-pink   { background: var(--princess); color: var(--pond-ink); }
+.etang-btn-ghost  { background: var(--pond-card-2); color: var(--pond-cream); }
+.etang-btn-danger { background: #ef4444; color: #fff; }
+
+.etang-input {
+  width: 100%;
+  background: var(--pond-deep);
+  color: var(--pond-cream);
+  border: 3px solid var(--pond-ink);
+  border-radius: 0.9rem;
+  padding: 0.65rem 0.9rem;
+  font-weight: 600;
+  outline: none;
+}
+.etang-input:focus { border-color: var(--frog); }
+.etang-input::placeholder { color: var(--pond-muted); }
+
+.etang-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--pond-card-2);
+  border: 2px solid var(--pond-ink);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.etang-title {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-shadow: 3px 3px 0 var(--pond-ink);
+}
+
+/* Option de vote (radio custom façon carte arcade) */
+.etang-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+  background: var(--pond-card-2);
+  border: 3px solid var(--pond-ink);
+  border-radius: 1rem;
+  box-shadow: 4px 4px 0 var(--pond-ink);
+  padding: 0.7rem 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease, background 120ms ease;
+}
+.etang-option:hover { filter: brightness(1.1); }
+.etang-option[data-selected="true"] {
+  background: var(--frog);
+  color: var(--pond-ink);
+}
+.etang-option[data-selected="true"].etang-option-kiss {
+  background: var(--princess);
+  color: var(--pond-ink);
+}
+.etang-option:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--pond-ink); }
+.etang-option[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }

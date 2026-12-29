@@ -70,6 +70,10 @@ npm run dev        # http://localhost:5173 (proxy /items → API :3000)
   `postgresql://postgres.<PROJECT_REF>:<MDP>@aws-1-eu-west-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1&sslmode=require`
   ⚠️ Règles (incident du 16/12, voir [`archi/ADR-004`](archi/ADR-004-incident-prod-bdd-16dec.md)) : jamais l'URL direct `db.*` depuis Railway (pas d'IPv6 → P1001), jamais `migrate deploy` au boot contre le pooler (boot hang → 502), `sslmode=require` obligatoire (SNI), mot de passe percent-encodé si caractères spéciaux.
 - BDD : **Supabase** PostgreSQL. Healthcheck API : `GET /health` (teste la BDD).
+- **L'étang des princesses** : la partie complète (joueurs, rôles secrets, rounds et votes)
+  est persistée dans la table Prisma `EtangGameState`. Appliquer la migration
+  `20261229000000_etang_game_state` avec `npx prisma migrate deploy` avant le redéploiement.
+  Le profil et le carnet privé « Mon enquête » restent dans le `localStorage` de l'appareil.
 
 ## 📊 Supervision prod (Grafana — MYS-16)
 
