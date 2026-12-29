@@ -94,7 +94,7 @@ export function ReglesView({ config }: Props) {
               title="Prince (grenouille transformée)"
               but="faire gagner le camp royal, comme les princesses."
               droits="voter à l'assemblée comme tout le monde."
-              devoirs={<>tu ne peux <strong>pas</strong> embrasser (et tu as perdu toute immunité antérieure). Si l'assemblée te désigne : prince déchu, identité révélée publiquement.</>}
+              devoirs={<>tu ne peux <strong>pas</strong> embrasser. Si l'assemblée te désigne : prince déchu, identité révélée publiquement.</>}
             />
             <RoleCard
               icon="💔"
@@ -136,7 +136,8 @@ export function ReglesView({ config }: Props) {
         <Section title="💋 L'embrassade (réservée aux princesses du lancement)">
           <p>Une <strong>princesse active</strong> peut embrasser une grenouille pure au lieu de voter normalement. Un prince ne peut jamais embrasser.</p>
           <p>On ne peut embrasser qu'une <strong>grenouille pure</strong> : jamais une princesse, un prince, une déchue, ni une grenouille immunisée.</p>
-          <p><strong>Toutes les princesses doivent viser la même grenouille le même round</strong> pour la transformer en prince. La transformation lève toute immunité antérieure (un prince n'est pas immunisé).</p>
+          <p><strong>Toutes les princesses doivent viser la même grenouille le même round</strong> pour la transformer en prince.</p>
+          <p><strong>Une grenouille immunisée ne peut pas être embrassée</strong> pendant toute la durée de son immunité ({config.immunityRounds} round(s)) : la transformation ne s'applique jamais à une grenouille immunisée.</p>
         </Section>
 
         <Section title="👑👎 Les déchues">
