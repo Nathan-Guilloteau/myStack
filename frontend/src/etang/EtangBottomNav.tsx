@@ -27,11 +27,11 @@ export function EtangBottomNav({ items, activeId, onSelect }: Props) {
                 type="button"
                 onClick={() => onSelect(item.id)}
                 aria-pressed={isActive}
-                className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1"
-                style={isActive ? { background: "var(--frog)", color: "var(--pond-ink)" } : { color: "var(--pond-muted)" }}
+                className="flex min-h-[48px] w-full flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1"
+                style={isActive ? { background: "var(--frog)", color: "var(--pond-ink)" } : { color: "var(--pond-cream)", opacity: 0.75 }}
               >
-                <span aria-hidden="true" className="text-lg leading-none">{item.icon}</span>
-                <span className="max-w-full truncate text-[9px] font-extrabold leading-tight min-[360px]:text-[10px]">
+                <span aria-hidden="true" className="text-xl leading-none">{item.icon}</span>
+                <span className="max-w-full truncate text-[10px] font-extrabold leading-tight min-[360px]:text-[11px]">
                   {item.label}{item.badge != null ? ` (${item.badge})` : ""}
                 </span>
               </button>
