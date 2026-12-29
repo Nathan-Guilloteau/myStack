@@ -54,16 +54,11 @@ export function ReglesView({ config }: Props) {
       <h2 className="text-lg font-black">📖 Les règles de la mare</h2>
 
       <div className="mt-3 flex flex-col gap-3">
-        <Section title="🌿 Le contexte">
-          <p>Dans la mare, les grenouilles veillent sur la nature. Mais <strong>{n} princesses</strong>, avides et destructrices, s'infiltrent parmi elles pour polluer l'étang.</p>
+        <Section title="🌿 Contexte et but du jeu">
+          <p>Dans la mare, les grenouilles veillent sur la nature. Mais <strong>{n} princesses</strong>, avides et destructrices, s'infiltrent parmi elles pour polluer l'étang. Au lancement, elles se cachent parmi les joueurs : tout le monde prétend être une grenouille, personne ne connaît le rôle des autres.</p>
           <p>Chaque round : votez pour débusquer une princesse… Mais attention, une fois par round, les princesses peuvent embrasser conjointement une grenouille pour la transformer en prince à leur service. <strong>{seuil} baisers = 1 grenouille en moins</strong>.</p>
-          <p>Débusquez-les toutes avant dimanche car les princesses vont recevoir un poison qui polluera la mare entière. 💉</p>
-        </Section>
-
-        <Section title="🎯 Le but du jeu">
-          <p>Au lancement, <strong>{n} princesse{n > 1 ? "s" : ""}</strong> se cachent parmi les joueurs. Tout le monde prétend être une grenouille : personne ne connaît le rôle des autres.</p>
           <p><strong>Les grenouilles gagnent</strong> si les <strong>{n} princesses du lancement sont toutes débusquées avant le dernier round</strong> (round {config.maxRounds}) : la partie s'arrête immédiatement, même s'il reste des princes en jeu.</p>
-          <p><strong>Le camp royal (princesses + princes) gagne</strong> si au moins une princesse n'a pas été débusquée. En effet un vaccin arrive dimanche en début d'après-midi et les princesses survivantes pourront le diffuser dans la mare et transformer toutes les grenouilles en princes ! 💉</p>
+          <p><strong>Le camp royal (princesses + princes) gagne</strong> si au moins une princesse n'a pas été débusquée : un vaccin arrive dimanche en début d'après-midi et les princesses survivantes pourront le diffuser dans la mare et transformer toutes les grenouilles en princes ! 💉</p>
         </Section>
 
         <Section title="🃏 Les rôles — que se passe-t-il pour moi ?">
