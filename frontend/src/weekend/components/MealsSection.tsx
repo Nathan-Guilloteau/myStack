@@ -404,11 +404,14 @@ export function MealsSection({ data, setData, names }: WeekendSectionProps) {
 
   return (
     <section id="repas" aria-labelledby="meals-title" className="scroll-mt-24">
-      <div className="mb-4">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex items-center gap-2">
           <Utensils className="h-5 w-5 text-primary" aria-hidden="true" />
           <h2 id="meals-title" className="text-xl font-semibold tracking-tight">Repas &amp; cuisine</h2>
         </div>
+        <Button type="button" onClick={() => openAddMeal("friday")}>
+          <Plus aria-hidden="true" /> Ajouter un repas
+        </Button>
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-3">
