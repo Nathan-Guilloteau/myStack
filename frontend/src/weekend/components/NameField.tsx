@@ -118,8 +118,11 @@ export function NameField({
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setDropdownOpen(false);
     }
-    // Le scroll ferme la liste pour qu'elle reste alignée avec le champ.
-    function handleScroll() {
+    // Le scroll de la page ou d'un conteneur parent ferme la liste pour qu'elle
+    // reste alignée avec le champ — mais PAS le défilement interne du dropdown
+    // lui-même, qui doit rester utilisable quand la liste déborde.
+    function handleScroll(event: Event) {
+      if (dropdownRef.current?.contains(event.target as Node)) return;
       setDropdownOpen(false);
     }
 
