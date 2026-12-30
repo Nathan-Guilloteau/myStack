@@ -8,16 +8,23 @@
 // ============================================================
 
 import { useMemo } from "react";
-import { ArrowLeft, Home, MapPin, Moon, Sun, Users } from "lucide-react";
+
+import { ArrowLeft, Check, CloudOff, Home, Loader2, MapPin, Moon, Sun, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+
 import { Button } from "@/components/ui/button";
+
 import { useTheme } from "@/lib/theme";
 
 import { getParticipants } from "./data";
+
 import { ParticipantColorProvider } from "./ParticipantColorContext";
+
 import { useParticipantColors } from "./useParticipantColors";
+
 import { useWeekendRemoteData } from "./useWeekendRemoteData";
+
 import { CarpoolSection } from "./components/CarpoolSection";
 import { DesktopSideNav } from "./components/DesktopSideNav";
 import { MaterialSection } from "./components/MaterialSection";
@@ -28,9 +35,43 @@ import { MealsSection } from "./components/MealsSection";
 import { DrinksSection } from "./components/DrinksSection";
 import { RoomsSection } from "./components/RoomsSection";
 
+/** Pastille d'état de synchronisation affichée dans le header. */
+function SyncIndicator({ syncStatus, pendingChanges, isReady }: { syncStatus: "idle" | "saving" | "saved" | "error"; pendingChanges: boolean; isReady: boolean }) {
+  if (!isReady) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-lowest px-2.5 py-1 text-xs text-on-surface-variant" role="status">
+        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+        Connexion…
+      </span>
+    );
+  }
+  if (syncStatus === "error") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-error/40 bg-error/10 px-2.5 py-1 text-xs text-error" role="alert">
+        <CloudOff className="h-3.5 w-3.5" aria-hidden="true" />
+        Non enregistré
+      </span>
+    );
+  }
+  if (syncStatus === "saving" || pendingChanges) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-lowest px-2.5 py-1 text-xs text-on-surface-variant" role="status">
+        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+        Enregistrement…
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-lowest px-2.5 py-1 text-xs text-on-surface-variant" role="status">
+      <Check className="h-3.5 w-3.5 text-green-600" aria-hidden="true" />
+      Enregistré
+    </span>
+  );
+}
+
 /** Page autonome du séjour, accessible sans connexion. */
 export default function WeekendPage() {
-  const { data, setData, isReady, error: syncError } = useWeekendRemoteData();
+  const { data, setData, isReady, error: syncError, syncStatus, pendingChanges } = useWeekendRemoteData();
   const [theme, toggleTheme] = useTheme();
 
   // useMemo recalcule les participants uniquement quand une inscription change.
@@ -57,6 +98,7 @@ export default function WeekendPage() {
               <Home className="h-4 w-4" aria-hidden="true" />
               myStack
             </a>
+            <SyncIndicator syncStatus={syncStatus} pendingChanges={pendingChanges} isReady={isReady} />
           </div>
 
           <div className="mt-6 flex flex-col gap-5 sm:mt-8 sm:flex-row sm:items-end sm:justify-between">

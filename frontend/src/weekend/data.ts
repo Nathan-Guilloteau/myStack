@@ -65,8 +65,24 @@ const ROOM_5_ORIGINAL_BEDS = [
   { id: "bed-single-5", name: "Lit simple 2" },
 ] as const;
 
-/** Ancien format de repas : un seul `cook` texte au lieu du tableau `cooks`. */
-type StoredMeal = Meal & { cook?: string };
+/** Format toléré pour les repas : ancienne catégorie `cook` unique possible. */
+type StoredMeal = Omit<Meal, "cooks"> & {
+  cooks?: string[];
+  cook?: string;
+};
+
+/** Normalise un repas : garantit `cooks` tableau et migre l'ancien `cook` unique. */
+function normalizeStoredMeal(meal: StoredMeal): Meal {
+  const { cook, ...mealWithoutLegacyCook } = meal;
+  return {
+    ...mealWithoutLegacyCook,
+    cooks: Array.isArray(meal.cooks)
+      ? meal.cooks
+      : cook?.trim()
+        ? [cook]
+        : [],
+  };
+}
 
 /** Format toléré pour les matériaux : ancienne catégorie et responsable unique possibles. */
 type StoredMaterial = Omit<Material, "category" | "responsibles"> & {
@@ -423,7 +439,7 @@ export function normalizeWeekendData(value: unknown): WeekendData {
     ...initial,
     ...candidate,
     rooms: Array.isArray(candidate.rooms) ? candidate.rooms : initial.rooms,
-    meals: Array.isArray(candidate.meals) ? candidate.meals : [],
+    meals: Array.isArray(candidate.meals) ? (candidate.meals as StoredMeal[]).map(normalizeStoredMeal) : [],
     drinks: Array.isArray(candidate.drinks)
       ? (candidate.drinks as StoredDrink[]).map(normalizeStoredDrink)
       : [],
@@ -499,18 +515,7 @@ export function loadWeekendData(): WeekendData {
             })
         : initial.rooms,
       meals: Array.isArray(parsed.meals)
-        ? (parsed.meals as StoredMeal[]).map((meal) => {
-            const { cook, ...mealWithoutLegacyCook } = meal;
-            return {
-              ...mealWithoutLegacyCook,
-              // Migration de l'ancien cuisinier unique sans perdre les autres.
-              cooks: Array.isArray(meal.cooks)
-                ? meal.cooks
-                : cook?.trim()
-                  ? [cook]
-                  : [],
-            };
-          })
+        ? (parsed.meals as StoredMeal[]).map(normalizeStoredMeal)
         : initial.meals,
       drinks: Array.isArray(parsed.drinks)
         ? (parsed.drinks as StoredDrink[]).map(normalizeStoredDrink)

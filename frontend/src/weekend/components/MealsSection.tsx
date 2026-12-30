@@ -253,7 +253,7 @@ function MealDetailDialog({
             <p className="mt-2 text-sm text-on-surface-variant">Aucun inscrit pour le moment.</p>
           )}
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
-            <NameField value={cookToAdd} onChange={setCookToAdd} names={names} className="flex-1" />
+            <NameField value={cookToAdd} onChange={setCookToAdd} onCommit={handleAddCook} names={names} className="flex-1" />
             <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={handleAddCook}>
               <Plus aria-hidden="true" /> Ajouter
             </Button>
