@@ -99,6 +99,24 @@ router.put("/", asyncHandler(async (req, res) => {
       return;
     }
 
+    // Sans base de version, on n'autorise que la toute première création de la
+    // ligne. Si l'état existe déjà, une écriture inconditionnée risque d'écraser
+    // les modifications d'un autre participant (ancien client non mis à jour) :
+    // on refuse avec 428 pour forcer un rechargement plutôt qu'une perte silencieuse.
+    const existing = await prisma.$queryRaw<WeekendRow[]>`
+      SELECT data, updated_at
+      FROM weekend_state
+      WHERE id = ${WEEKEND_ROW_ID}
+    `;
+    if (existing.length > 0) {
+      res.status(428).json({
+        error:
+          "Version de base requise : cette page utilise une ancienne version. Rechargez la page (Ctrl+F5) pour obtenir le correctif.",
+        current: existing[0],
+      });
+      return;
+    }
+
     const rows = await prisma.$queryRaw<WeekendRow[]>`
       INSERT INTO weekend_state (id, data, updated_at)
       VALUES (${WEEKEND_ROW_ID}, CAST(${JSON.stringify(data)} AS jsonb), now())

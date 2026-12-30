@@ -48,7 +48,7 @@ export async function putWeekendState(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(baseUpdatedAt ? { data, baseUpdatedAt } : { data }),
   });
-  if (response.status === 409) {
+  if (response.status === 409 || response.status === 428) {
     const body = (await response.json().catch(() => null)) as {
       current?: WeekendResponse | null;
     } | null;
