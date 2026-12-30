@@ -7,9 +7,18 @@
 // sont proposés et la sélection remplit le champ texte.
 // L'option `showBadge` ajoute une étiquette colorée SOUS l'input.
 // L'option `onCommit` valide le nom à la sortie du champ ou après un choix.
+//
+// Desktop : la liste déroulante est rendue via un portal (react-dom) dans le
+// <dialog> parent le plus proche (ou document.body hors modale), en position
+// fixed calculée à l'ouverture. Elle s'ouvre vers le haut ou le bas selon la
+// place disponible dans la viewport, avec une hauteur max dynamique et un
+// défilement interne. Cela évite d'être clippée par les overflow des modales
+// ou de passer sous le top layer d'un <dialog> natif. Elle se ferme au scroll
+// ou au redimensionnement pour rester alignée avec le champ.
 // ============================================================
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
@@ -36,6 +45,9 @@ interface NameFieldProps {
   className?: string;
 }
 
+const DROPDOWN_WIDTH = 224; // w-56
+const VIEWPORT_MARGIN = 8;
+
 /** Champ texte simple avec suggestions et liste déroulante des participants. */
 export function NameField({
   value,
@@ -52,30 +64,74 @@ export function NameField({
   className = "",
 }: NameFieldProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [dropdownStyle, setDropdownStyle] = useState<CSSProperties>({});
   const containerRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   // useId garantit un identifiant unique même si plusieurs champs sont affichés.
   const inputId = useId();
   const listId = `${inputId}-participants`;
   const dropdownId = `${inputId}-dropdown`;
 
-  // Ferme la liste au clic extérieur ou avec Échap, sans toucher au champ.
+  /** Ouvre le dropdown en calculant sa position fixe dans la viewport. */
+  function toggleDropdown() {
+    if (!dropdownOpen && containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const left = Math.max(
+        VIEWPORT_MARGIN,
+        Math.min(rect.right - DROPDOWN_WIDTH, window.innerWidth - DROPDOWN_WIDTH - VIEWPORT_MARGIN),
+      );
+      const spaceBelow = window.innerHeight - rect.bottom - VIEWPORT_MARGIN;
+      const spaceAbove = rect.top - VIEWPORT_MARGIN;
+      // Ouvre vers le haut si pas assez de place en bas et plus de place en haut.
+      const openUp = spaceBelow < 200 && spaceAbove > spaceBelow;
+      setDropdownStyle(
+        openUp
+          ? {
+              position: "fixed",
+              left,
+              width: DROPDOWN_WIDTH,
+              bottom: window.innerHeight - rect.top + 4,
+              maxHeight: Math.max(spaceAbove, 120),
+            }
+          : {
+              position: "fixed",
+              left,
+              width: DROPDOWN_WIDTH,
+              top: rect.bottom + 4,
+              maxHeight: Math.max(spaceBelow, 120),
+            },
+      );
+    }
+    setDropdownOpen((current) => !current);
+  }
+
+  // Ferme la liste au clic extérieur, avec Échap, au scroll ou au resize.
   useEffect(() => {
     if (!dropdownOpen) return;
 
     function handlePointerDown(event: PointerEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setDropdownOpen(false);
-      }
+      const target = event.target as Node;
+      // Le dropdown est portalé : il faut aussi tester sa propre référence.
+      if (containerRef.current?.contains(target) || dropdownRef.current?.contains(target)) return;
+      setDropdownOpen(false);
     }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setDropdownOpen(false);
     }
+    // Le scroll ferme la liste pour qu'elle reste alignée avec le champ.
+    function handleScroll() {
+      setDropdownOpen(false);
+    }
 
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("scroll", handleScroll, true);
+    window.addEventListener("resize", handleScroll);
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", handleScroll, true);
+      window.removeEventListener("resize", handleScroll);
     };
   }, [dropdownOpen]);
 
@@ -84,6 +140,40 @@ export function NameField({
     onCommit?.(name);
     setDropdownOpen(false);
   }
+
+  const dropdown =
+    dropdownOpen && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            ref={dropdownRef}
+            id={dropdownId}
+            role="listbox"
+            aria-label="Participants existants"
+            style={dropdownStyle}
+            className="z-50 hidden max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-outline-variant bg-surface-lowest p-1 shadow-lg sm:block"
+          >
+            {names.length > 0 ? (
+              names.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  role="option"
+                  aria-selected={value === name}
+                  onClick={() => selectName(name)}
+                  className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                >
+                  {name}
+                </button>
+              ))
+            ) : (
+              <p className="px-2 py-1.5 text-sm text-on-surface-variant">Aucun participant pour le moment.</p>
+            )}
+          </div>,
+          // Dans une modale native (<dialog> top layer), le portal doit cibler
+          // ce dialog pour rester au-dessus ; hors modale, document.body suffit.
+          containerRef.current?.closest("dialog") ?? document.body,
+        )
+      : null;
 
   return (
     <div ref={containerRef} className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
@@ -97,7 +187,7 @@ export function NameField({
           onBlur={(event) => {
             // Un clic dans la liste sera validé par selectName, pas par le blur.
             const nextTarget = event.relatedTarget as Node | null;
-            if (nextTarget && containerRef.current?.contains(nextTarget)) return;
+            if (nextTarget && (containerRef.current?.contains(nextTarget) || dropdownRef.current?.contains(nextTarget))) return;
             onCommit?.(event.currentTarget.value);
           }}
           onKeyDown={(event) => {
@@ -114,7 +204,7 @@ export function NameField({
         />
         <button
           type="button"
-          onClick={() => setDropdownOpen((current) => !current)}
+          onClick={toggleDropdown}
           aria-label={`Choisir un participant pour ${label}`}
           aria-expanded={dropdownOpen}
           aria-haspopup="listbox"
@@ -144,31 +234,7 @@ export function NameField({
           ))}
         </select>
 
-        {dropdownOpen && (
-          <div
-            id={dropdownId}
-            role="listbox"
-            aria-label="Participants existants"
-            className="absolute right-0 top-full z-50 mt-1 hidden max-h-56 w-56 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-md border border-outline-variant bg-surface-lowest p-1 shadow-lg sm:block"
-          >
-            {names.length > 0 ? (
-              names.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  role="option"
-                  aria-selected={value === name}
-                  onClick={() => selectName(name)}
-                  className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                >
-                  {name}
-                </button>
-              ))
-            ) : (
-              <p className="px-2 py-1.5 text-sm text-on-surface-variant">Aucun participant pour le moment.</p>
-            )}
-          </div>
-        )}
+        {dropdown}
       </div>
       <datalist id={listId}>
         {names.map((name) => (
