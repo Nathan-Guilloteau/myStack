@@ -156,6 +156,8 @@ interface CarLegEditorProps {
   onPointChange: (value: string) => void;
   onTimeChange: (value: string) => void;
   passengers: string[];
+  /** Nombre de places passager de la voiture (conducteur non compté). */
+  seats: number;
   names: string[];
   onAddPassenger: (direction: CarDirection, name: string) => void;
   onRemovePassenger: (direction: CarDirection, name: string) => void;
@@ -171,14 +173,18 @@ function CarLegEditor({
   onPointChange,
   onTimeChange,
   passengers,
+  seats,
   names,
   onAddPassenger,
   onRemovePassenger,
 }: CarLegEditorProps) {
   const [passengerName, setPassengerName] = useState("");
+  // Voiture pleine pour ce trajet : on masque l'ajout, qui réapparaît dès
+  // qu'un passager est retiré ou que le nombre de places augmente.
+  const isFull = passengers.length >= seats;
 
   function handleAddPassenger() {
-    if (!passengerName.trim()) return;
+    if (!passengerName.trim() || isFull) return;
     onAddPassenger(direction, passengerName.trim());
     setPassengerName("");
   }
@@ -205,10 +211,14 @@ function CarLegEditor({
         </div>
         {passengers.length === 0 && <p className="mt-1 text-sm text-on-surface-variant">Aucun passager pour ce trajet.</p>}
       </div>
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
-        <NameField value={passengerName} onChange={setPassengerName} names={names} className="flex-1" />
-        <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={handleAddPassenger} disabled={!passengerName.trim()}><Plus aria-hidden="true" /> Ajouter comme passager</Button>
-      </div>
+      {isFull ? (
+        <p className="mt-3 text-sm text-on-surface-variant">Voiture complète pour ce trajet ({seats} place(s)). Retire un passager pour libérer une place.</p>
+      ) : (
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
+          <NameField value={passengerName} onChange={setPassengerName} names={names} className="flex-1" />
+          <Button type="button" variant="outline" size="sm" className="shrink-0" onClick={handleAddPassenger} disabled={!passengerName.trim()}><Plus aria-hidden="true" /> Ajouter comme passager</Button>
+        </div>
+      )}
     </section>
   );
 }
@@ -236,6 +246,13 @@ function CarDetailDialog({ open, car, names, onClose, onSave, onChangeDriver, on
   const [returnDepartureTime, setReturnDepartureTime] = useState("");
   const [error, setError] = useState("");
   const carId = car?.id;
+  // Places passager vues dans la modale (état local, peut différer de la
+  // valeur persistée avant « Valider »). Repli sur la valeur de la voiture.
+  const parsedSeats = Number(seats);
+  const visibleSeats =
+    Number.isInteger(parsedSeats) && parsedSeats >= 1 && parsedSeats <= 13
+      ? parsedSeats
+      : car?.seats ?? 1;
 
   useEffect(() => {
     if (!open || !car) return;
@@ -319,6 +336,7 @@ function CarDetailDialog({ open, car, names, onClose, onSave, onChangeDriver, on
             onPointChange={setDeparturePoint}
             onTimeChange={setDepartureTime}
             passengers={car?.passengers ?? []}
+            seats={visibleSeats}
             names={names}
             onAddPassenger={onAddPassenger}
             onRemovePassenger={onRemovePassenger}
@@ -334,6 +352,7 @@ function CarDetailDialog({ open, car, names, onClose, onSave, onChangeDriver, on
             onPointChange={setReturnArrivalPoint}
             onTimeChange={setReturnDepartureTime}
             passengers={car?.returnPassengers ?? []}
+            seats={visibleSeats}
             names={names}
             onAddPassenger={onAddPassenger}
             onRemovePassenger={onRemovePassenger}
