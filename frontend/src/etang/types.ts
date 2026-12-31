@@ -81,6 +81,8 @@ export interface You {
   vote: { assemblyTargetId: string | null; kissTargetId: string | null } | null;
   /** Cibles d'embrassade autorisées (princesse active : uniquement les non-princesses). */
   kissableIds: string[];
+  /** Alliés du camp royal (vide pour une grenouille) : princesses et princes, déchus compris. */
+  allies: { id: string; name: string; isInitial: boolean; status: PStatus }[];
 }
 
 export interface EtangState {

@@ -484,6 +484,19 @@ function stateFor(g: EtangGame, viewerId: string | null, isAdmin: boolean) {
           name: you.name,
           role: you.role,
           status: you.status,
+          // Alliés du camp royal visibles UNIQUEMENT si soi-même on en fait partie
+          // (princesse du lancement ou prince) : jamais exposés aux grenouilles.
+          allies:
+            you.role === "princess"
+              ? g.players
+                  .filter((p) => p.id !== you.id && p.role === "princess")
+                  .map((p) => ({
+                    id: p.id,
+                    name: p.name,
+                    isInitial: g.initialPrincessIds.includes(p.id),
+                    status: p.status,
+                  }))
+              : [],
           // « princesse » = joyeuse du lancement ; « prince » = grenouille transformée.
           // Info privée du joueur sur SON propre rôle uniquement.
           isInitial: g.initialPrincessIds.includes(you.id),

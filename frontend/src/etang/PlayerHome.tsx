@@ -40,6 +40,9 @@ export function PlayerHome({ state, profile, onChanged }: Props) {
   // carte d'identité et le round, pour ne JAMAIS révéler son rôle en montrant
   // son téléphone (les droits de vote révèlent grenouille ou princesse).
   const [view, setView] = useState<View>("round");
+  // Pop-up « Voir mon rôle » : le rôle n'est affiché qu'à la demande, pour ne
+  // jamais le révéler en montrant son téléphone par mégarde.
+  const [showRole, setShowRole] = useState(false);
 
   // Menu flottant gauche (desktop) + barre fixe en bas (mobile).
   const navItems: EtangNavItem[] = [
@@ -66,7 +69,15 @@ export function PlayerHome({ state, profile, onChanged }: Props) {
       {/* --- Identité privée --- */}
       <div className="etang-card p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <RoleBadge you={you} />
+          <button
+            type="button"
+            className="etang-chip font-black"
+            style={{ background: "var(--pond-card-2)", color: "var(--pond-cream)", borderWidth: 2 }}
+            onClick={() => setShowRole(true)}
+            title="Afficher mon rôle (et mes alliés si camp royal)"
+          >
+            👁️ Voir mon rôle
+          </button>
           {you.immune && (
             <span className="etang-chip" style={{ background: "var(--gold)", color: "var(--pond-ink)" }}>
               🛡️ Immunisée ({you.immuneRoundsLeft} round{you.immuneRoundsLeft > 1 ? "s" : ""})
@@ -100,6 +111,50 @@ export function PlayerHome({ state, profile, onChanged }: Props) {
           </p>
         )}
       </div>
+
+      {/* --- Pop-up « Voir mon rôle » (+ alliés si camp royal) --- */}
+      {showRole && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={() => setShowRole(false)}
+        >
+          <div className="etang-card w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-black">👁️ Mon rôle</h3>
+            <div className="mt-3">
+              <RoleBadge you={you} />
+            </div>
+            {you.role === "princess" && (
+              <div className="mt-3">
+                <p className="text-sm font-black">🤝 Tes alliés du camp royal :</p>
+                {you.allies.length === 0 ? (
+                  <p className="mt-1 text-sm font-semibold" style={{ color: "var(--pond-muted)" }}>
+                    Aucun allié déclaré pour l'instant.
+                  </p>
+                ) : (
+                  <ul className="mt-2 flex flex-wrap gap-1">
+                    {you.allies.map((a) => (
+                      <li
+                        key={a.id}
+                        className="etang-chip font-bold"
+                        style={{
+                          background: a.isInitial ? "var(--gold)" : "var(--princess)",
+                          color: "var(--pond-ink)",
+                        }}
+                      >
+                        {a.isInitial ? "👑" : "🤴"} {a.name}
+                        {a.status === "fallen" ? " (déchu·e)" : ""}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+            <button type="button" className="etang-btn etang-btn-frog mt-4 w-full" onClick={() => setShowRole(false)}>
+              Fermer
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* --- Round courant --- */}
       {round && <RoundCard round={round} state={state} profile={profile} onChanged={onChanged} />}
