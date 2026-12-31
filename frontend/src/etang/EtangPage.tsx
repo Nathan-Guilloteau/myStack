@@ -88,7 +88,21 @@ export default function EtangPage() {
       );
     }
   } else if (game.phase === "ended") {
-    content = <EndScreen state={state!} isAdmin={isAdmin} onReset={() => setWantCreate(true)} />;
+    // « Nouvelle partie » (admin) : on retombe sur l'écran de création, qui
+    // réinitialise la partie existante grâce au token admin stocké.
+    content = wantCreate && isAdmin ? (
+      <AdminSetup
+        adminName={profile?.name ?? ""}
+        adminToken={profile?.adminToken ?? null}
+        onCreated={(p) => {
+          setProfile(p);
+          setWantCreate(false);
+          reload();
+        }}
+      />
+    ) : (
+      <EndScreen state={state!} isAdmin={isAdmin} onReset={() => setWantCreate(true)} />
+    );
   } else {
     // Partie en cours.
     if (!state?.you) {
