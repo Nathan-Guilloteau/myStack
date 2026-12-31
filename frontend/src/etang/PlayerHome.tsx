@@ -92,24 +92,6 @@ export function PlayerHome({ state, profile, onChanged }: Props) {
             Connecté en tant que <strong>{you.name}</strong>
           </span>
         </div>
-        {you.role === "princess" && you.status === "active" && (
-          <p className="mt-2 text-xs font-semibold" style={{ color: "var(--pond-muted)" }}>
-            👑 Vote « embrasser » : si tu embrasses, ton vote d'assemblée est affiché mais non comptabilisé.
-            Règle d'équipe : au moins {game.config.kissThreshold} princesses actives doivent embrasser ce round,
-            sinon aucun vote du camp royal ne compte.
-          </p>
-        )}
-        {you.role === "princess" && you.status === "active" && !you.isInitial && (
-          <p className="mt-2 text-xs font-semibold" style={{ color: "var(--pond-muted)" }}>
-            🤴 En tant que prince, tu ne peux pas embrasser.
-          </p>
-        )}
-        {you.status === "fallen" && (
-          <p className="mt-2 text-xs font-semibold" style={{ color: "var(--pond-muted)" }}>
-            Tu es une grenouille… mais au fond, ton cœur de {you.isInitial ? "princesse" : "prince"} espère toujours la victoire du camp royal. 💗
-            Tu ne peux plus embrasser.
-          </p>
-        )}
       </div>
 
       {/* --- Pop-up « Voir mon rôle » (+ alliés si camp royal) --- */}
@@ -123,6 +105,23 @@ export function PlayerHome({ state, profile, onChanged }: Props) {
             <div className="mt-3">
               <RoleBadge you={you} />
             </div>
+            {you.role === "princess" && you.status === "active" && (
+              <p className="mt-2 text-xs font-semibold" style={{ color: "var(--pond-muted)" }}>
+                {you.isInitial ? (
+                  <>👑 Vote « embrasser » : si tu embrasses, ton vote d'assemblée est affiché mais non comptabilisé.
+                  Règle d'équipe : au moins {game.config.kissThreshold} princesses actives doivent embrasser ce round,
+                  sinon aucun vote du camp royal ne compte.</>
+                ) : (
+                  <>🤴 En tant que prince, tu ne peux pas embrasser.</>
+                )}
+              </p>
+            )}
+            {you.status === "fallen" && (
+              <p className="mt-2 text-xs font-semibold" style={{ color: "var(--pond-muted)" }}>
+                Tu es une grenouille… mais au fond, ton cœur de {you.isInitial ? "princesse" : "prince"} espère toujours la victoire du camp royal. 💗
+                Tu ne peux plus embrasser.
+              </p>
+            )}
             {you.role === "princess" && (
               <div className="mt-3">
                 <p className="text-sm font-black">🤝 Tes alliés du camp royal :</p>
