@@ -55,8 +55,8 @@ export default function EtangPage() {
 
   let content: React.ReactNode;
 
-  if (!game) {
-    // Pas encore de partie : création par l'admin (ou attente côté joueurs).
+  if (!game || wantCreate) {
+    // Pas encore de partie, ou demande explicite de (re)créer par l'admin.
     if (wantCreate || profile?.adminToken || !profile) {
       content = (
         <AdminSetup
@@ -87,12 +87,17 @@ export default function EtangPage() {
     if (!state?.you) {
       // Partie en lobby mais profil inconnu du serveur → (re)inscription.
       content = (
-        <JoinScreen
-          initialName={profile?.name ?? ""}
-          playerId={profile?.playerId ?? null}
-          adminToken={profile?.adminToken ?? null}
-          onJoined={handleJoined}
-        />
+        <div className="flex flex-col gap-3">
+          <JoinScreen
+            initialName={profile?.name ?? ""}
+            playerId={profile?.playerId ?? null}
+            adminToken={profile?.adminToken ?? null}
+            onJoined={handleJoined}
+          />
+          <button type="button" className="etang-btn etang-btn-ghost" onClick={() => setWantCreate(true)}>
+            🛠️ Je suis l'admin — créer / réinitialiser la partie
+          </button>
+        </div>
       );
     } else {
       content = (

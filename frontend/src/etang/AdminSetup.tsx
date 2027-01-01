@@ -42,9 +42,14 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 export function AdminSetup({ adminName, adminToken, onCreated }: Props) {
   const [name, setName] = useState(adminName);
   const [gameName, setGameName] = useState("");
+  // Token saisi manuellement : permet de réinitialiser une partie existante
+  // même si le token stocké localement est périmé.
+  const [tokenInput, setTokenInput] = useState("");
   const [config, setConfig] = useState<EtangConfig>(DEFAULTS);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const effectiveToken = adminToken ?? (tokenInput.trim() || null);
 
   function setNum(key: keyof EtangConfig) {
     return (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -58,7 +63,7 @@ export function AdminSetup({ adminName, adminToken, onCreated }: Props) {
     setBusy(true);
     setError(null);
     try {
-      const res = await createGame(name.trim(), gameName.trim(), config, adminToken);
+      const res = await createGame(name.trim(), gameName.trim(), config, effectiveToken);
       const profile: EtangProfile = { playerId: res.playerId, name: res.name, adminToken: res.adminToken };
       setProfile(profile);
       onCreated(profile);
@@ -84,7 +89,7 @@ export function AdminSetup({ adminName, adminToken, onCreated }: Props) {
     <div className="etang-card p-6 sm:p-8">
       <h1 className="etang-title text-2xl sm:text-3xl">🛠️ Créer la partie</h1>
       <p className="mt-2 text-sm font-semibold" style={{ color: "var(--pond-muted)" }}>
-        {adminToken
+        {effectiveToken
           ? "Réinitialise la partie en cours (les joueurs devront se réinscrire)."
           : "Tu seras l'admin de la partie : une fois lancée, tu ne verras plus aucun rôle."}
       </p>
@@ -97,6 +102,18 @@ export function AdminSetup({ adminName, adminToken, onCreated }: Props) {
         <Field label="Ton nom (admin + joueur)">
           <input className="etang-input" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="ex. Nathan" />
         </Field>
+
+        {!adminToken && (
+          <Field label="Token admin (uniquement pour réinitialiser une partie existante)">
+            <input
+              className="etang-input"
+              value={tokenInput}
+              maxLength={64}
+              onChange={(e) => setTokenInput(e.target.value)}
+              placeholder="colle ici le token admin reçu à la création"
+            />
+          </Field>
+        )}
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Field label="Joueurs visés">{numInput("totalPlayers", 4, 60)}</Field>
@@ -118,7 +135,7 @@ export function AdminSetup({ adminName, adminToken, onCreated }: Props) {
 
         {error && <p className="text-sm font-bold text-red-300">{error}</p>}
         <button type="submit" className="etang-btn etang-btn-gold" disabled={busy || !name.trim()}>
-          {busy ? "…" : adminToken ? "Réinitialiser la partie" : "Créer la partie 🎮"}
+          {busy ? "…" : effectiveToken ? "Réinitialiser la partie" : "Créer la partie 🎮"}
         </button>
       </form>
     </div>
