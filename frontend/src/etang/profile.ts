@@ -11,6 +11,8 @@ export interface EtangProfile {
   playerId: string;
   name: string;
   adminToken: string | null; // renseigné uniquement pour l'admin créateur
+  /** Partie à laquelle appartient ce profil : si elle change (nouvelle partie), le profil local est invalidé. */
+  gameId?: string;
 }
 
 const KEY = "etang.profile.v1";
@@ -21,7 +23,7 @@ export function getProfile(): EtangProfile | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<EtangProfile>;
     if (!parsed.playerId || !parsed.name) return null;
-    return { playerId: parsed.playerId, name: parsed.name, adminToken: parsed.adminToken ?? null };
+    return { playerId: parsed.playerId, name: parsed.name, adminToken: parsed.adminToken ?? null, gameId: parsed.gameId };
   } catch {
     return null;
   }

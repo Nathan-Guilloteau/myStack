@@ -10,7 +10,7 @@
 //   partie terminée    → EndScreen
 // ============================================================
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { AdminGame } from "./AdminGame";
 import { AdminSetup } from "./AdminSetup";
@@ -18,7 +18,7 @@ import { EndScreen } from "./EndScreen";
 import { JoinScreen } from "./JoinScreen";
 import { Lobby } from "./Lobby";
 import { PlayerHome } from "./PlayerHome";
-import { getProfile, type EtangProfile } from "./profile";
+import { clearProfile, getProfile, setProfile as persistProfile, type EtangProfile } from "./profile";
 import { useEtang } from "./useEtang";
 
 export default function EtangPage() {
@@ -35,6 +35,23 @@ export default function EtangPage() {
     setProfile(p);
     reload();
   }
+
+  // Si la partie a été recréée (nouvel id), le profil local appartient à
+  // l'ancienne partie : on le « reboote » automatiquement → écran de rejointe.
+  // Sinon on mémorise le gameId dans le profil pour les prochains lancements.
+  useEffect(() => {
+    if (!state?.game || !profile) return;
+    if (profile.gameId && profile.gameId !== state.game.id) {
+      clearProfile();
+      setProfile(null);
+      return;
+    }
+    if (!profile.gameId) {
+      const updated = { ...profile, gameId: state.game.id };
+      persistProfile(updated);
+      setProfile(updated);
+    }
+  }, [state?.game, profile]);
 
   let content: React.ReactNode;
 

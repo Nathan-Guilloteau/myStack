@@ -18,7 +18,7 @@ import type {
 async function request<T>(path: string, init?: RequestInit, adminToken?: string | null): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json", ...(init?.headers as Record<string, string> | undefined) };
   if (adminToken) headers["X-Etang-Admin"] = adminToken;
-  const response = await fetch(apiUrl(path), { ...init, headers });
+  const response = await fetch(apiUrl(path), { cache: "no-store", ...init, headers });
   if (!response.ok) {
     let message = `Erreur ${response.status}`;
     try {
