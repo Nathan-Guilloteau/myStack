@@ -9,7 +9,7 @@
 
 import { useState } from "react";
 
-import { addRound, closeRound, endGame, openRound, updateRound } from "./api";
+import { addRound, closeRound, endGame, openRound, updateGame, updateRound } from "./api";
 import type { EtangProfile } from "./profile";
 import type { EtangState } from "./types";
 import { Countdown, formatDayTime, nowLocalInputValue, toLocalInputValue } from "./ui";
@@ -175,6 +175,22 @@ export function AdminGame({ state, profile, onChanged, onReset }: Props) {
         <p className="mt-2 text-xs font-semibold" style={{ color: "var(--pond-muted)" }}>
           Astuce : programme les rounds du week-end (ex. 10h–14h, 16h–20h…) ; pas de round la nuit 🌙.
         </p>
+      </div>
+
+      <div className="etang-card p-5">
+        <h2 className="text-lg font-black">⚖️ Règle de cette partie</h2>
+        <p className="mt-1 text-xs font-semibold" style={{ color: "var(--pond-muted)" }}>
+          {game.config.kissesAllowed
+            ? "Les embrassades sont autorisées : les princesses actives peuvent transformer des grenouilles en princes."
+            : "🔒 Embrassades verrouillées : la cour royale est déjà assez nombreuse, plus aucune transformation n'est possible."}
+        </p>
+        <button
+          className={`etang-btn mt-3 ${game.config.kissesAllowed ? "etang-btn-danger" : "etang-btn-frog"}`}
+          disabled={!!busy}
+          onClick={() => run("kisses", () => updateGame(token, { kissesAllowed: !game.config.kissesAllowed }))}
+        >
+          {busy === "kisses" ? "…" : game.config.kissesAllowed ? "🔒 Verrouiller les embrassades" : "🔓 Autoriser les embrassades"}
+        </button>
       </div>
 
       {error && <p className="text-sm font-bold text-red-300">{error}</p>}

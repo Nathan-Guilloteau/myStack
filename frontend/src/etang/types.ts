@@ -12,6 +12,8 @@ export interface EtangConfig {
   statsEvery: number;
   roundDurationMinutes: number;
   maxRounds: number;
+  /** false = embrassades verrouillées pour cette partie (équilibrage). */
+  kissesAllowed: boolean;
 }
 
 export type Role = "frog" | "princess";

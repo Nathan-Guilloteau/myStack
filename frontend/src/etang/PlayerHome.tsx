@@ -280,8 +280,9 @@ function RoundCard({ round, state, profile, onChanged }: { round: PublicRound; s
 function VotePanel({ round, state, profile, onChanged }: { round: PublicRound; state: EtangState; profile: EtangProfile; onChanged: () => void }) {
   const game = state.game!;
   const you = state.you!;
-  // Seules les princesses du lancement peuvent embrasser (pas les princes).
-  const canKiss = you.role === "princess" && you.status === "active" && you.isInitial;
+  // Seules les princesses du lancement peuvent embrasser (pas les princes),
+  // et seulement si les embrassades ne sont pas verrouillées pour cette partie.
+  const canKiss = game.config.kissesAllowed && you.role === "princess" && you.status === "active" && you.isInitial;
 
   const [assemblyTarget, setAssemblyTarget] = useState<string | null>(you.vote?.assemblyTargetId ?? null);
   const [wantKiss, setWantKiss] = useState<boolean>(!!you.vote?.kissTargetId);
@@ -340,6 +341,11 @@ function VotePanel({ round, state, profile, onChanged }: { round: PublicRound; s
         </div>
       </div>
 
+      {!game.config.kissesAllowed && you.role === "princess" && (
+        <p className="text-xs font-semibold" style={{ color: "var(--pond-muted)" }}>
+          🔒 Dans cette partie, les embrassades sont verrouillées : la cour royale est déjà assez nombreuse.
+        </p>
+      )}
       {canKiss && (
         <div>
           <h3 className="text-sm font-black uppercase tracking-wide" style={{ color: "var(--princess)" }}>

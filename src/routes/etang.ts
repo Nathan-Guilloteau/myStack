@@ -57,6 +57,7 @@ export interface EtangConfig {
   statsEvery: number; // stats publiques tous les N rounds (2)
   roundDurationMinutes: number; // durée par défaut d'un round (240 = 4 h)
   maxRounds: number; // nombre maximum de rounds avant fin de partie (9 par défaut)
+  kissesAllowed: boolean; // false = embrassades verrouillées pour cette partie (équilibrage)
 }
 
 type Role = "frog" | "princess";
@@ -160,6 +161,7 @@ const DEFAULT_CONFIG: EtangConfig = {
   statsEvery: 2,
   roundDurationMinutes: 240,
   maxRounds: 9,
+  kissesAllowed: true,
 };
 
 /** Charge la partie persistée au démarrage (ou à la première requête si la base était indisponible). */
@@ -236,7 +238,10 @@ function closeRound(g: EtangGame, r: EtangRound): void {
   const princessIds = new Set(royals.map((p) => p.id));
   const required = requiredKisses(g);
 
-  const kissVotes = r.votes.filter((v) => princessIds.has(v.playerId) && v.kissTargetId);
+  // Embrassades verrouillées pour cette partie : aucun baiser n'est comptabilisé.
+  const kissVotes = g.config.kissesAllowed
+    ? r.votes.filter((v) => princessIds.has(v.playerId) && v.kissTargetId)
+    : [];
   // Règle d'équipe : assez de princesses votent « embrasser », sinon aucun vote du camp ne compte.
   const teamOk = royals.length > 0 && kissVotes.length >= required;
 
@@ -461,6 +466,7 @@ function stateFor(g: EtangGame, viewerId: string | null, isAdmin: boolean) {
   // peuvent embrasser, et uniquement des grenouilles pures non immunisées (jamais
   // une princesse, un prince, une déchue, ou un immunisé).
   const canKiss =
+    g.config.kissesAllowed &&
     you && you.role === "princess" && you.status === "active" && g.initialPrincessIds.includes(you.id);
   const kissableIds = canKiss
     ? g.players.filter((p) => p.id !== you.id && p.role === "frog" && !isImmuneAt(p, roundIdx)).map((p) => p.id)
@@ -564,7 +570,7 @@ function requireAdmin(g: EtangGame | null, req: Request, res: Response): g is Et
 
 function parseConfig(body: unknown): EtangConfig {
   const raw = (body ?? {}) as Partial<Record<keyof EtangConfig, unknown>>;
-  const num = (key: keyof EtangConfig, min: number, max: number): number => {
+  const num = (key: Exclude<keyof EtangConfig, "kissesAllowed">, min: number, max: number): number => {
     const v = raw[key];
     const n = typeof v === "number" && Number.isFinite(v) ? v : DEFAULT_CONFIG[key];
     return Math.min(max, Math.max(min, Math.round(n)));
@@ -578,6 +584,7 @@ function parseConfig(body: unknown): EtangConfig {
     statsEvery: num("statsEvery", 1, 10),
     roundDurationMinutes: num("roundDurationMinutes", 5, 7 * 24 * 60),
     maxRounds: num("maxRounds", 1, 100),
+    kissesAllowed: typeof raw.kissesAllowed === "boolean" ? raw.kissesAllowed : true,
   };
 }
 
@@ -716,6 +723,20 @@ router.post(
     game.players.push(player);
     await persistGame(game);
     res.json({ playerId: player.id, name: player.name, rejoined: false });
+  })
+);
+
+/** PATCH /api/etang/game — admin : modifie une règle de la partie (ex. { kissesAllowed: false }). */
+router.patch(
+  "/game",
+  asyncHandler(async (req, res) => {
+    if (!requireAdmin(game, req, res)) return;
+    const g = game!;
+    if (typeof req.body?.kissesAllowed === "boolean") {
+      g.config.kissesAllowed = req.body.kissesAllowed;
+    }
+    await persistGame(g);
+    await sendState(res, g, null, true);
   })
 );
 
@@ -928,8 +949,10 @@ router.post(
       res.status(400).json({ error: "Cible d'assemblée invalide (soi-même)" });
       return;
     }
-    // Seules les princesses DU LANCEMENT actives peuvent embrasser (un prince ne peut pas).
+    // Seules les princesses DU LANCEMENT actives peuvent embrasser (un prince ne peut pas),
+    // et uniquement si les embrassades ne sont pas verrouillées pour cette partie.
     const canKiss =
+      g.config.kissesAllowed &&
       player.role === "princess" && player.status === "active" && g.initialPrincessIds.includes(player.id);
     let kissTargetId: string | null = null;
     if (canKiss && typeof req.body?.kissTargetId === "string" && req.body.kissTargetId) {

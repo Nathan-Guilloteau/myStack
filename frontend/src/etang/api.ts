@@ -98,6 +98,15 @@ export function updateRound(adminToken: string, index: number, startTime: string
   );
 }
 
+/** PATCH /api/etang/game — admin : modifie une règle de la partie (ex. { kissesAllowed }). */
+export function updateGame(adminToken: string, patch: { kissesAllowed?: boolean }): Promise<EtangState> {
+  return request<EtangState>(
+    "/api/etang/game",
+    { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) },
+    adminToken
+  );
+}
+
 /** POST /api/etang/vote — enregistre le vote du round courant. */
 export function submitVote(
   playerId: string,

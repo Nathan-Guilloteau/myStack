@@ -81,7 +81,13 @@ export function ReglesView({ config }: Props) {
               icon="👑"
               title="Princesse (du lancement)"
               but="faire gagner le camp royal : au moins une princesse du lancement ne doit jamais être débusquée, pour polluer la mare dimanche."
-              droits={<>voter à l'assemblée <strong>et</strong> embrasser une grenouille pure une fois par round (ton vote d'assemblée est alors affiché mais non comptabilisé). <strong>Toutes les princesses doivent embrasser la même grenouille dans le même round</strong> pour que ça marche : la cible devient prince à votre service.</>}
+              droits={
+                config.kissesAllowed ? (
+                  <>voter à l'assemblée <strong>et</strong> embrasser une grenouille pure une fois par round (ton vote d'assemblée est alors affiché mais non comptabilisé). <strong>Toutes les princesses doivent embrasser la même grenouille dans le même round</strong> pour que ça marche : la cible devient prince à votre service.</>
+                ) : (
+                  <>voter à l'assemblée. 🔒 <strong>Embrassades verrouillées dans cette partie</strong> : la cour royale est déjà assez nombreuse, tu ne peux plus transformer de grenouille.</>
+                )
+              }
               devoirs="ne te fais pas débusquer : déchue = plus d'embrassade + probation."
             />
             <RoleCard
@@ -129,6 +135,9 @@ export function ReglesView({ config }: Props) {
         </Section>
 
         <Section title="💋 L'embrassade (réservée aux princesses du lancement)">
+          {!config.kissesAllowed && (
+            <p>🔒 <strong>Dans cette partie, les embrassades sont verrouillées</strong> : la cour royale (princesses, princes et déchus) est déjà assez nombreuse pour influencer l'assemblée. Aucune grenouille ne peut plus être transformée en prince.</p>
+          )}
           <p>Une <strong>princesse active</strong> peut embrasser une grenouille pure au lieu de voter normalement. Un prince ne peut jamais embrasser.</p>
           <p>On ne peut embrasser qu'une <strong>grenouille pure</strong> : jamais une princesse, un prince, une déchue, ni une grenouille immunisée.</p>
           <p><strong>Toutes les princesses doivent viser la même grenouille le même round</strong> pour la transformer en prince.</p>

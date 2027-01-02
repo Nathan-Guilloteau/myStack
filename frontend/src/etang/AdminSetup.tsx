@@ -22,6 +22,7 @@ const DEFAULTS: EtangConfig = {
   statsEvery: 2,
   roundDurationMinutes: 240,
   maxRounds: 9,
+  kissesAllowed: true,
 };
 
 interface Props {
@@ -74,7 +75,7 @@ export function AdminSetup({ adminName, adminToken, onCreated }: Props) {
     }
   }
 
-  const numInput = (key: keyof EtangConfig, min: number, max: number) => (
+  const numInput = (key: Exclude<keyof EtangConfig, "kissesAllowed">, min: number, max: number) => (
     <input
       type="number"
       className="etang-input"
