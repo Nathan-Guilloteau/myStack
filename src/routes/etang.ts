@@ -916,6 +916,28 @@ router.patch(
   })
 );
 
+/** DELETE /api/etang/rounds/:index — admin : supprime un round planifié (jamais un round ouvert ou clôturé). */
+router.delete(
+  "/rounds/:index",
+  asyncHandler(async (req, res) => {
+    if (!requireAdmin(game, req, res)) return;
+    const g = game!;
+    const idx = Number(req.params.index);
+    const r = g.rounds.find((x) => x.index === idx);
+    if (!r) {
+      res.status(404).json({ error: "Round introuvable" });
+      return;
+    }
+    if (r.status !== "pending") {
+      res.status(409).json({ error: "Seul un round planifié (non ouvert) peut être supprimé" });
+      return;
+    }
+    g.rounds = g.rounds.filter((x) => x.index !== idx);
+    if (maybeAdvance(g)) await persistGame(g);
+    await sendState(res, g, null, true);
+  })
+);
+
 /** POST /api/etang/vote — joueur : enregistre/met à jour son vote du round courant. */
 router.post(
   "/vote",

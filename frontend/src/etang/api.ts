@@ -89,6 +89,11 @@ export function closeRound(adminToken: string, index: number): Promise<EtangStat
   return request<EtangState>(`/api/etang/rounds/${index}/close`, { method: "POST" }, adminToken);
 }
 
+/** DELETE /api/etang/rounds/:index — admin : supprime un round planifié. */
+export function deleteRound(adminToken: string, index: number): Promise<EtangState> {
+  return request<EtangState>(`/api/etang/rounds/${index}`, { method: "DELETE" }, adminToken);
+}
+
 /** PATCH /api/etang/rounds/:index — admin : modifie les horaires d'un round ouvert ou planifié. */
 export function updateRound(adminToken: string, index: number, startTime: string, endTime: string): Promise<EtangState> {
   return request<EtangState>(

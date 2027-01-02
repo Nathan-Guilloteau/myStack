@@ -9,7 +9,7 @@
 
 import { useState } from "react";
 
-import { addRound, closeRound, endGame, openRound, updateGame, updateRound } from "./api";
+import { addRound, closeRound, deleteRound, endGame, openRound, updateGame, updateRound } from "./api";
 import type { EtangProfile } from "./profile";
 import type { EtangState } from "./types";
 import { Countdown, formatDayTime, nowLocalInputValue, toLocalInputValue } from "./ui";
@@ -133,6 +133,12 @@ export function AdminGame({ state, profile, onChanged, onReset }: Props) {
                   <button className="etang-btn etang-btn-frog" style={{ padding: "0.4rem 0.8rem", fontSize: "0.85rem" }} disabled={!!busy}
                     onClick={() => run(`open-${r.index}`, () => openRound(token, r.index))}>
                     Ouvrir maintenant
+                  </button>
+                )}
+                {r.status === "pending" && (
+                  <button className="etang-btn etang-btn-danger" style={{ padding: "0.4rem 0.8rem", fontSize: "0.85rem" }} disabled={!!busy}
+                    onClick={() => run(`del-${r.index}`, () => deleteRound(token, r.index))}>
+                    🗑️ Supprimer
                   </button>
                 )}
                 {r.status === "open" && (
